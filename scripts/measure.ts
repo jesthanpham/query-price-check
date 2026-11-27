@@ -128,11 +128,16 @@ function drop(list: Dropped[], hashes: Set<string>, entry: Dropped): void {
   hashes.add(entry.hash);
 }
 
+// `assumeValid` skips graphql's checks on the schema itself. Shopify's real schema breaks a
+// strict rule added in graphql v17 (deprecated fields implementing non-deprecated interface
+// fields), which would otherwise stop us validating any query. Queries are still validated.
+const SCHEMA_OPTIONS = { assumeValid: true };
+
 /** Downloads the Admin API schema once per API version (an introspection query is read-only). */
 async function loadOrFetchSchema(client: ShopifyClient, apiVersion: string): Promise<GraphQLSchema> {
   if (existsSync(SCHEMA_PATH)) {
     const saved = JSON.parse(readFileSync(SCHEMA_PATH, "utf8"));
-    if (saved.apiVersion === apiVersion) return buildClientSchema(saved.data);
+    if (saved.apiVersion === apiVersion) return buildClientSchema(saved.data, SCHEMA_OPTIONS);
   }
   console.log("Downloading the schema (introspection query)...");
   const { body } = await client.runQuery(getIntrospectionQuery());
@@ -141,7 +146,7 @@ async function loadOrFetchSchema(client: ShopifyClient, apiVersion: string): Pro
     SCHEMA_PATH,
     JSON.stringify({ apiVersion, fetchedAt: new Date().toISOString(), data: body.data }) + "\n",
   );
-  return buildClientSchema(body.data as Parameters<typeof buildClientSchema>[0]);
+  return buildClientSchema(body.data as Parameters<typeof buildClientSchema>[0], SCHEMA_OPTIONS);
 }
 
 await main();
