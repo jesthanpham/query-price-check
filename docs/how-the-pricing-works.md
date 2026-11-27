@@ -1,7 +1,8 @@
 # How Shopify prices a GraphQL query, and how this tool predicts it
 
-> **2026-11-27, Admin API 2026-10.** 297 queries measured on a practice store. Rules tuned on
-> 238 training queries, then scored once on 59 held-out queries: 59/59 exact.
+> **2026-11-27, Admin API 2026-10.** 385 queries measured on a practice store. Rules tuned on
+> 238 training queries, then scored once on two held-out sets: 59/59 exact on queries over
+> known fields, and 81/88 (92%, with `--schema`) on a fresh set of unseen fields and page sizes.
 
 ## The problem
 
@@ -134,24 +135,42 @@ Two quirks also turned up. Shopify reports a connection's `definedCost` as `null
 
 ## How accuracy was measured fairly
 
-- Rules are tuned only with `npm run compare -- --set train`. That script refuses to open the
-  holdout set.
-- The holdout is scored once with `npm run accuracy`. Each scoring run is logged with the git
-  commit and a hash of `src/rules.ts`, so a re-score after a rule change would be visible.
-- Reported metrics: exact-match %, within ±1 %, mean absolute error, and the 10 worst queries.
+- Queries were split into train and holdout by a hash of their text, and the split was
+  committed before anything was measured.
+- Rules were tuned only with `npm run compare -- --set train`, which refuses the holdout.
+- The holdout was scored once with `npm run accuracy`, which now refuses to score a set twice
+  without `--rescore` and records the commit and a hash of the estimator files.
+- Because the first holdout turned out to reuse every training field name and page size, a
+  **second, fresh holdout** was generated straight from the schema. It uses only page sizes
+  that weren't in the corpus, and every query has at least one field name the corpus never
+  used. It was committed before measuring and scored once.
 
-Results: **59/59 held-out queries exact** (mean absolute error 0), after 238/238 on
-training. The holdout uses the same field names and page sizes as training, so it tests new
-combinations, not unmeasured fields. See [RESULTS.md](../RESULTS.md).
+| | Schema-free | With schema |
+|---|---|---|
+| Holdout 1 (59 queries, known fields) | 59/59 | n/a |
+| Fresh holdout (88 queries, unseen fields and sizes) | 76/88 (86%) | 81/88 (92%) |
+
+Every fresh miss was a per-field cost that Shopify sets by hand (for example
+`productComponentsCount` costs 10). The page-size formula predicted all 11 new page sizes
+exactly. See [RESULTS.md](../RESULTS.md).
+
+## Interfaces and unions
+
+Shopify's docs say an interface or union costs the "maximum of possible selections". Probing
+showed the precise meaning. The object is one concrete type, so fragments that apply to that
+type add up, and the max is over the concrete types it could be. A product with fragments on
+`Product` and on the `HasMetafields` interface pays for both (8). A `node` with fragments on
+`Product` and `Collection` pays for the larger (3). Telling those cases apart needs the
+schema, which is one reason `--schema` exists.
 
 ## What's still unknown
 
-- Whether `floor(2 ln size)` is Shopify's actual formula or just matches the 10 sizes
-  measured. Sizes like 7, 30 or 200 are predictions.
-- Costs of fields outside the corpus. Manual costs are keyed by field name, so an unmeasured
-  money or address field would be priced at the default 1.
+- Whether `floor(2 ln size)` is Shopify's actual formula. It matches all 21 page sizes measured
+  (10 in training and 11 new ones in the fresh holdout), but no document confirms it.
+- Manual costs on fields that were never measured. The fresh holdout found three (e.g.
+  `productComponentsCount: 10`), so there are surely more.
 - How `last` is sized, since it can't be measured without a real `before` cursor.
-- How interfaces and unions are priced in practice. The "maximum of possible selections"
-  rule comes from the docs; the corpus has few such queries.
+- Interfaces, unions, variables and `@skip`/`@include` were checked by a handful of probes,
+  not by a large corpus.
 - Whether any of this changes between API versions. Measurements record their version, so
   re-measuring on a new version will show it.

@@ -1,87 +1,111 @@
 # Results
 
-**Held-out accuracy (2026-11-27, Admin API 2026-10): 59 of 59 queries predicted exactly
-(100%).** Mean absolute error 0. Read the caveats below before quoting this: the holdout
-only reuses field names and page sizes that also appear in training.
+All numbers were measured on 2026-11-27 against Shopify Admin API **2026-10**, on the practice
+store `benzdevstore.myshopify.com` (dev store, Basic plan). Every held-out set was scored
+**once**. The commit and rules hash of each run are in `fixtures/holdout-score.json`.
 
-## Summary
+## Headline
+
+| Test | Schema-free (default) | Schema-aware (`--schema`) |
+|---|---|---|
+| Training set (238 queries, rules tuned here) | 238/238 | 238/238 |
+| **Holdout 1** (59 queries; same fields and page sizes as training) | **59/59 (100%)**, MAE 0 | n/a (built later) |
+| **Fresh holdout** (88 queries; new fields and new page sizes) | **76/88 (86.4%)**, MAE 2.07 | **81/88 (92.0%)**, MAE 1.48 |
+
+The most honest single number is the **fresh holdout**: **92% exact (81/88)
+with the schema, 86% (76/88) without**, on queries using fields and page sizes the rules
+had never seen. Holdout 1's 100% is real but easier, because it only reuses known fields.
+
+MAE is mean absolute error in points. "Exact" means the prediction equals Shopify's
+`requestedQueryCost`.
+
+## The corpus and the splits
 
 | | |
 |---|---|
-| Date measured and scored | 2026-11-27 |
-| API version | 2026-10, practice store `benzdevstore.myshopify.com` (dev store, Basic plan) |
-| Corpus | 352 queries: 32 handwritten + 320 generated (seed 20261127) |
-| Split | 286 train / 66 holdout, by SHA-256 of normalized query text, seed `qpc-split-v1`, committed in `22276d8` before any measuring |
-| Queries measured | **297** (238 train / 59 holdout) |
-| Dropped | 55 (48 train, 7 holdout), all rejected by Shopify with "using last without before is not supported" |
-| Rules tuned on | Training set only (`npm run compare -- --set train`), committed in `8f3ad3c` before scoring the holdout |
-| Training exact match | 238/238 (100%), starting from 47/238 (19.7%) with the documented defaults |
-| **Holdout exact match** | **59/59 (100%)**. 95% confidence interval roughly 93.9–100% (Clopper-Pearson) |
-| Holdout within ±1 | 100% |
-| Holdout mean absolute error | 0.00 points |
-| Holdout scored | once, at commit `8f3ad3c`, with no uncommitted changes (`fixtures/holdout-score.json`) |
+| Original corpus | 352 queries: 32 handwritten + 320 generated (`scripts/generate.ts`, seed 20261127) |
+| Split | 286 train / 66 holdout, by SHA-256 of the normalized query text (seed `qpc-split-v1`), committed in `22276d8` **before any measuring** |
+| Measured | 297: 238 train / 59 holdout |
+| Dropped | 55 (48 train, 7 holdout). Shopify rejects `last` unless `before` is also given ("using last without before is not supported"). They were kept in the corpus as-is, not rewritten after measuring. |
+| Fresh holdout | 100 queries from a schema-driven generator (`scripts/generate-fresh.ts`, seed 20261128), committed in `6777731` before measuring. Page sizes 4, 7, 8, 12, 30, 40, 60, 75, 120, 150, 200 (none in the original corpus), and every query has at least one field name the original corpus never used. |
+| Fresh measured | 88 of 100. 10 needed `read_publications` (a scope the app doesn't have), 1 was access-denied, and 1 hit a connection capped at `first: 20`. |
 
-`npm run accuracy` output (10 "worst" queries, all exact):
+## How each score was obtained
 
-```
-Holdout set: 59 of 66 queries measured.
-API versions: 2026-10
-Exact match:        59/59 (100.0%)
-Within +/-1:        100.0%
-Mean absolute error: 0.00 points
-  off by 0  ours 14, Shopify 14  corpus/generated/q0014.graphql
-  off by 0  ours 10, Shopify 10  corpus/generated/q0028.graphql
-  ... (all 59 exact)
-```
+1. **Training (tuning).** Starting from Shopify's documented defaults the training set
+   matched 47/238 (19.7%). Four rule changes, each logged in
+   [docs/pricing-notes.md](docs/pricing-notes.md), brought it to 238/238. The rules were
+   committed in `8f3ad3c`.
+2. **Holdout 1** was scored once at `8f3ad3c`: 59/59, MAE 0.
+3. **Schema-aware mode** was added next (`d3861c8`). It uses the same training evidence, but
+   writes "money is free" as a rule about *types* (`MoneyV2`, `MoneyBag`) instead of a list
+   of field names. It scored 238/238 on training. It was never scored on holdout 1, because
+   it was built after that set had been scored.
+4. **Fresh holdout**: generated and committed (`6777731`), then measured, then scored once
+   in both modes with no uncommitted changes: 76/88 schema-free, 81/88 schema-aware.
 
-## What the misses have in common
+### What the fresh misses had in common
 
-There are no holdout misses. On the training set, the misses under the starting
-hypotheses fell into four patterns, each fixed by one rule (details in
-[docs/pricing-notes.md](docs/pricing-notes.md)):
+| Cause | Queries missed | Mode |
+|---|---|---|
+| `InventoryItem.measurement` (and its `weight`) costs 0, like money | 5 | both |
+| `Product.productComponentsCount` costs 10 (other counts cost 1) | 1 | both |
+| `Location.hasUnfulfilledOrders`, a Boolean, costs 1 | 1 | both |
+| Money fields the name list didn't know (`unitPrice`, `totalShippingPriceSet`, `minVariantCompareAtPrice`, ...) | 5 | schema-free only |
 
-1. Connections were priced linearly in page size. Shopify multiplies one item's cost by
-   `max(1, floor(2 x ln(size)))` and adds 2.
-2. Plain lists that take `first` (`options`, `fulfillments`, `addresses`) were treated as
-   connections. Shopify prices them as one object.
-3. Money fields (`MoneyV2`, `MoneyBag`) were priced at 1. Shopify charges 0.
-4. A few fields have manual costs: customer and location addresses 0,
-   `InventoryLevel.canDeactivate` 1.
+The **page-size formula held on every new page size**: 40 → 7, 75 → 8, 200 → 10, and all the
+others, exactly as `max(1, floor(2 ln size))` predicts. All 12 misses were per-field manual
+costs. The schema-aware mode's "money is free by type" rule generalized to unseen money
+fields; the schema-free name list didn't.
 
-## Caveats: what 100% does and doesn't show
+### After the fresh score (not held-out)
 
-- **The holdout reuses training vocabulary.** Every field name and every page size in the
-  59 holdout queries also appears somewhere in the training queries. Both sets come from the
-  same generator catalogue (plus 4 handwritten holdout queries). So the result shows the
-  rules handle **new combinations** of known fields correctly (20 of the 59 have nested
-  connections). It does **not** show
-  how the tool does on fields or page sizes that were never measured.
-- **Manual costs are a lookup by field name.** Fields that cost 0 (money, some addresses)
-  only work because their names are in `MANUAL_COSTS`. A money or address field that isn't
-  in the corpus would be priced at the default 1 and miss. 25 of the 59 holdout queries used
-  a field from that table.
-- **The page-size formula is fitted to 10 sizes** (1, 2, 3, 5, 10, 20, 25, 50, 100, 250). Other
-  sizes are the formula's prediction, not measurements.
-- **`last` is untested.** Shopify rejects `last` without `before`, so those 55 queries were
-  dropped rather than rewritten after measuring.
-- **Small and cheap sample.** 59 holdout queries, costing 1 to 65 points (median 11). No
-  measured query is near the 1,000-point limit; the over-limit example in `examples/` is a
+As agreed before measuring, the fresh misses were then used to add the missing manual costs
+(tagged `[FRESH]` in `src/rules.ts`, commit `0d4ca25`). With them both modes get 88/88 on the
+fresh set and still 238/238 on training. **That 88/88 is not a held-out result** and shouldn't
+be quoted as accuracy. The held-out fresh numbers are the ones in the headline table.
+
+## Other checks
+
+- **Interface fragments** (after a code review, `ada81b6`): read-only probe queries
+  (`fixtures/probes.json`) showed Shopify *adds* fragments on an interface and on a concrete
+  type that both apply (`...on Product` plus `...on HasMetafields` costs 8), and takes the
+  *max* across alternatives in a union (3). Schema-aware mode now prices both correctly.
+  Schema-free mode can't tell an interface from a type, so it treats them as alternatives (7)
+  and prints a warning suggesting `--schema`.
+- **Variables**: `estimate` uses declared defaults, as Shopify does (probe: an
+  `@include(if: $v)` with default `false` cost 6, matching). `check` deliberately ignores the
+  defaults and prices the worst case.
+
+## Caveats
+
+- **Holdout 1 reuses training vocabulary.** Every field name and page size in it also appears
+  in training. 13 of its 59 queries nest a connection inside another, and 6 have exactly the
+  same structure as a training query (only scalar fields differ). It shows the rules handle
+  new combinations of known fields. The fresh holdout is the real test of generalization.
+- **Manual costs are where the misses are.** Shopify sets some per-field costs that can only
+  be learned by measuring them. The schema-aware mode covers whole types (money, measurement),
+  but a new one-off like `productComponentsCount: 10` will be missed until measured.
+- **Small samples**: 59 and 88 queries. A 95% confidence interval for 81/88 is roughly 84–97%;
+  for 59/59 it's roughly 94–100%.
+- **Costs measured were small**: up to 65 points on holdout 1 and up to 173 on the fresh set.
+  Nothing near the 1,000 limit was measured; the over-limit example in `examples/` is a
   prediction.
+- **`last` is untested**, since Shopify requires `before` with it.
+- **Variables, `@skip`/`@include` and interface fragments** were checked only by the four
+  probes, not by the corpus.
 - **One API version** (2026-10) and one store.
-
-A stronger next test would be a fresh holdout of queries using fields and page sizes that
-are deliberately **not** in the training corpus (for example 7, 15, 30, 75, 200), measured
-and scored once.
 
 ## Honesty notes
 
-- The split was made and committed (`22276d8`) before any query was measured.
-- While fixing a parser bug during measurement, one Shopify breakdown entry was seen:
-  `corpus/generated/q0001.graphql` (fixture `481852b1de883958`), which is a **training** query.
-- Rules were tuned only with `npm run compare -- --set train`, which refuses the holdout. The
-  helper scripts used for analysis also loaded only training fixtures.
-- After the holdout was scored, a text-only check counted which holdout field names and
-  page sizes also appear in training (all of them, as reported above). No rule was changed
-  after scoring.
-- `fixtures/holdout-score.json` has exactly one entry. If it ever has more, the difference must
-  be explained here, and a fresh holdout made before quoting a new number.
+- The split (`22276d8`) and the fresh set (`6777731`) were both committed before any of their
+  queries were measured.
+- Rules were tuned only with `npm run compare`, which refuses holdout 1, and allows the fresh
+  set only after it had been scored, with a warning printed. `npm run measure` prints costs
+  only for training queries.
+- During measurement one training breakdown was seen while fixing a parser bug (`q0001`,
+  fixture `481852b1de883958`). No holdout breakdown was seen before scoring.
+- After holdout 1 was scored, a text-only check counted shared vocabulary (reported above).
+  No rule was changed because of holdout 1.
+- `npm run accuracy` refuses to score a set twice without `--rescore`, and records a hash of
+  all estimator files. `fixtures/holdout-score.json` has exactly one entry per set.

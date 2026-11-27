@@ -65,3 +65,39 @@ mean absolute error 112.2.
 Stopped here because the training set has no mismatches left. The manual-cost table is keyed
 by field name, so it only covers fields that appear in the training queries. A money or
 address field that never appeared would be priced at the default 1.
+
+## Schema-aware rules (commit d3861c8, from the training evidence above)
+
+With the schema, the same findings are written per **type** where the evidence was about a
+type: `TYPE_COSTS` (`MoneyV2`, `MoneyBag`, `LocationAddress` = 0), plus `TYPE_FIELD_COSTS`
+for costs that belong to one field (`Customer.defaultAddress`, `Customer.addresses` = 0,
+`InventoryLevel.canDeactivate` = 1). Connections are recognized by type name (`...Connection`).
+Training: 238/238 in this mode too.
+
+## Fresh holdout (commits 6777731 → eb1aaa7), scored once
+
+88 measured queries with page sizes and field names absent from the original corpus:
+**76/88 schema-free, 81/88 schema-aware**. What it showed:
+
+- The page-size formula held on every new size (4, 7, 8, 12, 30, 40, 60, 75, 120, 150, 200);
+  e.g. 40 → 7, 75 → 8, 200 → 10.
+- Money by type generalizes: 5 queries with money fields the name list didn't know
+  (`unitPrice`, `totalShippingPriceSet`, `totalTipReceivedSet`, `totalCapturableSet`,
+  `min/maxVariantCompareAtPrice`) were exact only in schema-aware mode.
+- New manual costs: `InventoryItemMeasurement` and `Weight` cost 0 (5 queries, e.g.
+  `485ab858b27fb709`); `Product.productComponentsCount` costs 10 (`fa3bfdb7d6c84941`) although
+  `Collection.productsCount`, also a `Count`, costs 1; `Location.hasUnfulfilledOrders`, a
+  Boolean, costs 1 (`73d88b1116247504`).
+- Some connections cap `first` lower than 250 ("first cannot exceed 20").
+
+These were added afterwards, tagged `[FRESH]` (commit 0d4ca25). The fresh set then scores
+88/88, which is **not** a held-out number.
+
+## Interface fragments (commit ada81b6, after a code review)
+
+Probe queries (`fixtures/probes.json`): `product { ...on Product {featuredMedia{alt}}
+...on HasMetafields {metafields(first:10){nodes{id}}} }` costs **8**, so both fragments are
+added, since both apply to a Product. `node { ...on Product {...} ...on Collection {...} }` costs
+the larger branch (**3**). `combineChildCosts` now expands each type condition to its concrete
+types (with a schema) and takes the max over concrete types. A probe also confirmed that
+Shopify applies variable defaults (`@include(if: $v)` with default false: 6).

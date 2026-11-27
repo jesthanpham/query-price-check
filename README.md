@@ -4,9 +4,11 @@ Predicts what a **Shopify Admin GraphQL query will cost** against your rate limi
 *before* you send it, shows which fields cost the most, and fails a CI check when a query
 goes over a budget you set.
 
-> **Accuracy:** on 59 held-out queries the rules were never tuned on, `qpc` predicted
-> Shopify's exact cost for all 59 (Admin API 2026-10). The holdout only reuses fields and
-> page sizes that also appear in training; see [RESULTS.md](RESULTS.md) for the caveats.
+> **Accuracy (Admin API 2026-10):** on a fresh holdout of 88 queries that used field names
+> and page sizes the rules had never seen, `qpc` predicted Shopify's exact cost for
+> **81/88 (92%)** with `--schema`, and **76/88 (86%)** without it. On a first holdout of 59
+> queries over already-seen fields, it was exact on all 59. Every set was scored once; see
+> [RESULTS.md](RESULTS.md).
 
 ## Why
 
@@ -47,8 +49,20 @@ examples/queries/products-with-variants.graphql (ProductsWithVariants): 30 point
       1  products.edges.node.featuredImage
 ```
 
-Takes files, folders, or globs (`"src/**/*.graphql"`). Add `--json` for machine-readable
-output, with the full per-field breakdown in the same shape as Shopify's own debug output.
+Takes files, folders, or globs (`"src/**/*.graphql"`). Fragments defined in one file can be
+used in another. Add `--json` for machine-readable output, with the full per-field breakdown
+in the same shape as Shopify's own debug output.
+
+### More accurate: `--schema`
+
+```bash
+npm run qpc -- estimate examples/queries --schema fixtures/schema.json
+```
+
+With the Admin API schema (saved by `npm run measure`; a 2026-10 copy is in `fixtures/`),
+`qpc` knows each field's real type instead of guessing from the query's shape. It then
+prices whole types (every money value is free), handles interface fragments exactly, and is
+more accurate on fields that were never measured (92% vs 86% on the fresh holdout).
 
 ### Check (for CI)
 
@@ -63,7 +77,12 @@ FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points,
 ```
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
-1,000-point limit, `2` usage or parse error. `--max` defaults to 1,000.
+1,000-point limit, `2` usage or input error (including a path or glob that matches nothing,
+so a typo can't silently skip files). `--max` defaults to 1,000.
+
+`check` is deliberately pessimistic about variables: it ignores declared defaults, so a
+variable page size counts as 250 and `@include`/`@skip` on a variable counts as included.
+Failures print the warnings that explain such guesses.
 
 ### In GitHub Actions
 
@@ -74,30 +93,34 @@ runs `qpc check` on every pull request that touches a `.graphql` file.
 
 1. **Parse** the query with the official `graphql` package and flatten fragments, aliases,
    variables and `@skip`/`@include` into a plain tree ([src/parse.ts](src/parse.ts)).
-2. **Classify** each field as scalar, object, or connection from the query's shape alone,
-   with no schema needed ([src/classify.ts](src/classify.ts)).
+2. **Classify** each field as scalar, object, or connection: from the query's shape alone
+   (a connection selects `edges`, `nodes` or `pageInfo`), or exactly from the schema with
+   `--schema` ([src/classify.ts](src/classify.ts), [src/schema.ts](src/schema.ts)).
 3. **Price** it with the rules in [src/rules.ts](src/rules.ts). Every rule there cites its
    evidence: a Shopify docs quote, or the measured fixtures it was learned from.
 4. **Report** a total plus a per-field breakdown ([src/estimate.ts](src/estimate.ts)), shaped
    like Shopify's `Shopify-GraphQL-Cost-Debug` output so the two can be compared path by path.
 
-The rules were learned by measuring 297 queries on a practice store with Shopify's per-field
-cost breakdown. The queries were split 80/20 into train/holdout *before* measuring, the rules
-were tuned on train only, and the holdout was scored once. The biggest finding is that page
-size isn't a straight multiplier: one item's cost is multiplied by `max(1, floor(2 ln(size)))`,
-so `first: 250` costs about 11 items, not 250. The full method is in
-[docs/how-the-pricing-works.md](docs/how-the-pricing-works.md).
+The rules were learned by measuring queries on a practice store with Shopify's per-field
+cost breakdown: 297 in the original corpus (split 80/20 into train/holdout *before*
+measuring), plus 88 in a later fresh holdout. Rules were tuned on train only, and each
+holdout was scored once. The biggest finding is that page size isn't a straight multiplier:
+one item's cost is multiplied by `max(1, floor(2 ln(size)))`, so `first: 250` costs about 11
+items, not 250. That formula also predicted every new page size in the fresh holdout. The
+full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md).
 
 ## Accuracy
 
-| | Exact match | Mean abs. error |
+| Set (each held-out set scored once) | Schema-free | `--schema` |
 |---|---|---|
-| Training (238 queries, rules tuned here) | 238/238 (100%) | 0 |
-| **Holdout (59 queries, scored once)** | **59/59 (100%)** | 0 |
+| Training: 238 queries, rules tuned here | 238/238 | 238/238 |
+| Holdout 1: 59 queries, same fields as training | **59/59** | n/a (built later) |
+| **Fresh holdout: 88 queries, unseen fields and page sizes** | **76/88 (86%)**, MAE 2.1 | **81/88 (92%)**, MAE 1.5 |
 
-Measured 2026-11-27 on Admin API 2026-10. The holdout reuses fields and page sizes seen in
-training, so it shows the rules handle new *combinations* correctly, not unmeasured fields.
-Details and caveats are in [RESULTS.md](RESULTS.md).
+Measured 2026-11-27 on Admin API 2026-10. Every fresh-holdout miss was a field with a manual
+cost Shopify sets (e.g. `productComponentsCount` costs 10). Those were added to the rules
+afterwards and labelled as such. Details, caveats and confidence intervals are in
+[RESULTS.md](RESULTS.md).
 
 ## Limitations
 
@@ -106,12 +129,15 @@ Details and caveats are in [RESULTS.md](RESULTS.md).
 - **`.graphql` files only.** It doesn't find queries embedded in JS/TS source.
 - **Results are per API version.** Shopify can change costs between versions; measurements
   record the version they came from.
-- **No schema by default.** Field kinds are guessed from the query's shape. Manual costs (for
-  example, money fields cost 0) are looked up by field name, so they only cover fields that
-  were measured; an unmeasured money or address field is priced at the default 1.
+- **Manual costs must be measured.** Shopify sets some per-field costs (0 for money, 10 for
+  `productComponentsCount`, ...). A field like that which was never measured is priced by
+  the defaults. Without `--schema` this mostly over-estimates (an unmeasured money field
+  costs 1 instead of 0); one-off costs like the 10 can be under-estimated in either mode.
+- **Without `--schema`, interface fragments are guessed.** Fragments on an interface and on a
+  type that implements it are priced as alternatives (too low) with a warning.
 - **`last` is untested:** Shopify 2026-10 rejects `last` without `before`.
-- **Variables:** page sizes use declared defaults; an unknown page size is assumed to be 250
-  (the worst case) with a warning.
+- **Lightly tested against Shopify:** variables, `@skip`/`@include` and interface fragments
+  were checked by four probe queries (`fixtures/probes.json`), not by the corpus.
 - It predicts `requestedQueryCost` (what Shopify reserves before running the query), not
   `actualQueryCost` (which depends on how much data comes back).
 
@@ -120,12 +146,14 @@ Details and caveats are in [RESULTS.md](RESULTS.md).
 | Path | What it is |
 |---|---|
 | `src/parse.ts`, `classify.ts`, `rules.ts`, `estimate.ts` | The offline estimator |
+| `src/schema.ts` | Optional schema lookups for `--schema` |
 | `src/cli.ts` | `qpc estimate` / `qpc check` |
 | `src/shopify.ts` | The only code that touches the network (used only for measuring) |
 | `src/corpus.ts`, `src/compare.ts` | Corpus hashing, train/holdout split, scoring |
-| `scripts/` | `generate`, `split`, `measure`, `compare`, `accuracy` |
-| `corpus/` | The query corpus and `split.json` |
-| `fixtures/` | Saved responses for tests, and measured costs once they exist |
+| `scripts/` | `generate`, `split`, `measure`, `compare`, `accuracy`, `generate-fresh` |
+| `corpus/` | The original query corpus and its `split.json` |
+| `corpus-fresh/` | The fresh holdout (generated from the schema) |
+| `fixtures/` | Measured costs, the 2026-10 schema, probe results, test responses |
 | `docs/` | Write-up and lab notebook |
 
 ## Measuring it yourself
