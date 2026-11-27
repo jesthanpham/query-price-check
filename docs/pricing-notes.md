@@ -68,7 +68,7 @@ Stopped here because the training set has no mismatches left. The manual-cost ta
 by field name, so it only covers fields that appear in the training queries. A money or
 address field that never appeared would be priced at the default 1.
 
-## Schema-aware rules (commit d3861c8, from the training evidence above)
+## Schema-aware rules (commit cd86e83, from the training evidence above)
 
 With the schema, the same findings are written per **type** where the evidence was about a
 type: `TYPE_COSTS` (`MoneyV2`, `MoneyBag`, `LocationAddress` = 0), plus `TYPE_FIELD_COSTS`
@@ -76,7 +76,7 @@ for costs that belong to one field (`Customer.defaultAddress`, `Customer.address
 `InventoryLevel.canDeactivate` = 1). Connections are recognized by type name (`...Connection`).
 Training: 238/238 in this mode too.
 
-## Fresh holdout (commits 6777731 → eb1aaa7), scored once
+## Fresh holdout (commits 487b1dd → 4ab581b), scored once
 
 88 measured queries with page sizes and field names absent from the original corpus:
 **76/88 schema-free, 81/88 schema-aware**. What it showed:
@@ -92,10 +92,10 @@ Training: 238/238 in this mode too.
   Boolean, costs 1 (`73d88b1116247504`).
 - Some connections cap `first` lower than 250 ("first cannot exceed 20").
 
-These were added afterwards, tagged `[FRESH]` (commit 0d4ca25). The fresh set then scores
+These were added afterwards, tagged `[FRESH]` (commit 8f04bdc). The fresh set then scores
 88/88, which is **not** a held-out number.
 
-## Interface fragments (commit ada81b6, after a code review)
+## Interface fragments (commit c6707a1, after a code review)
 
 Probe queries (`fixtures/probes.json`): `product { ...on Product {featuredMedia{alt}}
 ...on HasMetafields {metafields(first:10){nodes{id}}} }` costs **8**, so both fragments are
@@ -104,7 +104,7 @@ the larger branch (**3**). `combineChildCosts` now expands each type condition t
 types (with a schema) and takes the max over concrete types. A probe also confirmed that
 Shopify applies variable defaults (`@include(if: $v)` with default false: 6).
 
-## Field sweep (commits 53ea37b, 7de6a59)
+## Field sweep (commits fb6141b, cedb3c6)
 
 Rather than finding manual costs one at a time, `scripts/sweep.ts` measured them
 systematically. Each object type reachable from the app's read-scope roots (up to 3 levels)
@@ -129,15 +129,15 @@ and the query was retried. 198 queries covered 199 types: 1,509 fields measured,
   the sweep.
 - Train and fresh stayed at 238/238 and 88/88 in both modes.
 
-## Fresh2 holdout (commits f04f55f → 69fa5b6), scored once
+## Fresh2 holdout (commits 8a9b9c5 → 35507e5), scored once
 
 100 new queries (seed 20261206), page sizes 6, 9, 14, 18, 35, 45, 70, 90, 110, 175, 225, and
-costs up to 747. **100/100 in both modes.** The pre-sweep rules (`2066e99`) would have scored
+costs up to 747. **100/100 in both modes.** The pre-sweep rules (`1d18427`) would have scored
 81/100 schema-free and 92/100 schema-aware. The page-size formula now matches 32 distinct
 sizes. Every non-connection field in fresh2 had been swept, so this checks how the rules
 combine measured fields, not how they handle unmeasured ones.
 
-## Adversarial set (commits 87be02f → 02e2e28), scored once, then fixed
+## Adversarial set (commits 1cb0d8a → c4110bd), scored once, then fixed
 
 30 handwritten queries aimed at blind spots: **26/30 schema-free, 29/30 schema-aware**.
 - Top-level `productsCount`, `ordersCount` and `customersCount` cost 10 each (query a02), while

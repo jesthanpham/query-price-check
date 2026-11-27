@@ -12,7 +12,7 @@ store `benzdevstore.myshopify.com` (dev store, Basic plan). Every held-out set w
 | **Holdout 1** (59 queries; same fields and page sizes as training) | **59/59 (100%)**, MAE 0 | n/a (built later) |
 | **Fresh holdout** (88 queries; new fields and new page sizes) | **76/88 (86.4%)**, MAE 2.07 | **81/88 (92.0%)**, MAE 1.48 |
 | **Fresh2 holdout** (100 queries; new page sizes, after the field sweep) | **100/100 (100%)**, MAE 0 | **100/100 (100%)**, MAE 0 |
-| *Fresh2 with the pre-sweep rules (`2066e99`), for comparison* | *81/100* | *92/100* |
+| *Fresh2 with the pre-sweep rules (`1d18427`), for comparison* | *81/100* | *92/100* |
 | **Adversarial** (30 handwritten queries aimed at blind spots) | **26/30 (86.7%)**, MAE 1.23 | **29/30 (96.7%)**, MAE 0.90 |
 | **External** (82 real queries from Microsoft's Shopify connector, written by other people) | **79/82 (96.3%)**, MAE 0.23 | **82/82 (100%)**, MAE 0 |
 | **Last** (31 queries paged with `last: N, before:`) | **31/31 (100%)** | **31/31 (100%)** |
@@ -41,13 +41,13 @@ MAE is mean absolute error in points. "Exact" means the prediction equals Shopif
 | | |
 |---|---|
 | Original corpus | 352 queries: 32 handwritten + 320 generated (`scripts/generate.ts`, seed 20261127) |
-| Split | 286 train / 66 holdout, by SHA-256 of the normalized query text (seed `qpc-split-v1`), committed in `22276d8` **before any measuring** |
+| Split | 286 train / 66 holdout, by SHA-256 of the normalized query text (seed `qpc-split-v1`), committed in `46ddb2c` **before any measuring** |
 | Measured | 297: 238 train / 59 holdout |
 | Dropped | 55 (48 train, 7 holdout). Shopify rejects `last` unless `before` is also given ("using last without before is not supported"). They were kept in the corpus as-is, not rewritten after measuring. |
-| Fresh holdout | 100 queries from a schema-driven generator (`scripts/generate-fresh.ts`, seed 20261128), committed in `6777731` before measuring. Page sizes 4, 7, 8, 12, 30, 40, 60, 75, 120, 150, 200 (none in the original corpus), and every query has at least one field name the original corpus never used. |
+| Fresh holdout | 100 queries from a schema-driven generator (`scripts/generate-fresh.ts`, seed 20261128), committed in `487b1dd` before measuring. Page sizes 4, 7, 8, 12, 30, 40, 60, 75, 120, 150, 200 (none in the original corpus), and every query has at least one field name the original corpus never used. |
 | Fresh measured | 88 of 100. 10 needed `read_publications` (a scope the app doesn't have), 1 was access-denied, and 1 hit a connection capped at `first: 20`. |
 | Field sweep | `scripts/sweep.ts`: 198 read-only queries, one per type reachable (up to 3 levels) from the 8 roots the app can read (`products`, `productVariants`, `collections`, `customers`, `orders`, `locations`, `inventoryItems`, `shop`). **1,509 fields measured**, 274 skipped: 193 deprecated, 54 need arguments, 27 access-denied (missing scopes). Every result and every skip, with its reason, is in `fixtures/sweep.json`. |
-| Fresh2 holdout | 100 queries from the same generator (`--set fresh2`, seed 20261206), committed in `f04f55f` before measuring. Page sizes 6, 9, 14, 18, 35, 45, 70, 90, 110, 175, 225 (in no earlier set). 101 field names no earlier query used. It skipped the fields the sweep found access-denied (which fields are *readable*, not what they cost). |
+| Fresh2 holdout | 100 queries from the same generator (`--set fresh2`, seed 20261206), committed in `8a9b9c5` before measuring. Page sizes 6, 9, 14, 18, 35, 45, 70, 90, 110, 175, 225 (in no earlier set). 101 field names no earlier query used. It skipped the fields the sweep found access-denied (which fields are *readable*, not what they cost). |
 | Fresh2 measured | 100 of 100. |
 
 ## How each score was obtained
@@ -55,21 +55,21 @@ MAE is mean absolute error in points. "Exact" means the prediction equals Shopif
 1. **Training (tuning).** Starting from Shopify's documented defaults the training set
    matched 47/238 (19.7%). Four rule changes, each logged in
    [docs/pricing-notes.md](docs/pricing-notes.md), brought it to 238/238. The rules were
-   committed in `8f3ad3c`.
-2. **Holdout 1** was scored once at `8f3ad3c`: 59/59, MAE 0.
-3. **Schema-aware mode** was added next (`d3861c8`). It uses the same training evidence, but
+   committed in `8083d17`.
+2. **Holdout 1** was scored once at `8083d17`: 59/59, MAE 0.
+3. **Schema-aware mode** was added next (`cd86e83`). It uses the same training evidence, but
    writes "money is free" as a rule about *types* (`MoneyV2`, `MoneyBag`) instead of a list
    of field names. It scored 238/238 on training. It was never scored on holdout 1, because
    it was built after that set had been scored.
-4. **Fresh holdout**: generated and committed (`6777731`), then measured, then scored once
+4. **Fresh holdout**: generated and committed (`487b1dd`), then measured, then scored once
    in both modes with no uncommitted changes: 76/88 schema-free, 81/88 schema-aware.
-5. **Field sweep** (`53ea37b`): measured 1,509 fields' own costs. **130 differ from the
-   defaults.** They were encoded in `7de6a59` (tagged `[SWEEP]` in `src/rules.ts`), and a test
+5. **Field sweep** (`fb6141b`): measured 1,509 fields' own costs. **130 differ from the
+   defaults.** They were encoded in `cedb3c6` (tagged `[SWEEP]` in `src/rules.ts`), and a test
    checks every swept field against the rules. Training and fresh stayed at 100%.
-6. **Fresh2**: generated and committed (`f04f55f`), measured, then scored once (`69fa5b6`)
+6. **Fresh2**: generated and committed (`8a9b9c5`), measured, then scored once (`35507e5`)
    with no changes in between: 100/100 in both modes.
 
-### External set (commits 9742ece → 04e7a69), scored once
+### External set (commits c9b0a92 → 9e9ed63), scored once
 
 The strongest test: queries **nobody on this project wrote**. Microsoft's Business Central
 Shopify connector ([microsoft/BCApps](https://github.com/microsoft/BCApps),
@@ -77,7 +77,7 @@ Shopify connector ([microsoft/BCApps](https://github.com/microsoft/BCApps),
 production. `scripts/import-external.ts` dropped 32 mutations and 3 queries invalid for 2026-10.
 It removed pagination cursors and filled `{{placeholders}}` with fixed values. A first import
 used `1` for every string placeholder, which Shopify rejected for dates and some IDs. That was
-corrected in `135669e` before any cost was looked at. 115 queries were committed, and **82 could
+corrected in `fc0a5dd` before any cost was looked at. 115 queries were committed, and **82 could
 be measured**. The other 33 need scopes this app doesn't have (payments, returns, publications,
 markets, ...), or use an ID format the filler doesn't produce. Two files hold the same query
 once the cursor is removed.
@@ -164,7 +164,7 @@ each a name that costs different amounts on different types.
 few fields whose placeholder argument Shopify rejected (27), new costs in future API versions,
 and, without `--schema`, names that cost different amounts on different types.
 
-### Adversarial set (commits 87be02f → 02e2e28), scored once
+### Adversarial set (commits 1cb0d8a → c4110bd), scored once
 
 Fresh2's 100% raised the question of whether the tool is *really* exact, so 30 queries were
 written by hand to attack what the sweep and generator didn't cover. They use fields that need
@@ -226,13 +226,13 @@ fields; the schema-free name list didn't.
 ### After the fresh score (not held-out)
 
 As agreed before measuring, the fresh misses were then used to add the missing manual costs
-(tagged `[FRESH]` in `src/rules.ts`, commit `0d4ca25`). With them both modes get 88/88 on the
+(tagged `[FRESH]` in `src/rules.ts`, commit `8f04bdc`). With them both modes get 88/88 on the
 fresh set and still 238/238 on training. **That 88/88 is not a held-out result** and shouldn't
 be quoted as accuracy. The held-out fresh numbers are the ones in the headline table.
 
 ## Other checks
 
-- **Interface fragments** (after a code review, `ada81b6`): read-only probe queries
+- **Interface fragments** (after a code review, `c6707a1`): read-only probe queries
   (`fixtures/probes.json`) showed Shopify *adds* fragments on an interface and on a concrete
   type that both apply (`...on Product` plus `...on HasMetafields` costs 8), and takes the
   *max* across alternatives in a union (3). Schema-aware mode now prices both correctly.
@@ -268,7 +268,7 @@ be quoted as accuracy. The held-out fresh numbers are the ones in the headline t
 
 ## Honesty notes
 
-- The split (`22276d8`), the fresh set (`6777731`) and the fresh2 set (`f04f55f`) were all
+- The split (`46ddb2c`), the fresh set (`487b1dd`) and the fresh2 set (`8a9b9c5`) were all
   committed before any of their queries were measured.
 - The sweep measures fields in isolation and never opened a fresh2 query. Fresh2 was generated
   after the sweep, so its generator could use the sweep's list of access-denied fields. That

@@ -5,9 +5,9 @@
 //
 // Reproducible: the same SEED always produces the same queries. One catch: queries our own
 // estimate puts over 1,000 points are skipped, so the output also depends on the rules in
-// src/rules.ts. The committed corpus was generated at commit b7c2d7b, with the starting
+// src/rules.ts. The committed corpus was generated at commit 121787a, with the starting
 // (untuned) rules. Running this today, with the tuned rules, skips different queries and
-// gives a DIFFERENT corpus. To reproduce corpus/generated/ exactly, check out b7c2d7b first.
+// gives a DIFFERENT corpus. To reproduce corpus/generated/ exactly, check out 121787a first.
 // Never regenerate over the measured corpus: corpus/split.json and the fixtures depend on it.
 //
 // The field catalogue below was written from Shopify's Admin API reference. Checked on

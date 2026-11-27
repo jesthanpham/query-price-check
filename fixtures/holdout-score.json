@@ -1,7 +1,7 @@
 [
   {
     "scoredAt": "2026-11-27T16:37:41.731Z",
-    "gitCommit": "8f3ad3c",
+    "gitCommit": "8083d17",
     "uncommittedChanges": false,
     "rulesSha256": "c61ce726512192ab935289db6bf415d17123cf63a8b8c9a5f233cb8552cf384b",
     "measured": 59,
@@ -78,7 +78,7 @@
   {
     "set": "fresh",
     "scoredAt": "2026-11-27T16:45:56.567Z",
-    "gitCommit": "6777731",
+    "gitCommit": "487b1dd",
     "uncommittedChanges": false,
     "rulesSha256": "2ffc99df0d92aef5671e4831b0589599df7216ec21e3ba508933676ca5846605",
     "measured": 88,
@@ -224,7 +224,7 @@
   {
     "set": "fresh2",
     "scoredAt": "2026-11-27T20:39:56.333Z",
-    "gitCommit": "f04f55f",
+    "gitCommit": "8a9b9c5",
     "uncommittedChanges": false,
     "rulesSha256": "7ac6954d9d7a77e4771a1c24ddc5225789b61e543d706421a72760ce7b471204",
     "estimatorSha256": "a7e10b80b778164ece70ee0ae840bfb76de696ba8572bb13eb1321c8e5ea2c25",
@@ -371,7 +371,7 @@
   {
     "set": "adversarial",
     "scoredAt": "2026-11-27T20:51:44.360Z",
-    "gitCommit": "87be02f",
+    "gitCommit": "1cb0d8a",
     "uncommittedChanges": false,
     "rulesSha256": "7ac6954d9d7a77e4771a1c24ddc5225789b61e543d706421a72760ce7b471204",
     "estimatorSha256": "a7e10b80b778164ece70ee0ae840bfb76de696ba8572bb13eb1321c8e5ea2c25",
@@ -518,7 +518,7 @@
   {
     "set": "adversarial",
     "scoredAt": "2026-11-27T20:53:36.134Z",
-    "gitCommit": "776d0b2",
+    "gitCommit": "aafab2f",
     "uncommittedChanges": true,
     "rulesSha256": "b1fcb969695face27839f4720a2776d3fce953375c4dd9fc77a6ce264454f0fe",
     "estimatorSha256": "074d5ab8b17f2bbcde7a5814e18ecfb678ea115dcf26491ee4668ae1aedfce2b",
@@ -665,7 +665,7 @@
   {
     "set": "external",
     "scoredAt": "2026-11-27T20:57:54.378Z",
-    "gitCommit": "135669e",
+    "gitCommit": "fc0a5dd",
     "uncommittedChanges": false,
     "rulesSha256": "b1fcb969695face27839f4720a2776d3fce953375c4dd9fc77a6ce264454f0fe",
     "estimatorSha256": "074d5ab8b17f2bbcde7a5814e18ecfb678ea115dcf26491ee4668ae1aedfce2b",
@@ -812,7 +812,7 @@
   {
     "set": "last",
     "scoredAt": "2026-11-27T21:09:12.825Z",
-    "gitCommit": "96b3cd6",
+    "gitCommit": "d47f909",
     "uncommittedChanges": false,
     "rulesSha256": "c91391a7e005b303df86a96c0dfba3cbae1f6ebcacf6e5cd52750ef088fbd221",
     "estimatorSha256": "a5043afbbd78804e893ef3b05bbd6b2f76ded2e474ff92e953d03e5ab914896b",
@@ -959,7 +959,7 @@
   {
     "set": "args",
     "scoredAt": "2026-11-27T21:12:25.878Z",
-    "gitCommit": "8e1152a",
+    "gitCommit": "c2c013a",
     "uncommittedChanges": false,
     "rulesSha256": "6e9d5eef351960ae6f835572ae4220ebc8dda583e5b7318a47b08b516ce7e9f0",
     "estimatorSha256": "37658f2dfba269c573f2d14ff3fb2d1cbd2a5c8463a9ff891bdc6beeb61ddbf5",
@@ -1106,7 +1106,7 @@
   {
     "set": "scopes",
     "scoredAt": "2026-11-27T21:19:50.160Z",
-    "gitCommit": "8d9acb5",
+    "gitCommit": "6aa33e2",
     "uncommittedChanges": false,
     "rulesSha256": "80fc01f45c5e733888c4cfc594090dc59fbd9373ac9d8ba2efb0381b7b8ec3be",
     "estimatorSha256": "ccdf303336bba052ec0a3ffc3776e9fae29fb9ed48803ed88d773ab2124adaba",
