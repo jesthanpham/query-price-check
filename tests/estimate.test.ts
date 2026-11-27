@@ -11,6 +11,8 @@ describe("estimateQuery", () => {
     const byPath = Object.fromEntries(est.fields.map((f) => [f.path.join("."), f]));
     expect(byPath["products"]).toEqual({
       path: ["products"],
+      kind: "connection",
+      manualCostKey: "query.products",
       definedCost: 2,
       requestedChildrenCost: 10,
       requestedTotalCost: 12,

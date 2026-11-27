@@ -15,6 +15,10 @@ import {
 
 export interface FieldCost {
   path: string[];
+  /** How we classified the field (not in Shopify's breakdown; helps explain mismatches). */
+  kind: FieldKind;
+  /** The "owner.field" key this field would have in rules.ts MANUAL_COSTS. */
+  manualCostKey: string;
   /** The field's own cost (Shopify: definedCost). */
   definedCost: number;
   /** Cost of everything below it (Shopify: requestedChildrenCost). */
@@ -83,6 +87,8 @@ class Pricer {
 
     this.fields.push({
       path: field.path,
+      kind,
+      manualCostKey: `${owner}.${field.name}`,
       definedCost: own,
       requestedChildrenCost: children,
       requestedTotalCost: own + children,
