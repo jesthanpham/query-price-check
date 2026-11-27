@@ -83,3 +83,23 @@ describe("qpc --schema", () => {
     expect(runCli(["estimate", "examples/queries/shop-info.graphql", "--schema", "missing.json"], io)).toBe(2);
   });
 });
+
+describe("interfaces: fragments that apply to the same concrete type add up", () => {
+  // Measured on Shopify: fixtures/probes.json
+  const both = `{ product(id: "1") { ...P ...M } }
+    fragment P on Product { featuredMedia { alt } }
+    fragment M on HasMetafields { metafields(first: 10) { nodes { id } } }`;
+  it("with a schema: Product and HasMetafields both apply, so 1 + 1 + 6 = 8 (Shopify: 8)", () => {
+    expect(cost(both)).toBe(8);
+  });
+  it("without a schema: priced as alternatives (7) with a warning to use --schema", () => {
+    const [est] = estimateQuery(both);
+    expect(est!.total).toBe(7);
+    expect(est!.warnings.join(" ")).toMatch(/--schema/);
+  });
+  it("union of two object types still takes the max (Shopify: 3)", () => {
+    const q = `{ node(id: "1") { ... on Product { featuredMedia { alt } } ... on Collection { image { url } seo { title } } } }`;
+    expect(cost(q)).toBe(3);
+    expect(cost(q, false)).toBe(3);
+  });
+});

@@ -162,3 +162,13 @@ describe("MAX_QUERY_COST", () => {
     expect(MAX_QUERY_COST).toBe(1000);
   });
 });
+
+describe("pageSize warnings", () => {
+  it("warns about page sizes Shopify won't accept", () => {
+    const warnings: string[] = [];
+    pageSize({ first: 1000 }, warnings, "products");
+    pageSize({ first: -5 }, warnings, "orders");
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toMatch(/outside 0-250/);
+  });
+});

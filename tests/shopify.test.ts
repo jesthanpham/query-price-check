@@ -189,6 +189,19 @@ describe("ShopifyClient", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("never follows redirects (both requests use redirect: error)", async () => {
+    const { fn, calls } = fakeFetch([token, { body: fixture("with-debug-fields") }]);
+    await new ShopifyClient(config, fn, async () => {}).runQuery(`{ shop { name } }`);
+    expect(calls.map((c) => c.init.redirect)).toEqual(["error", "error"]);
+  });
+
+  it("shows Shopify's error message when a response has errors but no cost", async () => {
+    const denied = { body: { errors: [{ message: "Access denied for deliveryProfile field." }] } };
+    const { fn } = fakeFetch([token, denied]);
+    const client = new ShopifyClient(config, fn, async () => {});
+    await expect(client.runQuery(`{ shop { name } }`)).rejects.toThrow(/Access denied for deliveryProfile/);
+  });
+
   it("explains a failed token request without echoing the secret", async () => {
     const { fn } = fakeFetch([{ status: 400, body: { error: "shop_not_permitted" } }]);
     const client = new ShopifyClient(config, fn, async () => {});

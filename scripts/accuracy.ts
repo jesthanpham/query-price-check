@@ -4,7 +4,8 @@
 //   npm run accuracy -- --set fresh   the fresh holdout of unseen fields and page sizes
 //
 // Each run scores two ways: schema-free (the default CLI) and schema-aware (--schema),
-// if fixtures/schema.json exists.
+// if fixtures/schema.json exists. A set that was already scored is refused unless you
+// pass --rescore, because a second score after rule changes is no longer held-out.
 //
 // Run this once, when you have finished tuning on the training set. It records each run in
 // fixtures/holdout-score.json (date, git commit, a hash of src/rules.ts) so there is a
@@ -22,6 +23,7 @@ import { loadMeasured } from "./fixtures.ts";
 
 const SCORE_PATH = "fixtures/holdout-score.json";
 const SCHEMA_PATH = "fixtures/schema.json";
+const ESTIMATOR_FILES = ["src/parse.ts", "src/classify.ts", "src/rules.ts", "src/estimate.ts", "src/schema.ts"];
 
 const args = process.argv.slice(2);
 const setIndex = args.indexOf("--set");
@@ -42,10 +44,15 @@ const history = existsSync(SCORE_PATH) ? JSON.parse(readFileSync(SCORE_PATH, "ut
 const earlier = history.filter((h: { set?: string }) => (h.set ?? "holdout") === set);
 if (earlier.length > 0) {
   const last = earlier[earlier.length - 1];
-  console.warn(
-    `NOTE: the ${set} set was already scored on ${last.scoredAt} (commit ${last.gitCommit}). ` +
-      "If rules changed since then, this score is no longer a clean held-out result; say so in RESULTS.md.\n",
-  );
+  // A held-out set is scored once. Re-scoring after rule changes isn't a held-out result.
+  if (!args.includes("--rescore")) {
+    console.error(
+      `The ${set} set was already scored on ${last.scoredAt} (commit ${last.gitCommit}). ` +
+        "Pass --rescore to score it again, and say in RESULTS.md that the new number is not held-out.",
+    );
+    process.exit(1);
+  }
+  console.warn(`NOTE: re-scoring ${set}; this is NOT a held-out result (see RESULTS.md).\n`);
 }
 
 function score(schema: GraphQLSchema | undefined): Score {
@@ -74,7 +81,13 @@ console.log(`API versions: ${[...new Set(fixtures.map((f) => f.apiVersion))].joi
 const schemaFree = score(undefined);
 report("Schema-free (default):", schemaFree);
 const schemaAware = existsSync(SCHEMA_PATH) ? score(loadSchema(SCHEMA_PATH)) : undefined;
-if (schemaAware) report("Schema-aware (--schema fixtures/schema.json):", schemaAware);
+// The schema-aware mode was written after the original holdout had been scored, so on that
+// set it is not a held-out result.
+const awareLabel =
+  set === "holdout"
+    ? "Schema-aware (NOT held-out on this set: built after it was scored):"
+    : "Schema-aware (--schema fixtures/schema.json):";
+if (schemaAware) report(awareLabel, schemaAware);
 
 history.push({
   set,
@@ -82,6 +95,8 @@ history.push({
   gitCommit: git(["rev-parse", "--short", "HEAD"]),
   uncommittedChanges: git(["status", "--porcelain", "src"]) !== "",
   rulesSha256: sha256(readFileSync("src/rules.ts", "utf8")),
+  // Predictions depend on every estimator file, not only the rules.
+  estimatorSha256: sha256(ESTIMATOR_FILES.map((f) => readFileSync(f, "utf8")).join("\n")),
   measured: fixtures.length,
   score: schemaFree,
   schemaAwareScore: schemaAware ?? null,

@@ -33,6 +33,9 @@ export interface FieldNode {
   /**
    * The type condition of the fragment this field came from, if any, kept even when there is
    * only one. Schema-aware pricing uses it to find the field's parent type.
+   * Why two fields: `onType` answers "is this one of several alternatives to compare?" (it is
+   * cleared when there's only one condition), while `typeCondition` answers "which type does
+   * this field belong to?" (always kept).
    */
   typeCondition?: string;
   /** True when the field had `{ ... }` after it, even if every child was skipped. */
@@ -46,26 +49,42 @@ export interface ParsedOperation {
   fields: FieldNode[];
 }
 
+export interface ParseOptions {
+  /**
+   * Use the defaults declared on variables (`$n: Int = 10`). True by default, which is what
+   * Shopify does when no value is sent. `qpc check` turns it off so that page sizes and
+   * `@include`/`@skip` controlled by variables are priced at their worst case instead.
+   */
+  useDefaults?: boolean;
+  /** Fragments defined in other files (e.g. a shared fragments.graphql). */
+  sharedFragments?: Map<string, FragmentDefinitionNode>;
+}
+
+/** The named fragments defined in a document, by name. */
+export function fragmentsIn(source: string): Map<string, FragmentDefinitionNode> {
+  const fragments = new Map<string, FragmentDefinitionNode>();
+  for (const def of parse(source).definitions) {
+    if (def.kind === Kind.FRAGMENT_DEFINITION) fragments.set(def.name.value, def);
+  }
+  return fragments;
+}
+
 /**
- * Parses every query operation in `source`.
+ * Parses every query operation in `source`. A file with only fragments returns [].
  * Throws on syntax errors and on mutations/subscriptions: this tool is read-only by design.
  */
 export function parseQuery(
   source: string,
   variables: Record<string, unknown> = {},
+  options: ParseOptions = {},
 ): ParsedOperation[] {
   const document = parse(source);
 
-  const fragments = new Map<string, FragmentDefinitionNode>();
-  const operations: OperationDefinitionNode[] = [];
-  for (const def of document.definitions) {
-    if (def.kind === Kind.FRAGMENT_DEFINITION) fragments.set(def.name.value, def);
-    else if (def.kind === Kind.OPERATION_DEFINITION) operations.push(def);
-  }
-
-  if (operations.length === 0) {
-    throw new Error("No query operation found (only fragments?).");
-  }
+  // This file's own fragments win over shared ones with the same name.
+  const fragments = new Map([...(options.sharedFragments ?? []), ...fragmentsIn(source)]);
+  const operations = document.definitions.filter(
+    (def): def is OperationDefinitionNode => def.kind === Kind.OPERATION_DEFINITION,
+  );
 
   return operations.map((op) => {
     if (op.operation !== "query") {
@@ -73,7 +92,8 @@ export function parseQuery(
         `Only queries are supported; found a ${op.operation}. This tool never prices or sends writes.`,
       );
     }
-    const vars = { ...defaultVariables(op), ...variables };
+    const defaults = options.useDefaults === false ? {} : defaultVariables(op);
+    const vars = { ...defaults, ...variables };
     const walker = new Walker(fragments, vars);
     return { name: op.name?.value, fields: walker.walk(op.selectionSet, []) };
   });
@@ -172,6 +192,8 @@ class Walker {
 /**
  * GraphQL merges fields with the same response key (e.g. `title` selected directly and again
  * inside a fragment) into one. We do the same so a field selected twice is priced once.
+ * Two fields can only share a key if they are the same field with the same arguments;
+ * otherwise the query is invalid (Shopify rejects it), so we refuse it too.
  */
 function mergeSameKey(fields: FieldNode[]): FieldNode[] {
   const byKey = new Map<string, FieldNode>();
@@ -181,11 +203,25 @@ function mergeSameKey(fields: FieldNode[]): FieldNode[] {
     if (!existing) {
       byKey.set(key, { ...f, children: [...f.children] });
     } else {
+      if (existing.name !== f.name || stableJson(existing.args) !== stableJson(f.args)) {
+        throw new Error(
+          `"${f.path.join(".")}" is selected twice with different fields or arguments. Use an alias for one of them.`,
+        );
+      }
       existing.children = mergeSameKey([...existing.children, ...f.children]);
       existing.hasSelectionSet ||= f.hasSelectionSet;
     }
   }
   return [...byKey.values()];
+}
+
+/** JSON with object keys sorted, so `{a, b}` and `{b, a}` compare equal. */
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
+      : v,
+  );
 }
 
 /**

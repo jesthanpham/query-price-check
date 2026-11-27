@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseQuery, type FieldNode } from "../src/parse.ts";
+import { fragmentsIn, parseQuery, type FieldNode } from "../src/parse.ts";
 
 /** Finds a field by its response-key path, e.g. "products.edges.node". */
 function at(fields: FieldNode[], dotted: string): FieldNode {
@@ -113,5 +113,33 @@ describe("parseQuery", () => {
 
   it("throws on syntax errors", () => {
     expect(() => parseQuery(`{ shop { `)).toThrow();
+  });
+});
+
+describe("parseQuery options and validity", () => {
+  it("refuses two fields with the same key but different arguments", () => {
+    expect(() => parseQuery(`{ products(first: 1) { nodes { id } } products(first: 250) { nodes { id } } }`)).toThrow(
+      /selected twice/,
+    );
+  });
+  it("still merges the same field with the same arguments in any order", () => {
+    const [op] = parseQuery(`{ a: products(first: 1, reverse: true) { nodes { id } } a: products(reverse: true, first: 1) { nodes { title } } }`);
+    expect(op!.fields).toHaveLength(1);
+  });
+  it("useDefaults: false ignores declared variable defaults", () => {
+    const q = `query ($n: Int = 10, $v: Boolean = false) { products(first: $n) { nodes { id } } shop @include(if: $v) { name } }`;
+    const [withDefaults] = parseQuery(q);
+    const [worst] = parseQuery(q, {}, { useDefaults: false });
+    expect(withDefaults!.fields.map((f) => f.name)).toEqual(["products"]);
+    expect(worst!.fields.map((f) => f.name)).toEqual(["products", "shop"]);
+    expect(worst!.fields[0]!.args.first).toBeUndefined();
+  });
+  it("uses fragments shared from another file", () => {
+    const shared = fragmentsIn(`fragment P on Product { title }`);
+    const [op] = parseQuery(`{ product(id: "1") { ...P } }`, {}, { sharedFragments: shared });
+    expect(op!.fields[0]!.children.map((c) => c.name)).toEqual(["title"]);
+  });
+  it("returns no operations for a fragments-only file", () => {
+    expect(parseQuery(`fragment P on Product { title }`)).toEqual([]);
   });
 });

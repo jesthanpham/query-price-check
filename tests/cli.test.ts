@@ -130,3 +130,43 @@ describe("expandPatterns", () => {
     expect(files).toEqual([...files].sort());
   });
 });
+
+describe("review fixes", () => {
+  it("--max must be digits only (an empty value is an error, not 0)", () => {
+    const f = tempQueries({ "a.graphql": cheap });
+    expect(run("check", f["a.graphql"]!, "--max", "").code).toBe(2);
+    expect(run("check", f["a.graphql"]!, "--max", "1.5").code).toBe(2);
+  });
+
+  it("a glob that matches nothing is an error, even next to a real file", () => {
+    const f = tempQueries({ "a.graphql": cheap });
+    const r = run("check", f["a.graphql"]!, "app/grpahql/**/*.graphql");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("grpahql");
+  });
+
+  it("globs only pick .graphql files", () => {
+    expect(run("estimate", "examples/**").code).toBe(0);
+  });
+
+  it("uses fragments from other files and skips fragment-only files", () => {
+    const f = tempQueries({
+      "fragments.graphql": `fragment P on Product { title featuredImage { url } }`,
+      "q.graphql": `query Q { product(id: "1") { ...P } }`,
+    });
+    const r = run("estimate", f["fragments.graphql"]!, f["q.graphql"]!);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("(Q): 2 points");
+    expect(r.out).not.toContain("fragments.graphql");
+  });
+
+  it("check prices variables at their worst case and explains why", () => {
+    const f = tempQueries({ "v.graphql": `query V($n: Int = 5) { products(first: $n) { nodes { id } } }` });
+    // estimate uses the default (5 -> 2 + 3 = 5); check assumes 250 (2 + 11 = 13)
+    expect(run("estimate", f["v.graphql"]!).out).toContain("(V): 5 points");
+    const r = run("check", f["v.graphql"]!, "--max", "10");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("13 points");
+    expect(r.err).toContain("warning:");
+  });
+});

@@ -34,3 +34,20 @@ describe("assignSet", () => {
     expect(holdout / queries.length).toBeLessThan(0.23);
   });
 });
+
+describe("loadSet", () => {
+  it("refuses a query moved by hand into the wrong set", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const { loadSet, queryHash, SPLIT_SEED } = await import("../src/corpus.ts");
+    const dir = mkdtempSync(join(tmpdir(), "qpc-split-"));
+    const file = join(dir, "q.graphql");
+    const text = `{ shop { name } }`;
+    writeFileSync(file, text);
+    const wrongSet = assignSet(text) === "train" ? "holdout" : "train";
+    const splitPath = join(dir, "split.json");
+    writeFileSync(splitPath, JSON.stringify({ seed: SPLIT_SEED, queries: [{ file, hash: queryHash(text), set: wrongSet }] }));
+    expect(() => loadSet(wrongSet, splitPath)).toThrow(/hash puts it in/);
+  });
+});

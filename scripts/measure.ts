@@ -107,7 +107,9 @@ async function main(): Promise<void> {
     };
     writeFileSync(out, JSON.stringify(fixture, null, 2) + "\n");
     measured++;
-    console.log(`  [${i + 1}/${queries.length}] ${q.file}: requested ${cost.requestedQueryCost}`);
+    // Only training costs are printed: whoever tunes the rules shouldn't see held-out answers.
+    const shown = q.set === "train" ? `requested ${cost.requestedQueryCost}` : "saved";
+    console.log(`  [${i + 1}/${queries.length}] ${q.file}: ${shown}`);
   }
 
   writeFileSync(DROPPED_PATH, JSON.stringify(dropped, null, 2) + "\n");

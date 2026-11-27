@@ -37,8 +37,10 @@ export const CONNECTION_PLUMBING_COST = 0;
 export const MAX_QUERY_COST = 1000;
 
 /**
- * [HYPOTHESIS] Shopify's largest allowed page size. Used as the conservative guess when the
- * page size is unknown (an unset variable) so a budget check over-estimates, never under.
+ * [HYPOTHESIS] Shopify's largest allowed page size (some connections allow less: one fresh
+ * query was rejected with "first cannot exceed 20"). Used as the guess when a page size is
+ * unknown, so that guess errs on the expensive side. `qpc check` also ignores variable
+ * defaults, so variables can't make it under-estimate; `qpc estimate` uses the defaults.
  */
 export const MAX_PAGE_SIZE = 250;
 
@@ -174,7 +176,12 @@ export function pageSize(args: Record<string, unknown>, warnings: string[], path
   for (const name of ["first", "last"]) {
     if (!(name in args)) continue;
     const value = args[name];
-    if (typeof value === "number") sizes.push(value);
+    if (typeof value === "number") {
+      if (value < 0 || value > MAX_PAGE_SIZE) {
+        warnings.push(`${path}: "${name}: ${value}" is outside 0-${MAX_PAGE_SIZE}; Shopify will likely reject it.`);
+      }
+      sizes.push(value);
+    }
     else if (value !== null) {
       warnings.push(`${path}: "${name}" has no known value; assuming ${MAX_PAGE_SIZE}.`);
       sizes.push(MAX_PAGE_SIZE);
@@ -213,21 +220,37 @@ export function isPerItemChild(child: FieldNode): boolean {
 }
 
 /**
- * [DOC] Interface and union: "Maximum of possible selections". When a selection has
- * fields under several type conditions (`... on Product` / `... on Collection`), only the
- * most expensive branch counts, plus everything selected outside any type condition.
+ * [DOC] Interface and union: "Maximum of possible selections". When a selection has fields
+ * under several type conditions (`... on Product` / `... on Collection`), the object can only
+ * be one concrete type, so we price each concrete type it could be and take the most
+ * expensive, plus everything selected outside any type condition.
+ *
+ * `concreteTypes` (only available with a schema) says which concrete types a condition
+ * covers: an interface like HasMetafields covers Product, Collection, ... so fragments on
+ * Product and on HasMetafields both apply to a Product and are ADDED for it. Without a
+ * schema every condition is assumed to be its own concrete type (true for unions of
+ * object types like `... on Product` / `... on Collection`).
+ * [MEASURED] fixtures/probes.json: fragments on Product and HasMetafields on one product
+ * cost 8 (added), while `... on Product` / `... on Collection` under node cost 3 (max).
  */
 export function combineChildCosts(
   children: FieldNode[],
   costOf: (child: FieldNode) => number,
+  concreteTypes: (typeCondition: string) => string[] = (t) => [t],
 ): number {
   let shared = 0;
-  const byType = new Map<string, number>();
+  const byCondition = new Map<string, number>();
   for (const child of children) {
     const cost = costOf(child);
     if (child.onType === undefined) shared += cost;
-    else byType.set(child.onType, (byType.get(child.onType) ?? 0) + cost);
+    else byCondition.set(child.onType, (byCondition.get(child.onType) ?? 0) + cost);
   }
-  const mostExpensiveBranch = byType.size > 0 ? Math.max(...byType.values()) : 0;
-  return shared + mostExpensiveBranch;
+  if (byCondition.size === 0) return shared;
+
+  // For each concrete type, add up every branch that applies to it; keep the largest.
+  const totals = new Map<string, number>();
+  for (const [condition, cost] of byCondition) {
+    for (const type of concreteTypes(condition)) totals.set(type, (totals.get(type) ?? 0) + cost);
+  }
+  return shared + Math.max(...totals.values());
 }

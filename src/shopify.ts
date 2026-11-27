@@ -194,6 +194,9 @@ export class ShopifyClient {
         `https://${this.config.shopDomain}/admin/api/${this.config.apiVersion}/graphql.json`,
         {
           method: "POST",
+          // Never follow a redirect: the allow-list only checks the first URL, and a redirect
+          // could carry the token (or a 307/308 the client secret) to another host.
+          redirect: "error",
           headers: {
             "Content-Type": "application/json",
             "X-Shopify-Access-Token": await this.getToken(),
@@ -211,14 +214,20 @@ export class ShopifyClient {
       if (!res.ok) throw new Error(`Shopify returned HTTP ${res.status}: ${await safeText(res)}`);
 
       const body = (await res.json()) as QueryResult["body"];
+      // Some errors (e.g. ACCESS_DENIED) come back with no cost at all; show Shopify's message.
+      const hasCost = (body as { extensions?: { cost?: unknown } }).extensions?.cost !== undefined;
+      if (!hasCost && body.errors?.length) throw new Error(`Shopify error: ${body.errors[0]!.message}`);
       const cost = parseCost(body);
       this.lastThrottle = cost.throttleStatus;
 
       const throttled = body.errors?.some((e) => e.extensions?.code === "THROTTLED");
       if (!throttled) return { body, cost };
 
-      // Wait long enough for the bucket to refill to this query's cost, then try again.
-      await this.sleep(Math.max(refillMs(cost.requestedQueryCost, cost.throttleStatus), backoffMs(attempt)));
+      // Wait long enough for the bucket to refill to this query's cost, then try again
+      // (no point waiting after the last attempt).
+      if (attempt < MAX_ATTEMPTS) {
+        await this.sleep(Math.max(refillMs(cost.requestedQueryCost, cost.throttleStatus), backoffMs(attempt)));
+      }
     }
     throw new Error(`Still throttled after ${MAX_ATTEMPTS} attempts.`);
   }
@@ -235,6 +244,7 @@ export class ShopifyClient {
 
     const res = await this.fetchFn(`https://${this.config.shopDomain}/admin/oauth/access_token`, {
       method: "POST",
+      redirect: "error", // see runQuery: never send credentials to a redirected host
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "client_credentials",
@@ -253,7 +263,9 @@ export class ShopifyClient {
     if (!json.access_token) throw new Error("Token response had no access_token.");
 
     this.token = json.access_token;
-    this.tokenExpiresAt = this.now() + (json.expires_in ?? 0) * 1000;
+    // Shopify documents expires_in as always 86399 (24h); assume that if it's missing, rather
+    // than treating the token as already expired and fetching a new one for every query.
+    this.tokenExpiresAt = this.now() + (json.expires_in ?? 86399) * 1000;
     return this.token;
   }
 }

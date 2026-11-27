@@ -1,0 +1,25 @@
+{
+  "note": "Read-only probe queries sent to the practice store (API 2026-10) on 2026-11-27 to check fragment and directive handling after the code review. Only requestedQueryCost is recorded.",
+  "probes": [
+    {
+      "name": "interfacePlusConcrete",
+      "query": "{ product(id: \"gid://shopify/Product/1\") { ...P ...M } } fragment P on Product { featuredMedia { alt } } fragment M on HasMetafields { metafields(first: 10) { nodes { id } } }",
+      "requestedQueryCost": 8
+    },
+    {
+      "name": "nodeInterfaceAndConcrete",
+      "query": "{ node(id: \"gid://shopify/Product/1\") { ... on Product { featuredMedia { alt } } ... on HasMetafields { metafields(first: 10) { nodes { id } } } } }",
+      "requestedQueryCost": 8
+    },
+    {
+      "name": "unionTwoObjects",
+      "query": "{ node(id: \"gid://shopify/Product/1\") { ... on Product { featuredMedia { alt } } ... on Collection { image { url } seo { title } } } }",
+      "requestedQueryCost": 3
+    },
+    {
+      "name": "includeFalseByDefault",
+      "query": "query ($v: Boolean = false) { products(first: 10) { nodes { id variants(first: 250) @include(if: $v) { nodes { id } } } } }",
+      "requestedQueryCost": 6
+    }
+  ]
+}

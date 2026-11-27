@@ -79,6 +79,10 @@ export function splitPathFor(set: SetName): string {
 /** Reads corpus/split.json and returns the queries in one set, with their text. */
 export function loadSet(set: SetName, splitPath = splitPathFor(set)): CorpusQuery[] {
   const split = JSON.parse(readFileSync(splitPath, "utf8")) as SplitFile;
+  const hashed = set === "train" || set === "holdout";
+  if (hashed && split.seed !== SPLIT_SEED) {
+    throw new Error(`${splitPath} was made with seed "${split.seed}", expected "${SPLIT_SEED}".`);
+  }
   return split.queries
     .filter((q) => q.set === set)
     .map((q) => {
@@ -86,6 +90,10 @@ export function loadSet(set: SetName, splitPath = splitPathFor(set)): CorpusQuer
       const hash = queryHash(text);
       if (hash !== q.hash) {
         throw new Error(`${q.file} changed since the split was made (hash ${hash}, expected ${q.hash}).`);
+      }
+      // Catch a query moved between train and holdout by hand: its set must match its hash.
+      if (hashed && assignSet(text) !== q.set) {
+        throw new Error(`${q.file} is listed as ${q.set}, but its hash puts it in ${assignSet(text)}.`);
       }
       return { file: q.file, text, hash };
     });

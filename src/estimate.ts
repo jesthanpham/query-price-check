@@ -5,7 +5,8 @@
 
 import { classify, type FieldKind } from "./classify.ts";
 import type { GraphQLSchema } from "graphql";
-import { parseQuery, type FieldNode } from "./parse.ts";
+import { isAbstractType } from "graphql";
+import { parseQuery, type FieldNode, type ParseOptions } from "./parse.ts";
 import { returnTypeName } from "./schema.ts";
 import {
   MANUAL_COSTS,
@@ -48,17 +49,24 @@ export interface EstimateOptions {
   variables?: Record<string, unknown>;
   /** The Admin API schema, for type-aware pricing (see src/schema.ts). Optional. */
   schema?: GraphQLSchema;
-  /** Override the manual cost table (used by tests). */
+  /** See ParseOptions.useDefaults: false prices variables at their worst case (qpc check). */
+  useVariableDefaults?: boolean;
+  /** Fragments defined in other files. */
+  sharedFragments?: ParseOptions["sharedFragments"];
+  /** Override the name-based manual cost table (used by tests; ignored where a schema
+   * gives the field's type, since TYPE_COSTS/TYPE_FIELD_COSTS are used then). */
   manualCosts?: Readonly<Record<string, number>>;
 }
 
 /** Estimates every operation in a query document. */
 export function estimateQuery(source: string, options: EstimateOptions = {}): Estimate[] {
-  return parseQuery(source, options.variables).map((op) => {
+  const parseOptions: ParseOptions = { sharedFragments: options.sharedFragments };
+  if (options.useVariableDefaults === false) parseOptions.useDefaults = false;
+  return parseQuery(source, options.variables, parseOptions).map((op) => {
     const pricer = new Pricer(options.manualCosts ?? MANUAL_COSTS, options.schema);
     const rootType = options.schema?.getQueryType()?.name;
     // The root query object itself is free; only the fields under it cost anything.
-    const total = combineChildCosts(op.fields, (f) => pricer.price(f, "root", rootType));
+    const total = pricer.combine(op.fields, "root", rootType);
     return { operationName: op.name, total, fields: pricer.fields, warnings: pricer.warnings };
   });
 }
@@ -71,6 +79,25 @@ class Pricer {
     private readonly manualCosts: Readonly<Record<string, number>>,
     private readonly schema: GraphQLSchema | undefined,
   ) {}
+
+  /** Prices sibling fields, taking type conditions (interfaces/unions) into account. */
+  combine(fields: FieldNode[], parentKind: FieldKind | "root", parentType?: string, path = "query"): number {
+    const conditions = new Set(fields.map((f) => f.onType).filter((t) => t !== undefined));
+    if (conditions.size > 1 && !this.schema) {
+      this.warnings.push(
+        `${path}: fragments on ${[...conditions].join(", ")} priced as alternatives; ` +
+          "if one is an interface the others implement, use --schema to add them correctly.",
+      );
+    }
+    return combineChildCosts(fields, (c) => this.price(c, parentKind, parentType), (t) => this.concreteTypes(t));
+  }
+
+  /** The concrete object types a type condition covers (itself, without a schema). */
+  private concreteTypes(typeCondition: string): string[] {
+    const type = this.schema?.getType(typeCondition);
+    if (!this.schema || !type || !isAbstractType(type)) return [typeCondition];
+    return this.schema.getPossibleTypes(type).map((t) => t.name);
+  }
 
   /**
    * Returns the total cost of `field` and records its breakdown. `parentType` is the type
@@ -102,7 +129,7 @@ class Pricer {
       children = perItem + once;
       total = own + pageSizeMultiplier(size) * perItem + once;
     } else if (kind === "object") {
-      children = combineChildCosts(field.children, (c) => this.price(c, kind, returnType));
+      children = this.combine(field.children, kind, returnType, field.path.join("."));
       total = own + children;
     }
 
