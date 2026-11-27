@@ -220,5 +220,152 @@
         }
       ]
     }
+  },
+  {
+    "set": "fresh2",
+    "scoredAt": "2026-11-27T20:39:56.333Z",
+    "gitCommit": "f04f55f",
+    "uncommittedChanges": false,
+    "rulesSha256": "7ac6954d9d7a77e4771a1c24ddc5225789b61e543d706421a72760ce7b471204",
+    "estimatorSha256": "a7e10b80b778164ece70ee0ae840bfb76de696ba8572bb13eb1321c8e5ea2c25",
+    "measured": 100,
+    "score": {
+      "count": 100,
+      "exactMatches": 100,
+      "exactPct": 100,
+      "within1Pct": 100,
+      "meanAbsoluteError": 0,
+      "worst": [
+        {
+          "id": "corpus-fresh2/queries/f001.graphql",
+          "predicted": 10,
+          "actual": 10,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f002.graphql",
+          "predicted": 20,
+          "actual": 20,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f003.graphql",
+          "predicted": 9,
+          "actual": 9,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f004.graphql",
+          "predicted": 58,
+          "actual": 58,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f005.graphql",
+          "predicted": 154,
+          "actual": 154,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f006.graphql",
+          "predicted": 172,
+          "actual": 172,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f007.graphql",
+          "predicted": 12,
+          "actual": 12,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f008.graphql",
+          "predicted": 12,
+          "actual": 12,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f009.graphql",
+          "predicted": 10,
+          "actual": 10,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f010.graphql",
+          "predicted": 666,
+          "actual": 666,
+          "error": 0
+        }
+      ]
+    },
+    "schemaAwareScore": {
+      "count": 100,
+      "exactMatches": 100,
+      "exactPct": 100,
+      "within1Pct": 100,
+      "meanAbsoluteError": 0,
+      "worst": [
+        {
+          "id": "corpus-fresh2/queries/f001.graphql",
+          "predicted": 10,
+          "actual": 10,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f002.graphql",
+          "predicted": 20,
+          "actual": 20,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f003.graphql",
+          "predicted": 9,
+          "actual": 9,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f004.graphql",
+          "predicted": 58,
+          "actual": 58,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f005.graphql",
+          "predicted": 154,
+          "actual": 154,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f006.graphql",
+          "predicted": 172,
+          "actual": 172,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f007.graphql",
+          "predicted": 12,
+          "actual": 12,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f008.graphql",
+          "predicted": 12,
+          "actual": 12,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f009.graphql",
+          "predicted": 10,
+          "actual": 10,
+          "error": 0
+        },
+        {
+          "id": "corpus-fresh2/queries/f010.graphql",
+          "predicted": 666,
+          "actual": 666,
+          "error": 0
+        }
+      ]
+    }
   }
 ]
