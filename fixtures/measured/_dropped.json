@@ -855,5 +855,77 @@
     "errors": [
       "Access denied for reverseFulfillmentOrder field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
     ]
+  },
+  {
+    "file": "corpus-last/queries/l003.graphql",
+    "hash": "2358196288f85c1a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l007.graphql",
+    "hash": "65a2cfc745c3ae11",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l016.graphql",
+    "hash": "4e9dd5782b85147b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l021.graphql",
+    "hash": "55c45d9975cc155a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l023.graphql",
+    "hash": "3dafc5d81a729046",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l031.graphql",
+    "hash": "f6df6b542c566592",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l032.graphql",
+    "hash": "dc8e70a1a94451c7",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l034.graphql",
+    "hash": "2fc5c5fd5ff2834c",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
+  },
+  {
+    "file": "corpus-last/queries/l040.graphql",
+    "hash": "25ce0cf5635fc2d1",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first and last cannot be used together"
+    ]
   }
 ]
