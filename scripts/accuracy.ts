@@ -31,7 +31,7 @@ const ESTIMATOR_FILES = ["src/parse.ts", "src/classify.ts", "src/rules.ts", "src
 const args = process.argv.slice(2);
 const setIndex = args.indexOf("--set");
 const set = (setIndex >= 0 ? args[setIndex + 1] : "holdout") as SetName;
-const HELD_OUT: SetName[] = ["holdout", "fresh", "fresh2", "adversarial", "external"];
+const HELD_OUT: SetName[] = ["holdout", "fresh", "fresh2", "adversarial", "external", "last", "args"];
 if (!HELD_OUT.includes(set)) {
   console.error(`accuracy only scores held-out sets (${HELD_OUT.join(", ")}), got "${set}".`);
   process.exit(1);

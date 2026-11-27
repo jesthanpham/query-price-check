@@ -1,0 +1,96 @@
+// Generates the `last` test set: queries paged backwards with `last: N, before: "<cursor>"`.
+//
+//   npx tsx scripts/generate-last.ts
+//
+// Shopify rejects `last` without `before`, so the corpus's original `last` queries were all
+// dropped and the `last` part of the page-size rule was never measured. A real cursor is
+// needed, so this first sends ONE read-only query asking each connection for its first
+// page's `endCursor` (only the cursor strings are kept, in fixtures/cursors.json; no store
+// data). Then it writes seeded queries using `last` at varied sizes, nested `last`, and a few
+// with both `first` and `last` (to test the max(first, last) rule).
+// Writes corpus-last/queries/*.graphql and corpus-last/split.json. Commit BEFORE measuring.
+
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { config as loadDotenv } from "dotenv";
+import { parse, validate } from "graphql";
+import { LAST_SPLIT_PATH, queryHash, type SplitFile } from "../src/corpus.ts";
+import { loadSchema } from "../src/schema.ts";
+import { ShopifyClient, loadConfig } from "../src/shopify.ts";
+import { makeRng } from "./rng.ts";
+
+const SEED = 20261207;
+const OUT_DIR = "corpus-last/queries";
+const SIZES = [1, 2, 3, 4, 6, 10, 16, 25, 40, 64, 100, 150, 250];
+
+/** Root connection -> fields to select on one item, and one nested connection under it. */
+const ROOTS: Record<string, { fields: string; nested: { name: string; fields: string } }> = {
+  products: { fields: "id title", nested: { name: "variants", fields: "id sku" } },
+  collections: { fields: "id title", nested: { name: "products", fields: "id title" } },
+  customers: { fields: "id displayName", nested: { name: "orders", fields: "id name" } },
+  orders: { fields: "id name", nested: { name: "lineItems", fields: "id quantity" } },
+  locations: { fields: "id name", nested: { name: "inventoryLevels", fields: "id" } },
+  inventoryItems: { fields: "id sku", nested: { name: "inventoryLevels", fields: "id" } },
+  productVariants: { fields: "id sku", nested: { name: "media", fields: "id" } },
+};
+
+if (existsSync(LAST_SPLIT_PATH)) throw new Error(`${LAST_SPLIT_PATH} exists; the last set is fixed.`);
+loadDotenv({ quiet: true });
+const client = new ShopifyClient(loadConfig(process.env));
+
+// One read-only query: the first page's endCursor of every root and of each nested connection.
+const cursorQuery = `{ ${Object.entries(ROOTS)
+  .map(([root, r]) => `${root}(first: 1) { pageInfo { endCursor } nodes { ${r.nested.name}(first: 1) { pageInfo { endCursor } } } }`)
+  .join(" ")} }`;
+const { body } = await client.runQuery(cursorQuery, 50);
+if (body.errors?.length) throw new Error(`Cursor query failed: ${body.errors[0]!.message}`);
+type Page = { pageInfo: { endCursor: string | null }; nodes: Record<string, { pageInfo: { endCursor: string | null } }>[] };
+const data = body.data as Record<string, Page>;
+const cursors: Record<string, string> = {};
+for (const [root, r] of Object.entries(ROOTS)) {
+  const top = data[root]?.pageInfo.endCursor;
+  if (top) cursors[root] = top;
+  const nested = data[root]?.nodes[0]?.[r.nested.name]?.pageInfo.endCursor;
+  if (nested) cursors[`${root}.${r.nested.name}`] = nested;
+}
+writeFileSync("fixtures/cursors.json", JSON.stringify({ note: "Only cursor strings, fetched once for the last+before test set.", cursors }, null, 2) + "\n");
+console.log(`Cursors for: ${Object.keys(cursors).join(", ")}`);
+
+const rng = makeRng(SEED);
+const schema = loadSchema("fixtures/schema.json");
+const roots = Object.keys(ROOTS).filter((r) => cursors[r]);
+const queries = new Set<string>();
+const page = (key: string, size: number, mode: "last" | "both") =>
+  mode === "both" ? `first: ${rng.pick(SIZES)}, last: ${size}` : `last: ${size}, before: ${JSON.stringify(cursors[key])}`;
+
+while (queries.size < 40) {
+  const root = rng.pick(roots);
+  const r = ROOTS[root]!;
+  // Mostly `last` + `before`; 1 in 8 has both first and last (no cursor), to test max().
+  const mode = rng.chance(0.125) ? "both" : "last";
+  const nestedKey = `${root}.${r.nested.name}`;
+  let inner = r.fields;
+  if (rng.chance(0.6)) {
+    // Nested connection: paged with last+before if we have its cursor, else with first.
+    const n = rng.pick(SIZES);
+    const args = cursors[nestedKey] && rng.chance(0.7) ? `last: ${n}, before: ${JSON.stringify(cursors[nestedKey])}` : `first: ${n}`;
+    inner += ` ${r.nested.name}(${args}) { nodes { ${r.nested.fields} } }`;
+  }
+  const text = `query { ${root}(${page(root, rng.pick(SIZES), mode)}) { nodes { ${inner} } } }`;
+  if (validate(schema, parse(text)).length === 0) queries.add(text);
+}
+
+mkdirSync(OUT_DIR, { recursive: true });
+const list = [...queries];
+const split: SplitFile = {
+  seed: `generate-last-${SEED}`,
+  holdoutFraction: 1,
+  createdAt: new Date().toISOString(),
+  counts: { last: list.length },
+  queries: list.map((text, i) => {
+    const file = `${OUT_DIR}/l${String(i + 1).padStart(3, "0")}.graphql`;
+    writeFileSync(file, `# Generated by scripts/generate-last.ts (seed ${SEED}). Do not edit.\n${text}\n`);
+    return { file, hash: queryHash(text), set: "last" as const };
+  }),
+};
+writeFileSync(LAST_SPLIT_PATH, JSON.stringify(split, null, 2) + "\n");
+console.log(`Wrote ${list.length} queries to ${OUT_DIR}/.`);

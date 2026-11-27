@@ -1,0 +1,210 @@
+{
+  "seed": "generate-last-20261207",
+  "holdoutFraction": 1,
+  "createdAt": "2026-11-27T21:08:58.866Z",
+  "counts": {
+    "last": 40
+  },
+  "queries": [
+    {
+      "file": "corpus-last/queries/l001.graphql",
+      "hash": "81fa0f0d85c60744",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l002.graphql",
+      "hash": "cdddcf74e1bd5cf4",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l003.graphql",
+      "hash": "2358196288f85c1a",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l004.graphql",
+      "hash": "8d3b8cd2e0a79f42",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l005.graphql",
+      "hash": "a41c765f72f06fcf",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l006.graphql",
+      "hash": "4669b2c1388f41a1",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l007.graphql",
+      "hash": "65a2cfc745c3ae11",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l008.graphql",
+      "hash": "955b618868be8418",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l009.graphql",
+      "hash": "a17cb836cbf096ff",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l010.graphql",
+      "hash": "0f323ca0d57dea56",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l011.graphql",
+      "hash": "00202d4e356db837",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l012.graphql",
+      "hash": "077c3002636e53e5",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l013.graphql",
+      "hash": "a2ad7cc6b6148219",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l014.graphql",
+      "hash": "90854bb86f8fd4ad",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l015.graphql",
+      "hash": "d8f4c23fd43b188a",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l016.graphql",
+      "hash": "4e9dd5782b85147b",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l017.graphql",
+      "hash": "77afe874cf74ba6c",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l018.graphql",
+      "hash": "339d6cd45c13f22d",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l019.graphql",
+      "hash": "e15c30aa824b3da5",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l020.graphql",
+      "hash": "122d5482fab1ce54",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l021.graphql",
+      "hash": "55c45d9975cc155a",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l022.graphql",
+      "hash": "b11591af471168d6",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l023.graphql",
+      "hash": "3dafc5d81a729046",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l024.graphql",
+      "hash": "a2af6c33117c8995",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l025.graphql",
+      "hash": "6a567b96eb6a520e",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l026.graphql",
+      "hash": "f2b64bd477f3327d",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l027.graphql",
+      "hash": "daa63ef89c8b496d",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l028.graphql",
+      "hash": "5943deec6d4cfc86",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l029.graphql",
+      "hash": "67f6070699c71682",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l030.graphql",
+      "hash": "87ac6c2f9a60d108",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l031.graphql",
+      "hash": "f6df6b542c566592",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l032.graphql",
+      "hash": "dc8e70a1a94451c7",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l033.graphql",
+      "hash": "a5c069de95dc5fb0",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l034.graphql",
+      "hash": "2fc5c5fd5ff2834c",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l035.graphql",
+      "hash": "5eb339ac12d1b6f3",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l036.graphql",
+      "hash": "c19428cd9dbebc01",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l037.graphql",
+      "hash": "eedcf50e0b1a0d6a",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l038.graphql",
+      "hash": "34aa3ce9f526c61a",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l039.graphql",
+      "hash": "e546fdda745b7c75",
+      "set": "last"
+    },
+    {
+      "file": "corpus-last/queries/l040.graphql",
+      "hash": "25ce0cf5635fc2d1",
+      "set": "last"
+    }
+  ]
+}

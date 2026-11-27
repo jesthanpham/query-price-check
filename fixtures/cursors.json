@@ -1,0 +1,15 @@
+{
+  "note": "Only cursor strings, fetched once for the last+before test set.",
+  "cursors": {
+    "products": "eyJsYXN0X2lkIjoxNTQ5NTYxNTQxNDU4MiwibGFzdF92YWx1ZSI6IjE1NDk1NjE1NDE0NTgyIn0=",
+    "products.variants": "eyJsYXN0X2lkIjo2ODE5NDExODY5NzI3MCwibGFzdF92YWx1ZSI6MX0=",
+    "collections": "eyJsYXN0X2lkIjo1NDk1MzM1NDg4NTQsImxhc3RfdmFsdWUiOiIyMDI2LTExLTE3IDAyOjM0OjQ0LjkwMzIwNiJ9",
+    "collections.products": "eyJsYXN0X2lkIjoxNTQ5NTYxNTQ0NzM1MCwibGFzdF92YWx1ZSI6IjAifQ==",
+    "customers": "eyJsYXN0X2lkIjozMTQzMzQ5NjI2NTAxNCwibGFzdF92YWx1ZSI6IjMxNDMzNDk2MjY1MDE0In0=",
+    "locations": "eyJsYXN0X2lkIjoxMTU2NzM3MjcyODYsImxhc3RfdmFsdWUiOiJNeSBDdXN0b20gTG9jYXRpb24ifQ==",
+    "locations.inventoryLevels": "eyJsYXN0X2lkIjo5NzMyMjUyNTk4MzAzMCwibGFzdF92YWx1ZSI6Ijk3MzIyNTI1OTgzMDMwIn0=",
+    "inventoryItems": "eyJsYXN0X2lkIjo3MDE4MTI5MDgzNjI3OCwibGFzdF92YWx1ZSI6IjcwMTgxMjkwODM2Mjc4In0=",
+    "inventoryItems.inventoryLevels": "eyJsYXN0X2lkIjo5NzMyMjUyNTEzMTA2MiwibGFzdF92YWx1ZSI6Ijk3MzIyNTI1MTMxMDYyIn0=",
+    "productVariants": "eyJsYXN0X2lkIjo2ODE5NDExODY5NzI3MCwibGFzdF92YWx1ZSI6IjY4MTk0MTE4Njk3MjcwIn0="
+  }
+}
