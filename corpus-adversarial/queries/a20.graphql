@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Plain lists that take first.
+query { orders(first: 10) { nodes { fulfillments(first: 5) { status trackingInfo { number } } refunds(first: 3) { id } transactions(first: 4) { kind amountSet { shopMoney { amount } } } } } }

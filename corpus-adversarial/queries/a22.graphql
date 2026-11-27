@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Orders with lots of line item detail.
+query { orders(first: 100) { nodes { name customer { displayName } lineItems(first: 50) { nodes { title quantity variant { sku } originalUnitPriceSet { shopMoney { amount } } discountAllocations { allocatedAmountSet { shopMoney { amount } } } } } } } }

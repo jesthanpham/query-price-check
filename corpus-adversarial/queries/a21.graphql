@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Big nested query near the limit.
+query { products(first: 250) { nodes { title variants(first: 100) { nodes { sku inventoryItem { tracked unitCost { amount } } selectedOptions { name value } } } media(first: 10) { nodes { alt } } } } }

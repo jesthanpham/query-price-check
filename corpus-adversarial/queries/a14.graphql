@@ -1,0 +1,2 @@
+# Handwritten adversarial test: The same connection twice under aliases with different sizes.
+query { small: products(first: 3) { nodes { title } } big: products(first: 120) { nodes { title variants(first: 2) { nodes { id } } } } }

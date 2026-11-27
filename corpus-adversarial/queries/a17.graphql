@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Five levels deep.
+query { orders(first: 5) { nodes { lineItems(first: 5) { nodes { variant { product { collections(first: 5) { nodes { title } } } } } } } } }

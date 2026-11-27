@@ -1,0 +1,2 @@
+# Handwritten adversarial test: productByIdentifier with an input object.
+query { productByIdentifier(identifier: { handle: "shirt" }) { id title variants(first: 3) { nodes { sku } } } }

@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Product page.
+query { product(id: "gid://shopify/Product/1") { title handle descriptionHtml vendor tags options(first: 3) { name values } priceRangeV2 { minVariantPrice { amount currencyCode } } variants(first: 50) { nodes { title price compareAtPrice availableForSale inventoryQuantity image { url } } } seo { title description } } }

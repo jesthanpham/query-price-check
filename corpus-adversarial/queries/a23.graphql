@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Wide shop query (deep shop fields).
+query { shop { name email plan { partnerDevelopment shopifyPlus } primaryDomain { host url } features { giftCards storefront } resourceLimits { maxProductVariants } billingAddress { city } } }

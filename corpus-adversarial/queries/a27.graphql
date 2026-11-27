@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Customer list with orders.
+query { customers(first: 50, sortKey: CREATED_AT) { nodes { displayName numberOfOrders amountSpent { amount } defaultAddress { city } orders(first: 3) { nodes { name totalPriceSet { shopMoney { amount } } } } } } }

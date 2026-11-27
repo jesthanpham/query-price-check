@@ -1,0 +1,3 @@
+# Handwritten adversarial test: Named fragments reused in two places.
+fragment V on ProductVariant { id sku price inventoryItem { id tracked } }
+query { products(first: 5) { nodes { variants(first: 4) { nodes { ...V } } } } productVariants(first: 16) { nodes { ...V } } }

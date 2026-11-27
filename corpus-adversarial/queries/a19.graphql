@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Connection with sortKey, reverse and query args.
+query { products(first: 60, sortKey: UPDATED_AT, reverse: true, query: "vendor:Acme") { nodes { title updatedAt } } }

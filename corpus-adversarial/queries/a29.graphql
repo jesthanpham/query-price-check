@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Location list.
+query { locations(first: 50, includeInactive: true) { nodes { name isActive address { city country } fulfillsOnlineOrders hasActiveInventory } } }

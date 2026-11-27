@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Variables with defaults.
+query Q($n: Int = 33, $m: Int = 7) { orders(first: $n) { nodes { name lineItems(first: $m) { nodes { quantity } } } } }

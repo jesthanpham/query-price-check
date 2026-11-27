@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Deprecated money and image fields.
+query { orders(first: 15) { nodes { totalPrice subtotalPrice totalTipReceived { amount } } } products(first: 15) { nodes { featuredImage { url } priceRange { minVariantPrice { amount } } } } }

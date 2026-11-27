@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Deprecated customer addresses and email.
+query { customers(first: 40) { nodes { email phone addresses(first: 5) { city country } } } }

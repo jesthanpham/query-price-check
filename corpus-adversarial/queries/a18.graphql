@@ -1,0 +1,2 @@
+# Handwritten adversarial test: edges, nodes and pageInfo on one connection.
+query { collections(first: 22) { edges { cursor node { id } } nodes { title } pageInfo { hasNextPage endCursor startCursor } } }

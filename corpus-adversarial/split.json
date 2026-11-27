@@ -1,0 +1,160 @@
+{
+  "seed": "handwritten",
+  "holdoutFraction": 1,
+  "createdAt": "2026-11-27T20:51:32.649Z",
+  "counts": {
+    "adversarial": 30
+  },
+  "queries": [
+    {
+      "file": "corpus-adversarial/queries/a01.graphql",
+      "hash": "6bc636537fc749bc",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a02.graphql",
+      "hash": "99d2a6be1fea9072",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a03.graphql",
+      "hash": "e25841bd0fb259cb",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a04.graphql",
+      "hash": "b1ee5124eac428a1",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a05.graphql",
+      "hash": "a00affad74624795",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a06.graphql",
+      "hash": "9e2ee6a098ed94a1",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a07.graphql",
+      "hash": "175644769cb285c9",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a08.graphql",
+      "hash": "e25b5817fb09a679",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a09.graphql",
+      "hash": "38794f988e1200e7",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a10.graphql",
+      "hash": "927a3bab628180a7",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a11.graphql",
+      "hash": "c764be6b8f47902c",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a12.graphql",
+      "hash": "83f888554acec138",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a13.graphql",
+      "hash": "f20184317cf6a1e7",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a14.graphql",
+      "hash": "7537a6cc2d188186",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a15.graphql",
+      "hash": "d66ef88a052e5f29",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a16.graphql",
+      "hash": "f6b16abe4a11d87f",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a17.graphql",
+      "hash": "348dba6f78de5d17",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a18.graphql",
+      "hash": "a2a35e93f5196148",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a19.graphql",
+      "hash": "4be4029fab44a0f6",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a20.graphql",
+      "hash": "19027109458fa197",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a21.graphql",
+      "hash": "c93971282a1e5894",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a22.graphql",
+      "hash": "5ec9ce9f28f9df00",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a23.graphql",
+      "hash": "9bbbf4e440a50c17",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a24.graphql",
+      "hash": "aa582b6998ec7375",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a25.graphql",
+      "hash": "16cc47b4a8d3ea87",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a26.graphql",
+      "hash": "0e8f0930e4841430",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a27.graphql",
+      "hash": "ce598ec1d636ce29",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a28.graphql",
+      "hash": "9ce38e63923b47c2",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a29.graphql",
+      "hash": "e6c994be8e09b4a5",
+      "set": "adversarial"
+    },
+    {
+      "file": "corpus-adversarial/queries/a30.graphql",
+      "hash": "d47a6be94a69e61c",
+      "set": "adversarial"
+    }
+  ]
+}

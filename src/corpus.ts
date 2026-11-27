@@ -46,8 +46,11 @@ export function loadCorpus(root = "corpus"): CorpusQuery[] {
  * fresh2: a third holdout, made after the field sweep (scripts/sweep.ts) and the fresh set
  * were both used for tuning, preferring fields and page sizes none of the earlier sets used
  * (corpus-fresh2/split.json).
+ * adversarial: 30 HANDWRITTEN queries aimed at the tool's likely blind spots (fields that
+ * need arguments, deprecated fields, fragments, deep nesting, near-limit costs), written
+ * after fresh2 was scored (corpus-adversarial/split.json).
  */
-export type SetName = "train" | "holdout" | "fresh" | "fresh2";
+export type SetName = "train" | "holdout" | "fresh" | "fresh2" | "adversarial";
 
 /** Changing this seed reshuffles every query, so it is fixed for the life of the project. */
 export const SPLIT_SEED = "qpc-split-v1";
@@ -74,11 +77,13 @@ export interface SplitFile {
 export const SPLIT_PATH = "corpus/split.json";
 export const FRESH_SPLIT_PATH = "corpus-fresh/split.json";
 export const FRESH2_SPLIT_PATH = "corpus-fresh2/split.json";
+export const ADVERSARIAL_SPLIT_PATH = "corpus-adversarial/split.json";
 
 /** Which split file lists a given set. */
 export function splitPathFor(set: SetName): string {
   if (set === "fresh") return FRESH_SPLIT_PATH;
   if (set === "fresh2") return FRESH2_SPLIT_PATH;
+  if (set === "adversarial") return ADVERSARIAL_SPLIT_PATH;
   return SPLIT_PATH;
 }
 

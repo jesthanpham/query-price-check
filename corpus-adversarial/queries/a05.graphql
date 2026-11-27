@@ -1,0 +1,2 @@
+# Handwritten adversarial test: A location-specific inventory level (needs args).
+query { location(id: "gid://shopify/Location/1") { inventoryLevel(inventoryItemId: "gid://shopify/InventoryItem/1") { id canDeactivate } } }

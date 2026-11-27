@@ -1,0 +1,2 @@
+# Handwritten adversarial test: nodes(ids:) list of Node.
+query { nodes(ids: ["gid://shopify/Product/1", "gid://shopify/Product/2", "gid://shopify/Product/3"]) { id ... on Product { title } } }

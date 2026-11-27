@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Media interface connection with type fragments.
+query { products(first: 12) { nodes { media(first: 6) { nodes { alt mediaContentType ... on MediaImage { image { url width } } ... on Video { sources { url } } ... on Model3d { sources { url } } } } } } }

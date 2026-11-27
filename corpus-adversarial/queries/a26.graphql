@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Inventory sync.
+query { inventoryItems(first: 100) { nodes { sku tracked inventoryLevels(first: 5) { nodes { location { name } quantities(names: ["available"]) { quantity } } } } } }

@@ -1,0 +1,2 @@
+# Handwritten adversarial test: node() with fragments on two types.
+query { node(id: "gid://shopify/Product/1") { id ... on Product { title variants(first: 5) { nodes { price } } } ... on Collection { title productsCount { count } } } }

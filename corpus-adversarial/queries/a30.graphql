@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Product variants by search.
+query { productVariants(first: 80, query: "sku:ABC*") { nodes { sku price product { title vendor } inventoryItem { measurement { weight { value unit } } } } } }

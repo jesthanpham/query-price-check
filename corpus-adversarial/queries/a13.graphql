@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Fragment on an interface plus a concrete type on one product.
+query { product(id: "gid://shopify/Product/1") { ... on HasMetafields { metafields(first: 7) { nodes { key } } } ... on Product { collections(first: 3) { nodes { title } } } } }

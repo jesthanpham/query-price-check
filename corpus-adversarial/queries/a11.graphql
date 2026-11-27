@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Metafield reference union.
+query { products(first: 8) { nodes { metafields(first: 10) { nodes { key value reference { ... on MediaImage { image { url } } ... on Product { title } ... on Collection { title } } } } } } }

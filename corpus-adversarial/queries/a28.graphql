@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Collections with products.
+query { collections(first: 25) { nodes { title productsCount { count } image { url } products(first: 25) { nodes { title featuredMedia { preview { image { url } } } } } } } }

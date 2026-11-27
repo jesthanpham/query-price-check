@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Inventory quantities need a names argument.
+query { location(id: "gid://shopify/Location/1") { name inventoryLevels(first: 30) { nodes { quantities(names: ["available", "on_hand", "committed"]) { name quantity } } } } }

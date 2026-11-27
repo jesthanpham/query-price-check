@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Order detail page.
+query { order(id: "gid://shopify/Order/1") { name createdAt displayFinancialStatus customer { displayName email } shippingAddress { address1 city zip } lineItems(first: 25) { nodes { title quantity sku } } totalPriceSet { shopMoney { amount } } fulfillments(first: 5) { status } } }

@@ -1,0 +1,2 @@
+# Handwritten adversarial test: Single product by id, with a metafield lookup (needs args).
+query { product(id: "gid://shopify/Product/1") { title metafield(namespace: "custom", key: "care") { value type } } }
