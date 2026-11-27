@@ -85,6 +85,15 @@ The page-size formula, connections, fragments with a schema, variables, directiv
 deprecated fields with a schema, and fields with arguments were all exact. The one schema-aware
 miss is a hand-set cost on fields the sweep never reached, the same kind of miss as before.
 
+**After the score (not held-out).** A read-only probe then measured all 13 top-level `Count`
+fields the app can read (`fixtures/probes.json`, `rootCounts`). 12 cost 10 and
+`pendingOrdersCount` costs 1. The other 8 are access-denied, so they're unmeasured. These went
+into a new `ROOT_FIELD_COSTS` table, keyed by position, so it works without a schema too.
+`totalTipReceived: 0` was also added (tagged `[ADVERSARIAL]`). The adversarial set then scores
+30/30 schema-aware and 28/30 schema-free. **That is not a held-out number.** The two left can't
+be fixed without a schema (interface fragments, `billingAddress`). Train, fresh and fresh2 are
+unchanged at 100% in both modes.
+
 ### What the sweep found (130 non-default costs out of 1,509)
 
 | Finding | Fields | Encoded as |

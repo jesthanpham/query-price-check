@@ -34,10 +34,11 @@ describe("classify with a known return type", () => {
 
 describe("TYPE_COSTS: money is free by type", () => {
   it("prices a money field that was never measured at 0 (schema-free guesses 1)", () => {
-    // Order.totalTipReceived is a (deprecated, so never swept) MoneyV2 no query measured.
-    const q = `{ order(id: "1") { totalTipReceived { amount } } }`;
-    expect(cost(q)).toBe(1); // order 1 + MoneyV2 0
-    expect(cost(q, false)).toBe(2); // the name isn't in MANUAL_COSTS, so it defaults to 1
+    // AbandonedCheckoutLineItem.discountedTotalPriceSet is a MoneyBag the sweep never reached.
+    const q = `{ abandonedCheckouts(first: 1) { nodes { lineItems(first: 1) { nodes { discountedTotalPriceSet { shopMoney { amount } } } } } } }`;
+    // 2 + 1 x (checkout 1 + lineItems (2 + 1 x (item 1 + MoneyBag 0)))
+    expect(cost(q)).toBe(6);
+    expect(cost(q, false)).toBe(7); // the name isn't in MANUAL_COSTS, so it defaults to 1
   });
 });
 
@@ -100,6 +101,13 @@ describe("[SWEEP] fixtures/sweep.json", () => {
 
   it("InventoryLevel.deactivationAlert is a String that costs 1", () => {
     expect(cost(`{ location(id: "1") { inventoryLevels(first: 1) { nodes { deactivationAlert } } } }`)).toBe(5);
+  });
+});
+
+describe("[ADVERSARIAL] root counts with a schema", () => {
+  it("top-level counts cost 10 with the schema too", () => {
+    expect(cost(`{ productsCount(query: "status:active") { count } ordersCount { count } customersCount { count } }`)).toBe(30);
+    expect(cost(`{ collection(id: "1") { productsCount { count } } }`)).toBe(2);
   });
 });
 

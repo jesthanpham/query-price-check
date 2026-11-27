@@ -136,3 +136,17 @@ costs up to 747. **100/100 in both modes.** The pre-sweep rules (`2066e99`) woul
 81/100 schema-free and 92/100 schema-aware. The page-size formula now matches 32 distinct
 sizes. Every non-connection field in fresh2 had been swept, so this checks how the rules
 combine measured fields, not how they handle unmeasured ones.
+
+## Adversarial set (commits 87be02f → 02e2e28), scored once, then fixed
+
+30 handwritten queries aimed at blind spots: **26/30 schema-free, 29/30 schema-aware**.
+- Top-level `productsCount`, `ordersCount` and `customersCount` cost 10 each (query a02), while
+  `Collection.productsCount` and `Company.ordersCount` cost 1. A probe of every readable
+  `QueryRoot` Count field (`fixtures/probes.json`, `rootCounts`) found 12 of 13 cost 10, with
+  `pendingOrdersCount` at 1. Rule: `ROOT_FIELD_COSTS`, checked when the parent is the query root,
+  so it needs no schema.
+- Deprecated `Order.totalTipReceived` (MoneyV2) costs 0. Added to `MANUAL_COSTS`.
+- Schema-free only, and left as is: interface + concrete fragments add up (a13, already warned
+  about), and `Shop.billingAddress` costs 0 but `Order.billingAddress` costs 1 (a23).
+
+After the fix: 30/30 schema-aware, 28/30 schema-free (not held-out).

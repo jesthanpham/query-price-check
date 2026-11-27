@@ -514,5 +514,152 @@
         }
       ]
     }
+  },
+  {
+    "set": "adversarial",
+    "scoredAt": "2026-11-27T20:53:36.134Z",
+    "gitCommit": "776d0b2",
+    "uncommittedChanges": true,
+    "rulesSha256": "b1fcb969695face27839f4720a2776d3fce953375c4dd9fc77a6ce264454f0fe",
+    "estimatorSha256": "074d5ab8b17f2bbcde7a5814e18ecfb678ea115dcf26491ee4668ae1aedfce2b",
+    "measured": 30,
+    "score": {
+      "count": 30,
+      "exactMatches": 28,
+      "exactPct": 93.33333333333333,
+      "within1Pct": 96.66666666666667,
+      "meanAbsoluteError": 0.16666666666666666,
+      "worst": [
+        {
+          "id": "corpus-adversarial/queries/a13.graphql",
+          "predicted": 6,
+          "actual": 10,
+          "error": 4
+        },
+        {
+          "id": "corpus-adversarial/queries/a23.graphql",
+          "predicted": 6,
+          "actual": 5,
+          "error": 1
+        },
+        {
+          "id": "corpus-adversarial/queries/a01.graphql",
+          "predicted": 2,
+          "actual": 2,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a02.graphql",
+          "predicted": 30,
+          "actual": 30,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a03.graphql",
+          "predicted": 15,
+          "actual": 15,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a04.graphql",
+          "predicted": 5,
+          "actual": 5,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a05.graphql",
+          "predicted": 3,
+          "actual": 3,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a06.graphql",
+          "predicted": 24,
+          "actual": 24,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a07.graphql",
+          "predicted": 9,
+          "actual": 9,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a08.graphql",
+          "predicted": 6,
+          "actual": 6,
+          "error": 0
+        }
+      ]
+    },
+    "schemaAwareScore": {
+      "count": 30,
+      "exactMatches": 30,
+      "exactPct": 100,
+      "within1Pct": 100,
+      "meanAbsoluteError": 0,
+      "worst": [
+        {
+          "id": "corpus-adversarial/queries/a01.graphql",
+          "predicted": 2,
+          "actual": 2,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a02.graphql",
+          "predicted": 30,
+          "actual": 30,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a03.graphql",
+          "predicted": 15,
+          "actual": 15,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a04.graphql",
+          "predicted": 5,
+          "actual": 5,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a05.graphql",
+          "predicted": 3,
+          "actual": 3,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a06.graphql",
+          "predicted": 24,
+          "actual": 24,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a07.graphql",
+          "predicted": 9,
+          "actual": 9,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a08.graphql",
+          "predicted": 6,
+          "actual": 6,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a09.graphql",
+          "predicted": 1,
+          "actual": 1,
+          "error": 0
+        },
+        {
+          "id": "corpus-adversarial/queries/a10.graphql",
+          "predicted": 38,
+          "actual": 38,
+          "error": 0
+        }
+      ]
+    }
   }
 ]

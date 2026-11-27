@@ -21,5 +21,33 @@
       "query": "query ($v: Boolean = false) { products(first: 10) { nodes { id variants(first: 250) @include(if: $v) { nodes { id } } } } }",
       "requestedQueryCost": 6
     }
-  ]
+  ],
+  "rootCounts": {
+    "note": "Every non-deprecated QueryRoot field returning Count, selected bare in one read-only query on 2026-11-27 (API 2026-10), after the adversarial set found three of them cost 10. definedCost per field; denied = access denied (missing scopes).",
+    "definedCost": {
+      "abandonedCheckoutsCount": 10,
+      "catalogsCount": 10,
+      "collectionsCount": 10,
+      "companiesCount": 10,
+      "customersCount": 10,
+      "eventsCount": 10,
+      "locationsCount": 10,
+      "ordersCount": 10,
+      "pendingOrdersCount": 1,
+      "productVariantsCount": 10,
+      "productsCount": 10,
+      "segmentsCount": 10,
+      "webhookSubscriptionsCount": 10
+    },
+    "accessDenied": [
+      "blogsCount",
+      "discountCodesCount",
+      "discountNodesCount",
+      "draftOrdersCount",
+      "giftCardsCount",
+      "pagesCount",
+      "publicationsCount",
+      "urlRedirectsCount"
+    ]
+  }
 }

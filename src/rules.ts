@@ -13,6 +13,9 @@
 //                types reachable from the app's read scopes. Each field's definedCost is
 //                Shopify's own number for that field. tests/schema.test.ts checks every
 //                swept field against these rules.
+//   [ADVERSARIAL] Learned from the 30 handwritten adversarial queries (corpus-adversarial/)
+//                AFTER they were scored once (26/30 schema-free, 29/30 schema-aware), then
+//                checked with a probe (fixtures/probes.json, rootCounts). Not held-out any more.
 //   [HYPOTHESIS] Not stated in the docs and not yet confirmed by a measurement.
 
 import type { FieldKind } from "./classify.ts";
@@ -136,6 +139,33 @@ export const MANUAL_COSTS: Readonly<Record<string, number>> = {
   includedProductsCount: 10,
   // A String scalar that costs 1, like canDeactivate on the same type (InventoryLevel).
   deactivationAlert: 1,
+
+  // [ADVERSARIAL] Deprecated Order.totalTipReceived is a MoneyV2 and costs 0 (adversarial
+  // query a06). The sweep skipped deprecated fields, so the name was missing.
+  totalTipReceived: 0,
+};
+
+/**
+ * [ADVERSARIAL] Costs of fields at the very top of a query (on QueryRoot), by name. Keyed by
+ * position rather than type, so it works with or without a schema. Top-level counts cost 10,
+ * while the same names deeper down cost 1 (Collection.productsCount, Company.ordersCount).
+ * Adversarial query a02 found three; a probe then measured all 13 readable root Count
+ * fields (fixtures/probes.json, rootCounts): 12 cost 10, pendingOrdersCount costs the
+ * normal 1. The 8 the app can't read (blogsCount, draftOrdersCount, ...) are unmeasured.
+ */
+export const ROOT_FIELD_COSTS: Readonly<Record<string, number>> = {
+  abandonedCheckoutsCount: 10,
+  catalogsCount: 10,
+  collectionsCount: 10,
+  companiesCount: 10,
+  customersCount: 10,
+  eventsCount: 10,
+  locationsCount: 10,
+  ordersCount: 10,
+  productVariantsCount: 10,
+  productsCount: 10,
+  segmentsCount: 10,
+  webhookSubscriptionsCount: 10,
 };
 
 /** `zero("a b", "c")` -> { a: 0, b: 0, c: 0 }: keeps the long list of free names readable. */
@@ -208,6 +238,10 @@ export function definedCost(
   manualCosts: Readonly<Record<string, number>> = MANUAL_COSTS,
   types?: FieldTypes,
 ): number {
+  // A top-level field has its own table (it can cost more than the same name deeper down).
+  const root = parentKind === "root" ? ROOT_FIELD_COSTS[field.name] : undefined;
+  if (root !== undefined) return root;
+
   // With a schema, look up Type.field first, then the return type. Without one, fall back
   // to the field-name table.
   const manual = types

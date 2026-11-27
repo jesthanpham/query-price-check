@@ -173,6 +173,17 @@ describe("MANUAL_COSTS: measured per-field costs", () => {
     }
     expect(disagreements).toEqual([]);
   });
+  it("[ADVERSARIAL] top-level counts cost 10; the same names deeper down cost 1", () => {
+    // 3 x 10, measured as 30 in adversarial query a02
+    expect(cost(`{ productsCount { count } ordersCount { count } customersCount { count } }`)).toBe(30);
+    expect(cost(`{ pendingOrdersCount { count } }`)).toBe(1);
+    expect(cost(`{ collection(id: "1") { productsCount { count } } }`)).toBe(2);
+    // an alias doesn't change which field it is
+    expect(cost(`{ n: productsCount { count } }`)).toBe(10);
+  });
+  it("[ADVERSARIAL] deprecated totalTipReceived is money (0)", () => {
+    expect(cost(`{ order(id: "1") { totalTipReceived { amount } } }`)).toBe(1);
+  });
   it("a table passed in replaces the default one", () => {
     expect(cost(`{ shop { name } }`, { shop: 5 })).toBe(5);
     // variants defined cost 7: per product 1 + (7 + 1 x 1) = 9; products 2 + 1 x 9
