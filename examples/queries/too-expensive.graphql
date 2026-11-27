@@ -1,14 +1,17 @@
-# Deliberately too expensive: 100 products x 50 variants each.
-# `qpc check` should flag this one.
+# Deliberately too expensive: three connections of 250 nested inside each other.
+# Estimated at 1,729 points, over Shopify's hard 1,000-point limit. `qpc check` flags it.
 query EverythingEverywhere {
-  products(first: 100) {
+  products(first: 250) {
     nodes {
       id
-      variants(first: 50) {
+      variants(first: 250) {
         nodes {
           id
-          inventoryItem {
-            id
+          metafields(first: 250) {
+            nodes {
+              key
+              value
+            }
           }
         }
       }

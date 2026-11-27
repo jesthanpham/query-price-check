@@ -12,10 +12,9 @@ describe("estimateQuery", () => {
     expect(byPath["products"]).toEqual({
       path: ["products"],
       kind: "connection",
-      manualCostKey: "query.products",
       definedCost: 2,
-      requestedChildrenCost: 10,
-      requestedTotalCost: 12,
+      requestedChildrenCost: 1, // one item, like Shopify's breakdown
+      requestedTotalCost: 6, // 2 + 4 x 1
     });
     // Fields inside a connection are reported per item.
     expect(byPath["products.edges.node"]).toMatchObject({ definedCost: 1, requestedTotalCost: 1 });
@@ -33,7 +32,7 @@ describe("estimateQuery", () => {
       fragment P on Product { title featuredImage { url } }
     `);
     expect(viaFragment.total).toBe(inline.total);
-    expect(inline.total).toBe(2 + 5 * 2);
+    expect(inline.total).toBe(2 + 3 * 2);
   });
 
   it("prices a field selected twice only once", () => {
@@ -41,10 +40,10 @@ describe("estimateQuery", () => {
   });
 
   it("handles three levels of nested connections", () => {
-    // Chain a(first: 2) > b(first: 3) > c(first: 4), each item an object:
-    // c: 2 + 4 x 1 = 6; b item: 1 + 6 = 7; b: 2 + 3 x 7 = 23; a item: 1 + 23 = 24; a: 2 + 2 x 24 = 50
+    // Chain a(first: 2) > b(first: 3) > c(first: 4), multipliers 1, 2, 2:
+    // c: 2 + 2 x 1 = 4; b item: 1 + 4 = 5; b: 2 + 2 x 5 = 12; a item: 13; a: 2 + 1 x 13 = 15
     const q = `{ a(first: 2) { nodes { b(first: 3) { nodes { c(first: 4) { nodes { id } } } } } } }`;
-    expect(only(q).total).toBe(50);
+    expect(only(q).total).toBe(15);
   });
 
   it("estimates each operation in a document separately", () => {

@@ -15,11 +15,10 @@ export function classify(field: FieldNode): FieldKind {
   // A leaf like `title` or `status` has no `{ ... }`: scalar or enum, both priced the same.
   if (!field.hasSelectionSet) return "scalar";
 
-  // `first`/`last` are the paging arguments Shopify sizes connections by.
-  if ("first" in field.args || "last" in field.args) return "connection";
-
-  // `products { edges { ... } }` without paging args is still a connection (Shopify will
-  // reject it for missing first/last, but we should still recognise it).
+  // Only a Relay-style connection has edges/nodes/pageInfo children. Measured: plain lists
+  // that also take `first` (Product.options, Order.fulfillments) are priced like objects,
+  // not multiplied by page size (e.g. options(first: 3) { name } costs 1). So `first`/`last`
+  // alone does NOT make a connection. See docs/pricing-notes.md.
   if (field.children.some((c) => CONNECTION_CHILDREN.has(c.name))) return "connection";
 
   return "object";

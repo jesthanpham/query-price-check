@@ -11,9 +11,8 @@ describe("classify", () => {
     expect(classify(firstField(`{ __typename }`))).toBe("scalar");
   });
 
-  it("a field with first or last is a connection", () => {
-    expect(classify(firstField(`{ products(first: 1) { nodes { id } } }`))).toBe("connection");
-    expect(classify(firstField(`{ products(last: 1) { nodes { id } } }`))).toBe("connection");
+  it("first/last without edges, nodes or pageInfo is a plain list, priced as an object", () => {
+    expect(classify(firstField(`{ product(id: "1") { options(first: 3) { name } } }`).children[0]!)).toBe("object");
   });
 
   it("a selection containing edges, nodes or pageInfo is a connection", () => {

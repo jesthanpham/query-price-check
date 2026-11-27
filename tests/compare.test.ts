@@ -4,7 +4,7 @@ import { compareFields, groupByPattern, scoreTotals } from "../src/compare.ts";
 import { estimateQuery } from "../src/estimate.ts";
 
 const est = estimateQuery(`{ products(first: 10) { nodes { id variants(first: 5) { nodes { id } } } } }`)[0]!;
-// Ours: variants (per product) = 2 + 5 = 7, nodes = 8, products = 2 + 80 = 82.
+// Ours: variants (per product) = 2 + 3 x 1 = 5, one product = 1 + 5 = 6, products = 2 + 4 x 6 = 26.
 
 function field(path: string, definedCost: number, total: number) {
   return { path: path.split("."), definedCost, requestedTotalCost: total, requestedChildrenCost: total - definedCost };
@@ -13,28 +13,28 @@ function field(path: string, definedCost: number, total: number) {
 describe("compareFields", () => {
   it("reports nothing when every field agrees", () => {
     const measured = [
-      field("products", 2, 82),
-      field("products.nodes", 1, 8),
-      field("products.nodes.variants", 2, 7),
+      field("products", 2, 26),
+      field("products.nodes", 1, 6),
+      field("products.nodes.variants", 2, 5),
       field("products.nodes.variants.nodes", 1, 1),
     ];
     expect(compareFields(est, measured)).toEqual([]);
   });
 
   it("labels a total mismatch on a nested connection", () => {
-    const measured = [field("products", 2, 82), field("products.nodes.variants", 2, 9)];
+    const measured = [field("products", 2, 26), field("products.nodes.variants", 2, 9)];
     const [m] = compareFields(est, measured).filter((x) => x.path === "products.nodes.variants");
     expect(m!.pattern).toBe("total differs: connection inside a connection");
   });
 
   it("labels a defined cost mismatch as a possible manual cost", () => {
-    const measured = [field("products", 3, 83)];
+    const measured = [field("products", 3, 27)];
     const [m] = compareFields(est, measured).filter((x) => x.path === "products");
     expect(m!.pattern).toMatch(/defined cost differs \(connection; manual cost\?\)/);
   });
 
   it("compares only totals when Shopify's definedCost is null", () => {
-    const measured = [{ path: ["products"], definedCost: null, requestedTotalCost: 82, requestedChildrenCost: 80 }];
+    const measured = [{ path: ["products"], definedCost: null, requestedTotalCost: 26, requestedChildrenCost: 6 }];
     expect(compareFields(est, measured).filter((m) => m.path === "products")).toEqual([]);
   });
 

@@ -2,12 +2,10 @@
 //   [DOC]        Shopify's docs, "GraphQL Admin API rate limits", Cost calculation table:
 //                https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits
 //                (read 2026-11-27).
-//   [HYPOTHESIS] Not stated in the current docs. A starting guess that the measurement step
-//                (scripts/measure.ts, then scripts/compare.ts) must confirm or correct.
-//                Once confirmed, the comment is updated to cite measured fixture IDs
-//                and docs/pricing-notes.md gets a line explaining the change.
-//
-// No rule here has been checked against live measurements yet (see RESULTS.md).
+//   [MEASURED]   Learned from Shopify's per-field cost breakdown on the TRAINING set only
+//                (API 2026-10, measured 2026-11-27). Fixture IDs are files in
+//                fixtures/measured/<id>.json. docs/pricing-notes.md has the full story.
+//   [HYPOTHESIS] Not stated in the docs and not yet confirmed by a measurement.
 
 import type { FieldKind } from "./classify.ts";
 import type { FieldNode } from "./parse.ts";
@@ -19,16 +17,16 @@ export const SCALAR_COST = 0;
 export const OBJECT_COST = 1;
 
 /**
- * [HYPOTHESIS] The docs only say connections are "Sized by first and last arguments".
- * An older, widely quoted Shopify formula gives a connection a base cost of 2 plus
- * (page size x cost of one item). Developers report that formula may be out of date,
- * so this needs measuring.
+ * [MEASURED] A connection costs 2 on top of its items: every training connection's total
+ * is exactly 2 + multiplier x (cost of one item). E.g. products(first: 250) { nodes { id } }
+ * costs 13 = 2 + 11 x 1 (fixture 60398d532a55b9f7). Shopify reports its definedCost as null.
  */
 export const CONNECTION_COST = 2;
 
 /**
- * [HYPOTHESIS] `edges` and `pageInfo` directly under a connection are plumbing, not data,
- * so they are assumed free. (Each item's `node` is still an object and costs 1.)
+ * [MEASURED] `edges` and `pageInfo` directly under a connection cost 0: Shopify's breakdown
+ * gives every *Edge and PageInfo field definedCost 0 in the training set (140 edges, 51
+ * pageInfo). Each item's `node` is still an object and costs 1.
  */
 export const CONNECTION_PLUMBING_COST = 0;
 
@@ -43,21 +41,45 @@ export const MAX_PAGE_SIZE = 250;
 
 /**
  * Manual per-field costs Shopify sets ([DOC] Shopify "reserves the right to set manual
- * costs on fields"). Keyed by "owner.field", where owner is the field that holds it
- * (connection plumbing skipped), e.g. "products.variants" or "query.shop".
- * EMPTY until measurement shows a field whose definedCost differs from the defaults.
+ * costs on fields"), keyed by FIELD NAME. Without a schema we can't know a field's parent
+ * type, so the name stands in for "Type.field"; a name reused on another type with a
+ * different cost would be priced wrongly.
  */
-export const MANUAL_COSTS: Readonly<Record<string, number>> = {};
+export const MANUAL_COSTS: Readonly<Record<string, number>> = {
+  // [MEASURED] Money values cost 0. Every field returning MoneyV2 (42 times) or MoneyBag
+  // (16 times) in the training set had definedCost 0, e.g. orders...subtotalPriceSet.shopMoney
+  // in fixture 484632f5540be7c2 and inventoryItems...unitCost in 6e37e2fea60b5b62.
+  amountSpent: 0,
+  unitCost: 0,
+  originalUnitPriceSet: 0,
+  subtotalPriceSet: 0,
+  totalPriceSet: 0,
+  shopMoney: 0,
+  presentmentMoney: 0,
+  minVariantPrice: 0,
+  maxVariantPrice: 0,
+
+  // [MEASURED] Some address fields cost 0: Location.address (19 times, LocationAddress),
+  // Customer.defaultAddress (6) and Customer.addresses (7), e.g. fixture 60ca14370b96e8e3.
+  // Not all addresses: Order.shippingAddress costs the normal 1 (fixture 59911c8febe566bb),
+  // so it is deliberately NOT listed here.
+  address: 0,
+  defaultAddress: 0,
+  addresses: 0,
+
+  // [MEASURED] A scalar with a manual cost: InventoryLevel.canDeactivate costs 1 (all 12
+  // training uses, e.g. fixture 7df8c45c37946411), where scalars normally cost 0.
+  canDeactivate: 1,
+};
 
 /** How much a field costs on its own, before counting its children. */
 export function definedCost(
   field: FieldNode,
   kind: FieldKind,
   parentKind: FieldKind | "root",
-  owner: string,
   manualCosts: Readonly<Record<string, number>> = MANUAL_COSTS,
 ): number {
-  const manual = manualCosts[`${owner}.${field.name}`];
+  const manual = manualCosts[field.name];
   if (manual !== undefined) return manual;
 
   if (parentKind === "connection" && (field.name === "edges" || field.name === "pageInfo")) {
@@ -78,6 +100,8 @@ export function definedCost(
  * [DOC] connections are "Sized by first and last arguments".
  * [HYPOTHESIS] if both are given, the larger one is used; if neither is usable, we assume
  * MAX_PAGE_SIZE and add a warning (Shopify itself rejects connections with neither).
+ * [MEASURED] Shopify 2026-10 rejects `last` unless `before` is also given ("using last
+ * without before is not supported"; 55 corpus queries dropped), so `last` sizing is untested.
  */
 export function pageSize(args: Record<string, unknown>, warnings: string[], path: string): number {
   const sizes: number[] = [];
@@ -98,13 +122,27 @@ export function pageSize(args: Record<string, unknown>, warnings: string[], path
 }
 
 /**
- * [HYPOTHESIS] Which children of a connection are repeated once per item, and so get
- * multiplied by the page size: `edges` and `nodes`. If neither is selected (e.g. a plain
- * list with a `first` argument), all children are treated as per-item.
+ * [MEASURED] Page size is NOT a straight multiplier. One item's cost is multiplied by
+ * max(1, floor(2 x ln(page size))), which grows slowly (logarithmically):
+ *
+ *   page size   1  2  3  5  10  20  25  50  100  250
+ *   multiplier  1  1  2  3   4   5   6   7    9   11
+ *
+ * Every page size in the training set fits this exactly, across per-item costs from 1 to
+ * 39, e.g. first: 10 with items costing 25 -> 2 + 4 x 25 = 102, and first: 50 with items
+ * costing 12 -> 2 + 7 x 12 = 86. Sizes never measured (7, 30, 200...) are the formula's
+ * prediction, not observations. See docs/pricing-notes.md.
  */
-export function isPerItemChild(child: FieldNode, siblings: FieldNode[]): boolean {
-  const hasItemList = siblings.some((s) => s.name === "edges" || s.name === "nodes");
-  if (!hasItemList) return child.name !== "pageInfo";
+export function pageSizeMultiplier(size: number): number {
+  if (size <= 1) return 1;
+  return Math.max(1, Math.floor(2 * Math.log(size)));
+}
+
+/**
+ * [MEASURED] Which children of a connection repeat once per item and get multiplied:
+ * `edges` and `nodes`. `pageInfo` is counted once.
+ */
+export function isPerItemChild(child: FieldNode): boolean {
   return child.name === "edges" || child.name === "nodes";
 }
 

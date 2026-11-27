@@ -24,23 +24,24 @@ function tempQueries(files: Record<string, string>): Record<string, string> {
 }
 
 const cheap = `query Cheap { shop { name } }`; // 1 point
-const medium = `query Medium { products(first: 10) { nodes { id } } }`; // 12 points
-const huge = `query Huge { products(first: 250) { nodes { variants(first: 250) { nodes { id } } } } }`;
+const medium = `query Medium { products(first: 10) { nodes { id } } }`; // 2 + 4 x 1 = 6 points
+// Three nested connections of 250: estimated 1,729 points, over Shopify's limit.
+const huge = `query Huge { products(first: 250) { nodes { variants(first: 250) { nodes { metafields(first: 250) { nodes { id } } } } } } }`;
 
 describe("qpc estimate", () => {
   it("prints the total and the most expensive paths", () => {
     const f = tempQueries({ "m.graphql": medium });
     const r = run("estimate", f["m.graphql"]!);
     expect(r.code).toBe(0);
-    expect(r.out).toContain("(Medium): 12 points");
-    expect(r.out).toMatch(/12 {2}products/);
+    expect(r.out).toContain("(Medium): 6 points");
+    expect(r.out).toMatch(/6 {2}products/);
   });
 
   it("prints JSON with --json", () => {
     const f = tempQueries({ "m.graphql": medium });
     const r = run("estimate", f["m.graphql"]!, "--json");
     const parsed = JSON.parse(r.out);
-    expect(parsed[0].estimates[0].total).toBe(12);
+    expect(parsed[0].estimates[0].total).toBe(6);
   });
 
   it("prints warnings for guessed page sizes", () => {
@@ -58,17 +59,17 @@ describe("qpc estimate", () => {
 describe("qpc check", () => {
   it("exits 0 when every query is within budget", () => {
     const f = tempQueries({ "a.graphql": cheap, "b.graphql": medium });
-    const r = run("check", f["a.graphql"]!, f["b.graphql"]!, "--max", "12");
+    const r = run("check", f["a.graphql"]!, f["b.graphql"]!, "--max", "6");
     expect(r.code).toBe(0);
-    expect(r.out).toContain("2 queries checked, 0 over budget (max 12)");
+    expect(r.out).toContain("2 queries checked, 0 over budget (max 6)");
   });
 
   it("exits 1 and names the query that is over budget", () => {
     const f = tempQueries({ "a.graphql": cheap, "b.graphql": medium });
-    const r = run("check", f["a.graphql"]!, f["b.graphql"]!, "--max", "11");
+    const r = run("check", f["a.graphql"]!, f["b.graphql"]!, "--max", "5");
     expect(r.code).toBe(1);
     expect(r.err).toContain("FAIL");
-    expect(r.err).toContain("(Medium): 12 points, over budget of 11");
+    expect(r.err).toContain("(Medium): 6 points, over budget of 5");
     expect(r.err).not.toContain("Cheap");
   });
 
@@ -88,14 +89,15 @@ describe("qpc check", () => {
     const f = tempQueries({ "b.graphql": medium });
     const r = run("check", f["b.graphql"]!, "--max", "5", "--json");
     expect(r.code).toBe(1);
-    expect(JSON.parse(r.out).failures[0].total).toBe(12);
+    expect(JSON.parse(r.out).failures[0].total).toBe(6);
   });
 
-  it("checks the shipped examples: two are over 300", () => {
-    const r = run("check", "examples/queries", "--max", "300");
+  it("checks the shipped examples: two are over a budget of 50", () => {
+    const r = run("check", "examples/queries", "--max", "50");
     expect(r.code).toBe(1);
-    expect(r.err).toContain("RecentOrders");
-    expect(r.err).toContain("EverythingEverywhere");
+    expect(r.err).toContain("RecentOrders"); // 56 points
+    expect(r.err).toContain("EverythingEverywhere"); // over the 1,000 limit
+    expect(r.err).not.toContain("ProductsWithVariants"); // 30 points
   });
 });
 

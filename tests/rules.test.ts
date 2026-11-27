@@ -1,7 +1,8 @@
 // One test (or more) per rule in src/rules.ts, using small hand-checkable queries.
+// Expected numbers follow the rules as measured on the training set (API 2026-10).
 import { describe, expect, it } from "vitest";
 import { estimateQuery } from "../src/estimate.ts";
-import { MAX_PAGE_SIZE, MAX_QUERY_COST, pageSize } from "../src/rules.ts";
+import { MAX_PAGE_SIZE, MAX_QUERY_COST, pageSize, pageSizeMultiplier } from "../src/rules.ts";
 
 function cost(query: string, manualCosts?: Record<string, number>): number {
   return estimateQuery(query, manualCosts ? { manualCosts } : {})[0]!.total;
@@ -21,90 +22,123 @@ describe("OBJECT_COST: each object costs 1", () => {
     expect(cost(`{ shop { name } }`)).toBe(1);
   });
   it("nested objects add up", () => {
-    // shop (1) + primaryDomain (1)
+    // shop (1) + primaryDomain (1); measured 2 in fixture b600962c3f21acf9
     expect(cost(`{ shop { primaryDomain { host } } }`)).toBe(2);
   });
 });
 
-describe("CONNECTION_COST and page size multiply", () => {
-  it("connection = 2 + page size x per-item cost (edges/node form)", () => {
-    // 2 + 10 x (edges 0 + node 1)
-    expect(cost(`{ products(first: 10) { edges { node { title } } } }`)).toBe(12);
+describe("pageSizeMultiplier: max(1, floor(2 x ln(size)))", () => {
+  it("matches every page size measured in the training set", () => {
+    const measured: [number, number][] = [
+      [1, 1], [2, 1], [3, 2], [5, 3], [10, 4], [20, 5], [25, 6], [50, 7], [100, 9], [250, 11],
+    ];
+    for (const [size, multiplier] of measured) expect(pageSizeMultiplier(size)).toBe(multiplier);
+  });
+  it("never goes below 1", () => {
+    expect(pageSizeMultiplier(0)).toBe(1);
+  });
+});
+
+describe("CONNECTION_COST: 2 + multiplier x cost of one item", () => {
+  it("edges/node form", () => {
+    // 2 + 4 x (edges 0 + node 1)
+    expect(cost(`{ products(first: 10) { edges { node { title } } } }`)).toBe(6);
   });
   it("the nodes shortcut prices the same as edges/node", () => {
-    expect(cost(`{ products(first: 10) { nodes { title } } }`)).toBe(12);
+    expect(cost(`{ products(first: 10) { nodes { title } } }`)).toBe(6);
   });
-  it("nested connections multiply", () => {
-    // per variant item: 1. variants: 2 + 5 x 1 = 7. per product: node 1 + 7 = 8.
-    // products: 2 + 10 x 8 = 82
+  it("matches the measured big page: first 250 costs 13", () => {
+    // fixture 60398d532a55b9f7
+    expect(cost(`{ products(first: 250) { nodes { id handle updatedAt } } }`)).toBe(13);
+  });
+  it("nested connections multiply through the per-item cost", () => {
+    // variants: 2 + 3 x 1 = 5. one product: node 1 + 5 = 6. products: 2 + 4 x 6 = 26
     expect(
       cost(`{ products(first: 10) { edges { node { variants(first: 5) { edges { node { id } } } } } } }`),
-    ).toBe(82);
-  });
-  it("a connection with no edges/nodes multiplies all its children", () => {
-    // options(first: 3) { name } : 2 + 3 x 0
-    expect(cost(`{ product(id: "1") { options(first: 3) { name } } }`)).toBe(1 + 2);
+    ).toBe(26);
   });
 });
 
 describe("CONNECTION_PLUMBING_COST: edges and pageInfo are free", () => {
   it("pageInfo adds nothing and is not multiplied", () => {
-    expect(cost(`{ products(first: 10) { pageInfo { hasNextPage } nodes { id } } }`)).toBe(12);
+    expect(cost(`{ products(first: 10) { pageInfo { hasNextPage } nodes { id } } }`)).toBe(6);
   });
   it("cursor inside edges adds nothing", () => {
-    expect(cost(`{ products(first: 10) { edges { cursor node { id } } } }`)).toBe(12);
+    expect(cost(`{ products(first: 10) { edges { cursor node { id } } } }`)).toBe(6);
+  });
+});
+
+describe("plain lists that take first are priced like objects", () => {
+  it("options(first: 3) costs 1, not multiplied", () => {
+    // product 1 + options 1 (measured: options definedCost 1, e.g. fixture ac157c4cc8d3d9c1)
+    expect(cost(`{ product(id: "1") { options(first: 3) { name } } }`)).toBe(2);
+  });
+  it("page size does not change a plain list's cost", () => {
+    expect(cost(`{ order(id: "1") { fulfillments(first: 10) { id } } }`)).toBe(
+      cost(`{ order(id: "1") { fulfillments(first: 1) { id } } }`),
+    );
   });
 });
 
 describe("pageSize: first vs last", () => {
   it("uses last when only last is given", () => {
-    expect(cost(`{ products(last: 3) { nodes { id } } }`)).toBe(2 + 3);
+    // 2 + multiplier(3) = 2 x 1. (Shopify only accepts last together with before.)
+    expect(cost(`{ products(last: 3, before: "x") { nodes { id } } }`)).toBe(4);
   });
   it("uses the larger of first and last when both are given", () => {
     expect(pageSize({ first: 3, last: 7 }, [], "x")).toBe(7);
   });
   it("assumes the maximum and warns when a variable has no value", () => {
     const [est] = estimateQuery(`query ($n: Int) { products(first: $n) { nodes { id } } }`);
-    expect(est!.total).toBe(2 + MAX_PAGE_SIZE);
+    expect(est!.total).toBe(2 + pageSizeMultiplier(MAX_PAGE_SIZE));
     expect(est!.warnings[0]).toMatch(/no known value/);
   });
   it("uses the variable's value when one is given", () => {
     const [est] = estimateQuery(`query ($n: Int) { products(first: $n) { nodes { id } } }`, {
-      variables: { n: 4 },
+      variables: { n: 5 },
     });
-    expect(est!.total).toBe(6);
+    expect(est!.total).toBe(2 + 3);
   });
   it("assumes the maximum and warns when neither first nor last is given", () => {
     const [est] = estimateQuery(`{ products { nodes { id } } }`);
-    expect(est!.total).toBe(2 + MAX_PAGE_SIZE);
+    expect(est!.total).toBe(2 + pageSizeMultiplier(MAX_PAGE_SIZE));
     expect(est!.warnings[0]).toMatch(/without first\/last/);
   });
 });
 
 describe("combineChildCosts: interfaces and unions take the most expensive branch", () => {
   it("only the costliest type branch counts", () => {
-    // node 1 + max(Product: featuredImage 1 + variants (2 + 2 x 1) = 5, Collection: image 1)
+    // node 1 + max(Product: featuredImage 1 + variants (2 + 1 x 1) = 4, Collection: image 1)
     expect(
       cost(`{ node(id: "1") {
         id
         ... on Product { featuredImage { url } variants(first: 2) { nodes { id } } }
         ... on Collection { image { url } }
       } }`),
-    ).toBe(1 + 5);
+    ).toBe(1 + 4);
   });
 });
 
-describe("MANUAL_COSTS: manual per-field costs override the defaults", () => {
-  it("a manual cost replaces the default for that owner.field", () => {
-    expect(cost(`{ shop { name } }`, { "query.shop": 5 })).toBe(5);
+describe("MANUAL_COSTS: measured per-field costs", () => {
+  it("money fields cost 0", () => {
+    expect(cost(`{ order(id: "1") { totalPriceSet { shopMoney { amount } presentmentMoney { amount } } } }`)).toBe(1);
+    expect(cost(`{ customer(id: "1") { amountSpent { amount } } }`)).toBe(1);
   });
-  it("fields inside a connection are keyed by the connection's name", () => {
-    // variants defined cost 7 instead of 2: per product 1 + (7 + 1 x 1) = 9; total 2 + 2 x 9
-    expect(
-      cost(`{ products(first: 2) { nodes { variants(first: 1) { nodes { id } } } } }`, {
-        "products.variants": 7,
-      }),
-    ).toBe(20);
+  it("customer and location addresses cost 0", () => {
+    expect(cost(`{ customer(id: "1") { defaultAddress { city } addresses(first: 5) { city } } }`)).toBe(1);
+    expect(cost(`{ location(id: "1") { address { city } } }`)).toBe(1);
+  });
+  it("an order's shippingAddress still costs 1", () => {
+    expect(cost(`{ order(id: "1") { shippingAddress { city } } }`)).toBe(2);
+  });
+  it("canDeactivate is a scalar that costs 1", () => {
+    // location 1 + inventoryLevels (2 + 1 x (node 1 + canDeactivate 1))
+    expect(cost(`{ location(id: "1") { inventoryLevels(first: 1) { nodes { canDeactivate } } } }`)).toBe(5);
+  });
+  it("a table passed in replaces the default one", () => {
+    expect(cost(`{ shop { name } }`, { shop: 5 })).toBe(5);
+    // variants defined cost 7: per product 1 + (7 + 1 x 1) = 9; products 2 + 1 x 9
+    expect(cost(`{ products(first: 2) { nodes { variants(first: 1) { nodes { id } } } } }`, { variants: 7 })).toBe(11);
   });
 });
 
