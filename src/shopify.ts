@@ -83,12 +83,16 @@ export interface ThrottleStatus {
   restoreRate: number;
 }
 
-/** One entry of Shopify's per-field breakdown (`extensions.cost.fields`). */
+/**
+ * One entry of Shopify's per-field breakdown (`extensions.cost.fields`).
+ * Measured 2026-11-27 (API 2026-10): Shopify sends `definedCost: null` for some fields,
+ * e.g. the connection in fixture 481852b1de883958, so the two parts can be null.
+ */
 export interface MeasuredField {
   path: string[];
-  definedCost: number;
+  definedCost: number | null;
   requestedTotalCost: number;
-  requestedChildrenCost: number;
+  requestedChildrenCost: number | null;
 }
 
 export interface MeasuredCost {
@@ -112,17 +116,17 @@ export function parseCost(body: unknown): MeasuredCost {
     const entry = f as Partial<MeasuredField>;
     if (
       !Array.isArray(entry.path) ||
-      typeof entry.definedCost !== "number" ||
+      !isNumberOrNull(entry.definedCost) ||
       typeof entry.requestedTotalCost !== "number" ||
-      typeof entry.requestedChildrenCost !== "number"
+      !isNumberOrNull(entry.requestedChildrenCost)
     ) {
       throw new Error(`Unexpected entry in extensions.cost.fields: ${JSON.stringify(f)}`);
     }
     fields.push({
       path: entry.path.map(String),
-      definedCost: entry.definedCost,
+      definedCost: entry.definedCost ?? null,
       requestedTotalCost: entry.requestedTotalCost,
-      requestedChildrenCost: entry.requestedChildrenCost,
+      requestedChildrenCost: entry.requestedChildrenCost ?? null,
     });
   }
 
@@ -132,6 +136,10 @@ export function parseCost(body: unknown): MeasuredCost {
     throttleStatus: (cost.throttleStatus as ThrottleStatus | undefined) ?? null,
     fields,
   };
+}
+
+function isNumberOrNull(value: unknown): boolean {
+  return value === null || typeof value === "number";
 }
 
 // ---------------------------------------------------------------------------------------

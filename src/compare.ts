@@ -44,7 +44,8 @@ export function compareFields(estimate: Estimate, measured: MeasuredField[]): Fi
 
     if (!o) pattern = "in Shopify's breakdown but not in ours";
     else if (!t) pattern = o.requestedTotalCost > 0 ? "in ours but not in Shopify's breakdown" : undefined;
-    else if (o.definedCost !== t.definedCost) pattern = `defined cost differs (${o.kind}; manual cost?)`;
+    // Shopify sometimes reports definedCost as null; then only the totals can be compared.
+    else if (t.definedCost !== null && o.definedCost !== t.definedCost) pattern = `defined cost differs (${o.kind}; manual cost?)`;
     else if (o.requestedTotalCost !== t.requestedTotalCost) pattern = shapePattern(o, ours);
 
     if (pattern) mismatches.push({ path, pattern, ours: o, theirs: t });

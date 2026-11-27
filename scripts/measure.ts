@@ -56,6 +56,7 @@ async function main(): Promise<void> {
   const droppedHashes = new Set(dropped.map((d) => d.hash));
   let measured = 0;
   let skipped = 0;
+  let failed = 0;
 
   for (const [i, q] of queries.entries()) {
     const out = `${MEASURED_DIR}/${q.hash}.json`;
@@ -72,7 +73,16 @@ async function main(): Promise<void> {
     }
 
     const expected = estimateQuery(q.text)[0]!.total;
-    const { body, cost } = await client.runQuery(q.text, expected);
+    let result;
+    try {
+      result = await client.runQuery(q.text, expected);
+    } catch (e) {
+      // Not saved and not dropped, so the next run tries this query again.
+      console.warn(`  FAILED ${q.file}: ${(e as Error).message}`);
+      failed++;
+      continue;
+    }
+    const { body, cost } = result;
     if (body.errors && body.errors.length > 0) {
       const errors = body.errors.map((e) => e.message);
       drop(dropped, droppedHashes, { file: q.file, hash: q.hash, reason: "Shopify returned errors", errors });
@@ -101,7 +111,7 @@ async function main(): Promise<void> {
   writeFileSync(DROPPED_PATH, JSON.stringify(dropped, null, 2) + "\n");
   console.log(
     `Done. Measured ${measured} new, skipped ${skipped} already done or dropped, ` +
-      `${dropped.length} dropped in total (see ${DROPPED_PATH}).`,
+      `${failed} failed (re-run to retry), ${dropped.length} dropped in total (see ${DROPPED_PATH}).`,
   );
 }
 

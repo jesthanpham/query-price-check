@@ -87,6 +87,13 @@ describe("parseCost", () => {
     expect(() => parseCost(null)).toThrow();
   });
 
+  it("accepts null definedCost/requestedChildrenCost, as Shopify really sends", () => {
+    // This entry is copied from a real 2026-10 response (fixture 481852b1de883958).
+    const real = { path: ["inventoryItems"], definedCost: null, requestedTotalCost: 11, requestedChildrenCost: 1 };
+    const body = { extensions: { cost: { requestedQueryCost: 11, fields: [real] } } };
+    expect(parseCost(body).fields).toEqual([real]);
+  });
+
   it("throws on a breakdown entry with an unexpected shape", () => {
     const body = { extensions: { cost: { requestedQueryCost: 1, fields: [{ path: "shop" }] } } };
     expect(() => parseCost(body)).toThrow(/Unexpected entry/);

@@ -33,6 +33,11 @@ describe("compareFields", () => {
     expect(m!.pattern).toMatch(/defined cost differs \(connection; manual cost\?\)/);
   });
 
+  it("compares only totals when Shopify's definedCost is null", () => {
+    const measured = [{ path: ["products"], definedCost: null, requestedTotalCost: 82, requestedChildrenCost: 80 }];
+    expect(compareFields(est, measured).filter((m) => m.path === "products")).toEqual([]);
+  });
+
   it("reports fields only one side lists, ignoring our free fields", () => {
     const paths = compareFields(est, [field("products.extra", 1, 1)]).map((m) => [m.path, m.pattern]);
     expect(paths).toContainEqual(["products.extra", "in Shopify's breakdown but not in ours"]);
