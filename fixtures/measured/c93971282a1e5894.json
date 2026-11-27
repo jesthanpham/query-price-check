@@ -1,0 +1,195 @@
+{
+  "file": "corpus-adversarial/queries/a21.graphql",
+  "hash": "c93971282a1e5894",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:42.135Z",
+  "query": "# Handwritten adversarial test: Big nested query near the limit.\nquery { products(first: 250) { nodes { title variants(first: 100) { nodes { sku inventoryItem { tracked unitCost { amount } } selectedOptions { name value } } } media(first: 10) { nodes { alt } } } } }\n",
+  "requestedQueryCost": 398,
+  "actualQueryCost": 7,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryItem",
+        "tracked"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryItem",
+        "unitCost",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryItem",
+        "unitCost"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryItem"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "selectedOptions",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "selectedOptions",
+        "value"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "selectedOptions"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 29,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "alt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 36,
+      "requestedChildrenCost": 35
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 398,
+      "requestedChildrenCost": 36
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "file": "corpus-adversarial/queries/a25.graphql",
+  "hash": "16cc47b4a8d3ea87",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:42.821Z",
+  "query": "# Handwritten adversarial test: Order detail page.\nquery { order(id: \"gid://shopify/Order/1\") { name createdAt displayFinancialStatus customer { displayName email } shippingAddress { address1 city zip } lineItems(first: 25) { nodes { title quantity sku } } totalPriceSet { shopMoney { amount } } fulfillments(first: 5) { status } } }\n",
+  "requestedQueryCost": 12,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "order",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "createdAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "displayFinancialStatus"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "customer",
+        "displayName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "customer",
+        "email"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "customer"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingAddress",
+        "address1"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingAddress",
+        "city"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingAddress",
+        "zip"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingAddress"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "nodes",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "nodes",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 8,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "order",
+        "totalPriceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "totalPriceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "totalPriceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "status"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 12,
+      "requestedChildrenCost": 11
+    }
+  ]
+}

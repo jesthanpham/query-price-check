@@ -1,0 +1,168 @@
+{
+  "file": "corpus-adversarial/queries/a28.graphql",
+  "hash": "9ce38e63923b47c2",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:43.708Z",
+  "query": "# Handwritten adversarial test: Collections with products.\nquery { collections(first: 25) { nodes { title productsCount { count } image { url } products(first: 25) { nodes { title featuredMedia { preview { image { url } } } } } } } }\n",
+  "requestedQueryCost": 176,
+  "actualQueryCost": 8,
+  "fields": [
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "productsCount",
+        "count"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "productsCount"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "image",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "image"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "featuredMedia",
+        "preview",
+        "image",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "featuredMedia",
+        "preview",
+        "image"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "featuredMedia",
+        "preview"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "featuredMedia"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 26,
+      "requestedChildrenCost": 4
+    },
+    {
+      "path": [
+        "collections",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 29,
+      "requestedChildrenCost": 28
+    },
+    {
+      "path": [
+        "collections"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 176,
+      "requestedChildrenCost": 29
+    }
+  ]
+}

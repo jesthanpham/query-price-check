@@ -1,0 +1,72 @@
+{
+  "file": "corpus-adversarial/queries/a15.graphql",
+  "hash": "d66ef88a052e5f29",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:40.931Z",
+  "query": "# Handwritten adversarial test: Variables with defaults.\nquery Q($n: Int = 33, $m: Int = 7) { orders(first: $n) { nodes { name lineItems(first: $m) { nodes { quantity } } } } }\n",
+  "requestedQueryCost": 38,
+  "actualQueryCost": 8,
+  "fields": [
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "orders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 5
+    },
+    {
+      "path": [
+        "orders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 38,
+      "requestedChildrenCost": 6
+    }
+  ]
+}

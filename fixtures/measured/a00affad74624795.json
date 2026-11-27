@@ -1,0 +1,49 @@
+{
+  "file": "corpus-adversarial/queries/a05.graphql",
+  "hash": "a00affad74624795",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:39.002Z",
+  "query": "# Handwritten adversarial test: A location-specific inventory level (needs args).\nquery { location(id: \"gid://shopify/Location/1\") { inventoryLevel(inventoryItemId: \"gid://shopify/InventoryItem/1\") { id canDeactivate } } }\n",
+  "requestedQueryCost": 3,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "location",
+        "inventoryLevel",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevel",
+        "canDeactivate"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevel"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "location"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    }
+  ]
+}

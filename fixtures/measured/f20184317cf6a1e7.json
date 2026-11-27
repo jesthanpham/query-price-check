@@ -1,0 +1,80 @@
+{
+  "file": "corpus-adversarial/queries/a13.graphql",
+  "hash": "f20184317cf6a1e7",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:40.570Z",
+  "query": "# Handwritten adversarial test: Fragment on an interface plus a concrete type on one product.\nquery { product(id: \"gid://shopify/Product/1\") { ... on HasMetafields { metafields(first: 7) { nodes { key } } } ... on Product { collections(first: 3) { nodes { title } } } } }\n",
+  "requestedQueryCost": 10,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "product",
+        "metafields",
+        "nodes",
+        "key"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "metafields",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "metafields"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "product",
+        "collections",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "collections",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "collections"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "product"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 9
+    }
+  ]
+}

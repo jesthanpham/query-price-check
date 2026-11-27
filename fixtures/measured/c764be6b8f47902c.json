@@ -1,0 +1,126 @@
+{
+  "file": "corpus-adversarial/queries/a11.graphql",
+  "hash": "c764be6b8f47902c",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:40.218Z",
+  "query": "# Handwritten adversarial test: Metafield reference union.\nquery { products(first: 8) { nodes { metafields(first: 10) { nodes { key value reference { ... on MediaImage { image { url } } ... on Product { title } ... on Collection { title } } } } } } }\n",
+  "requestedQueryCost": 62,
+  "actualQueryCost": 18,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields",
+        "nodes",
+        "key"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields",
+        "nodes",
+        "value"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields",
+        "nodes",
+        "reference",
+        "image",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields",
+        "nodes",
+        "reference",
+        "image"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields",
+        "nodes",
+        "reference",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields",
+        "nodes",
+        "reference"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "metafields"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 14,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 15,
+      "requestedChildrenCost": 14
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 62,
+      "requestedChildrenCost": 15
+    }
+  ]
+}

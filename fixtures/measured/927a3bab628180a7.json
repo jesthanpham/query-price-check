@@ -1,0 +1,137 @@
+{
+  "file": "corpus-adversarial/queries/a10.graphql",
+  "hash": "927a3bab628180a7",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:40.039Z",
+  "query": "# Handwritten adversarial test: Media interface connection with type fragments.\nquery { products(first: 12) { nodes { media(first: 6) { nodes { alt mediaContentType ... on MediaImage { image { url width } } ... on Video { sources { url } } ... on Model3d { sources { url } } } } } } }\n",
+  "requestedQueryCost": 38,
+  "actualQueryCost": 18,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "alt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "mediaContentType"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "image",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "image",
+        "width"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "image"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "sources",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes",
+        "sources"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "media"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 8,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 9,
+      "requestedChildrenCost": 8
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 38,
+      "requestedChildrenCost": 9
+    }
+  ]
+}

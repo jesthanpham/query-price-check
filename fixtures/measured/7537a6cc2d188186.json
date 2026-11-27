@@ -1,0 +1,99 @@
+{
+  "file": "corpus-adversarial/queries/a14.graphql",
+  "hash": "7537a6cc2d188186",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:40.747Z",
+  "query": "# Handwritten adversarial test: The same connection twice under aliases with different sizes.\nquery { small: products(first: 3) { nodes { title } } big: products(first: 120) { nodes { title variants(first: 2) { nodes { id } } } } }\n",
+  "requestedQueryCost": 42,
+  "actualQueryCost": 10,
+  "fields": [
+    {
+      "path": [
+        "small",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "small",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "small"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "big",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "big",
+        "nodes",
+        "variants",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "big",
+        "nodes",
+        "variants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "big",
+        "nodes",
+        "variants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "big",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "big"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 38,
+      "requestedChildrenCost": 4
+    }
+  ]
+}

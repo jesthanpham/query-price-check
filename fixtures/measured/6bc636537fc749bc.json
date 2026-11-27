@@ -1,0 +1,58 @@
+{
+  "file": "corpus-adversarial/queries/a01.graphql",
+  "hash": "6bc636537fc749bc",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:38.184Z",
+  "query": "# Handwritten adversarial test: Single product by id, with a metafield lookup (needs args).\nquery { product(id: \"gid://shopify/Product/1\") { title metafield(namespace: \"custom\", key: \"care\") { value type } } }\n",
+  "requestedQueryCost": 2,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "product",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "metafield",
+        "value"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "metafield",
+        "type"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "metafield"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

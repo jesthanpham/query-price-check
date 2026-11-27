@@ -1,0 +1,151 @@
+{
+  "file": "corpus-adversarial/queries/a20.graphql",
+  "hash": "19027109458fa197",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:41.814Z",
+  "query": "# Handwritten adversarial test: Plain lists that take first.\nquery { orders(first: 10) { nodes { fulfillments(first: 5) { status trackingInfo { number } } refunds(first: 3) { id } transactions(first: 4) { kind amountSet { shopMoney { amount } } } } } }\n",
+  "requestedQueryCost": 22,
+  "actualQueryCost": 6,
+  "fields": [
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "fulfillments",
+        "status"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "fulfillments",
+        "trackingInfo",
+        "number"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "fulfillments",
+        "trackingInfo"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "fulfillments"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "refunds",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "refunds"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "transactions",
+        "kind"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "transactions",
+        "amountSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "transactions",
+        "amountSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "transactions",
+        "amountSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "transactions"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 4
+    },
+    {
+      "path": [
+        "orders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 22,
+      "requestedChildrenCost": 5
+    }
+  ]
+}

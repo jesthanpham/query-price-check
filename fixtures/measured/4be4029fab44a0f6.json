@@ -1,0 +1,49 @@
+{
+  "file": "corpus-adversarial/queries/a19.graphql",
+  "hash": "4be4029fab44a0f6",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:41.637Z",
+  "query": "# Handwritten adversarial test: Connection with sortKey, reverse and query args.\nquery { products(first: 60, sortKey: UPDATED_AT, reverse: true, query: \"vendor:Acme\") { nodes { title updatedAt } } }\n",
+  "requestedQueryCost": 10,
+  "actualQueryCost": 10,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

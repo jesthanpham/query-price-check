@@ -1,0 +1,223 @@
+{
+  "file": "corpus-adversarial/queries/a22.graphql",
+  "hash": "5ec9ce9f28f9df00",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:42.334Z",
+  "query": "# Handwritten adversarial test: Orders with lots of line item detail.\nquery { orders(first: 100) { nodes { name customer { displayName } lineItems(first: 50) { nodes { title quantity variant { sku } originalUnitPriceSet { shopMoney { amount } } discountAllocations { allocatedAmountSet { shopMoney { amount } } } } } } } }\n",
+  "requestedQueryCost": 227,
+  "actualQueryCost": 11,
+  "fields": [
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "customer",
+        "displayName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "customer"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "variant",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "variant"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "originalUnitPriceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "originalUnitPriceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "originalUnitPriceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "discountAllocations"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "lineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 23,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "orders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 25,
+      "requestedChildrenCost": 24
+    },
+    {
+      "path": [
+        "orders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 227,
+      "requestedChildrenCost": 25
+    }
+  ]
+}

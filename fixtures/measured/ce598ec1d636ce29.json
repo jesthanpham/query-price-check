@@ -1,0 +1,163 @@
+{
+  "file": "corpus-adversarial/queries/a27.graphql",
+  "hash": "ce598ec1d636ce29",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:43.433Z",
+  "query": "# Handwritten adversarial test: Customer list with orders.\nquery { customers(first: 50, sortKey: CREATED_AT) { nodes { displayName numberOfOrders amountSpent { amount } defaultAddress { city } orders(first: 3) { nodes { name totalPriceSet { shopMoney { amount } } } } } } }\n",
+  "requestedQueryCost": 37,
+  "actualQueryCost": 4,
+  "fields": [
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "displayName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "numberOfOrders"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "amountSpent",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "amountSpent"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "defaultAddress",
+        "city"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "defaultAddress"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "orders",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "orders",
+        "nodes",
+        "totalPriceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "orders",
+        "nodes",
+        "totalPriceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "orders",
+        "nodes",
+        "totalPriceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "orders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "orders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "customers",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 4
+    },
+    {
+      "path": [
+        "customers"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 37,
+      "requestedChildrenCost": 5
+    }
+  ]
+}

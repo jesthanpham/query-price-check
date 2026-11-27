@@ -1,0 +1,63 @@
+{
+  "file": "corpus-adversarial/queries/a02.graphql",
+  "hash": "99d2a6be1fea9072",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:38.466Z",
+  "query": "# Handwritten adversarial test: Root counts with a search filter.\nquery { productsCount(query: \"status:active\") { count } ordersCount(query: \"financial_status:paid\") { count } customersCount { count } }\n",
+  "requestedQueryCost": 30,
+  "actualQueryCost": 30,
+  "fields": [
+    {
+      "path": [
+        "productsCount",
+        "count"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productsCount"
+      ],
+      "definedCost": 10,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "ordersCount",
+        "count"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "ordersCount"
+      ],
+      "definedCost": 10,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customersCount",
+        "count"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customersCount"
+      ],
+      "definedCost": 10,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 0
+    }
+  ]
+}

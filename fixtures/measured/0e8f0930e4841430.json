@@ -1,0 +1,120 @@
+{
+  "file": "corpus-adversarial/queries/a26.graphql",
+  "hash": "0e8f0930e4841430",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:43.242Z",
+  "query": "# Handwritten adversarial test: Inventory sync.\nquery { inventoryItems(first: 100) { nodes { sku tracked inventoryLevels(first: 5) { nodes { location { name } quantities(names: [\"available\"]) { quantity } } } } } }\n",
+  "requestedQueryCost": 110,
+  "actualQueryCost": 12,
+  "fields": [
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "tracked"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "location",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "location"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "quantities",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "quantities"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "inventoryLevels",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes",
+        "inventoryLevels"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 11,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "inventoryItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 12,
+      "requestedChildrenCost": 11
+    },
+    {
+      "path": [
+        "inventoryItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 110,
+      "requestedChildrenCost": 12
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "file": "corpus-adversarial/queries/a04.graphql",
+  "hash": "b1ee5124eac428a1",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:38.835Z",
+  "query": "# Handwritten adversarial test: productByIdentifier with an input object.\nquery { productByIdentifier(identifier: { handle: \"shirt\" }) { id title variants(first: 3) { nodes { sku } } } }\n",
+  "requestedQueryCost": 5,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "productByIdentifier",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productByIdentifier",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productByIdentifier",
+        "variants",
+        "nodes",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productByIdentifier",
+        "variants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productByIdentifier",
+        "variants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "productByIdentifier"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 4
+    }
+  ]
+}

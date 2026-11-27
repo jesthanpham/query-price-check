@@ -1,0 +1,38 @@
+{
+  "file": "corpus-adversarial/queries/a09.graphql",
+  "hash": "38794f988e1200e7",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:39.749Z",
+  "query": "# Handwritten adversarial test: nodes(ids:) list of Node.\nquery { nodes(ids: [\"gid://shopify/Product/1\", \"gid://shopify/Product/2\", \"gid://shopify/Product/3\"]) { id ... on Product { title } } }\n",
+  "requestedQueryCost": 1,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    }
+  ]
+}

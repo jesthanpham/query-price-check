@@ -1,0 +1,72 @@
+{
+  "file": "corpus-adversarial/queries/a16.graphql",
+  "hash": "f6b16abe4a11d87f",
+  "set": "adversarial",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:51:41.122Z",
+  "query": "# Handwritten adversarial test: @include / @skip with literals.\nquery { products(first: 20) { nodes { title variants(first: 10) @include(if: true) { nodes { id } } collections(first: 10) @skip(if: true) { nodes { id } } } } }\n",
+  "requestedQueryCost": 37,
+  "actualQueryCost": 20,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 7,
+      "requestedChildrenCost": 6
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 37,
+      "requestedChildrenCost": 7
+    }
+  ]
+}
