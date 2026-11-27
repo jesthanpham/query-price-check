@@ -1,0 +1,130 @@
+// Runs the CLI function directly (no shell) and checks exit codes and output.
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { expandPatterns, runCli } from "../src/cli.ts";
+
+function run(...argv: string[]) {
+  const out: string[] = [];
+  const err: string[] = [];
+  const code = runCli(argv, { out: (l) => out.push(l), err: (l) => err.push(l) });
+  return { code, out: out.join("\n"), err: err.join("\n") };
+}
+
+/** Writes queries into a fresh temp folder and returns their paths. */
+function tempQueries(files: Record<string, string>): Record<string, string> {
+  const dir = mkdtempSync(join(tmpdir(), "qpc-"));
+  const paths: Record<string, string> = {};
+  for (const [name, text] of Object.entries(files)) {
+    paths[name] = join(dir, name);
+    writeFileSync(paths[name], text);
+  }
+  return paths;
+}
+
+const cheap = `query Cheap { shop { name } }`; // 1 point
+const medium = `query Medium { products(first: 10) { nodes { id } } }`; // 12 points
+const huge = `query Huge { products(first: 250) { nodes { variants(first: 250) { nodes { id } } } } }`;
+
+describe("qpc estimate", () => {
+  it("prints the total and the most expensive paths", () => {
+    const f = tempQueries({ "m.graphql": medium });
+    const r = run("estimate", f["m.graphql"]!);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("(Medium): 12 points");
+    expect(r.out).toMatch(/12 {2}products/);
+  });
+
+  it("prints JSON with --json", () => {
+    const f = tempQueries({ "m.graphql": medium });
+    const r = run("estimate", f["m.graphql"]!, "--json");
+    const parsed = JSON.parse(r.out);
+    expect(parsed[0].estimates[0].total).toBe(12);
+  });
+
+  it("prints warnings for guessed page sizes", () => {
+    const f = tempQueries({ "v.graphql": `query ($n: Int) { products(first: $n) { nodes { id } } }` });
+    expect(run("estimate", f["v.graphql"]!).out).toContain("warning:");
+  });
+
+  it("works on the shipped examples folder", () => {
+    const r = run("estimate", "examples/queries");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("ShopInfo");
+  });
+});
+
+describe("qpc check", () => {
+  it("exits 0 when every query is within budget", () => {
+    const f = tempQueries({ "a.graphql": cheap, "b.graphql": medium });
+    const r = run("check", f["a.graphql"]!, f["b.graphql"]!, "--max", "12");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("2 queries checked, 0 over budget (max 12)");
+  });
+
+  it("exits 1 and names the query that is over budget", () => {
+    const f = tempQueries({ "a.graphql": cheap, "b.graphql": medium });
+    const r = run("check", f["a.graphql"]!, f["b.graphql"]!, "--max", "11");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("FAIL");
+    expect(r.err).toContain("(Medium): 12 points, over budget of 11");
+    expect(r.err).not.toContain("Cheap");
+  });
+
+  it("flags Shopify's hard 1,000 point limit even with a higher budget", () => {
+    const f = tempQueries({ "h.graphql": huge });
+    const r = run("check", f["h.graphql"]!, "--max", "100000");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("hard limit of 1000");
+  });
+
+  it("defaults the budget to 1,000", () => {
+    const f = tempQueries({ "b.graphql": medium });
+    expect(run("check", f["b.graphql"]!).out).toContain("(max 1000)");
+  });
+
+  it("reports failures as JSON with --json", () => {
+    const f = tempQueries({ "b.graphql": medium });
+    const r = run("check", f["b.graphql"]!, "--max", "5", "--json");
+    expect(r.code).toBe(1);
+    expect(JSON.parse(r.out).failures[0].total).toBe(12);
+  });
+
+  it("checks the shipped examples: two are over 300", () => {
+    const r = run("check", "examples/queries", "--max", "300");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("RecentOrders");
+    expect(r.err).toContain("EverythingEverywhere");
+  });
+});
+
+describe("usage and input errors exit 2", () => {
+  it("no command", () => expect(run().code).toBe(2));
+  it("unknown command", () => expect(run("price", "x.graphql").code).toBe(2));
+  it("bad --max", () => {
+    const f = tempQueries({ "a.graphql": cheap });
+    expect(run("check", f["a.graphql"]!, "--max", "lots").code).toBe(2);
+  });
+  it("no matching files", () => expect(run("estimate", "nothing/*.graphql").code).toBe(2));
+  it("missing file", () => expect(run("estimate", "does-not-exist.graphql").err).toContain("does-not-exist"));
+  it("syntax error", () => {
+    const f = tempQueries({ "bad.graphql": "{ shop { " });
+    const r = run("estimate", f["bad.graphql"]!);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("bad.graphql");
+  });
+  it("mutation", () => {
+    const f = tempQueries({ "m.graphql": `mutation { x { id } }` });
+    expect(run("check", f["m.graphql"]!).err).toContain("Only queries");
+  });
+  it("--help exits 0", () => expect(run("--help").code).toBe(0));
+});
+
+describe("expandPatterns", () => {
+  it("expands globs and directories, sorted and de-duplicated", () => {
+    const files = expandPatterns(["examples/queries/*.graphql", "examples/queries"]);
+    expect(files.length).toBe(4);
+    expect(files).toEqual([...files].sort());
+  });
+});

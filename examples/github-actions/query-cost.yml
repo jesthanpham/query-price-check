@@ -1,0 +1,38 @@
+# Example GitHub Actions workflow: fail a pull request if any Shopify Admin GraphQL query
+# in the repository is predicted to cost more than the budget.
+#
+# Copy this file to .github/workflows/query-cost.yml in YOUR app's repository.
+# It assumes query-price-check is checked out next to your code, or installed as a
+# dev dependency; adjust the path to src/cli.ts to match.
+
+name: Query cost budget
+
+on:
+  pull_request:
+    paths:
+      - "**/*.graphql"
+
+jobs:
+  query-cost:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Get the checker (pin a commit you trust instead of a moving branch).
+      - name: Check out query-price-check
+        uses: actions/checkout@v4
+        with:
+          repository: OWNER/query-price-check
+          path: .qpc
+
+      - name: Install query-price-check
+        run: npm ci --prefix .qpc
+
+      # Exits with code 1 (failing the job) if any query is over 300 points
+      # or over Shopify's hard 1,000-point limit.
+      - name: Check query costs
+        run: npx --prefix .qpc tsx .qpc/src/cli.ts check "app/graphql/**/*.graphql" --max 300

@@ -1,0 +1,17 @@
+# Deliberately too expensive: 100 products x 50 variants each.
+# `qpc check` should flag this one.
+query EverythingEverywhere {
+  products(first: 100) {
+    nodes {
+      id
+      variants(first: 50) {
+        nodes {
+          id
+          inventoryItem {
+            id
+          }
+        }
+      }
+    }
+  }
+}
