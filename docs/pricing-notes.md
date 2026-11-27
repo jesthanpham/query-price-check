@@ -172,3 +172,14 @@ placeholder values rejected).
   encoded, and the test skips it explicitly.
 - `StringConnection` lists plain strings. Its `edges`/`pageInfo` cost 0, which the existing
   plumbing rule already covers.
+
+## Previously untested: last, arguments, version drift
+
+- **`last` + `before`** (`corpus-last/`, scored once, 31/31 both modes): `last` is sized like
+  `first`. Shopify rejects `first` with `last`, so the max() fallback is now a warning.
+  `pageSize` is `[MEASURED]` for both.
+- **Arguments**: 232 argument fields on swept types; 165 measured (`scripts/placeholders.ts`,
+  `scripts/sweep-retry.ts`), 67 access-denied. No non-default costs. Held-out `corpus-args/`:
+  94/94 both modes.
+- **2027-01** (`scripts/drift.ts`, confirmed by the response header): 100 sampled queries, no
+  cost changed. No rule change.

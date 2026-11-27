@@ -15,6 +15,8 @@ store `benzdevstore.myshopify.com` (dev store, Basic plan). Every held-out set w
 | *Fresh2 with the pre-sweep rules (`2066e99`), for comparison* | *81/100* | *92/100* |
 | **Adversarial** (30 handwritten queries aimed at blind spots) | **26/30 (86.7%)**, MAE 1.23 | **29/30 (96.7%)**, MAE 0.90 |
 | **External** (82 real queries from Microsoft's Shopify connector, written by other people) | **79/82 (96.3%)**, MAE 0.23 | **82/82 (100%)**, MAE 0 |
+| **Last** (31 queries paged with `last: N, before:`) | **31/31 (100%)** | **31/31 (100%)** |
+| **Args** (94 queries using fields that need arguments) | **94/94 (100%)** | **94/94 (100%)** |
 
 What each number means:
 
@@ -83,6 +85,39 @@ Scored once with no rule changes: **82/82 schema-aware, 79/82 schema-free.** Bot
 misses are money fields that only a type can identify: `PriceListPrice.compareAtPrice`
 (a `MoneyV2` here, a scalar on variants) and `CashRoundingAdjustment.refundSet` (a known name
 clash). The "money is free" type rule got both right.
+
+### Previously untested areas (each set committed before measuring, scored once)
+
+**`last` + `before`** (commits for `corpus-last/`). One read-only query fetched a real
+first-page cursor per connection. Only the cursor strings are kept, in `fixtures/cursors.json`.
+`scripts/generate-last.ts` wrote 40 seeded queries: `last` at 13 sizes from 1 to 250, some with
+a nested `last` + `before`, and 9 with both `first` and `last`. Shopify rejected all 9 of those
+("first and last cannot be used together"). The other **31 matched exactly in both modes**:
+`last` is sized exactly like `first`. The `max(first, last)` fallback can therefore never apply
+to a query Shopify accepts, so `qpc` now warns instead. The page-size rule is now `[MEASURED]`
+for `last` as well.
+
+**Fields that need arguments.** On the types the sweep reached there are 232 such fields. 165
+are now measured: 142 by the full sweep's placeholders, plus 23 by `scripts/sweep-retry.ts`,
+after fixing placeholders for IDs whose type isn't in the name, one-of identifier inputs, and
+string connections. 67 are access-denied. 3 string connections (`productTags`, `productTypes`,
+`productVendors`) give no breakdown entry for their own field. 5 more are on types the sweep
+never reached. No new non-default costs were found. Then a held-out set of 100 generated
+queries, each using at least one argument field (`metafield`, `inventoryLevel`,
+`publishedInContext`, `quantities`, ...): 6 were dropped (a placeholder order-edit ID doesn't
+exist), and **94/94 matched in both modes**.
+
+**API version drift (2027-01).** `scripts/drift.ts 2027-01` re-sent a seeded sample of 100
+measured queries (40 train, 30 fresh2, 30 external) to API version 2027-01, given on the
+command line so `.env` stayed unchanged. Shopify's `X-Shopify-API-Version` header confirmed it
+answered as 2027-01, not a fallback. **0 of 100 differed**, in total or in any field's own
+cost (`fixtures/drift-2027-01.json`). Rules were not changed for 2027-01. A release candidate
+can still change before it's stable, so re-run this when 2027-01 is released.
+
+**Still untested:** fields needing scopes the app doesn't have (157 in the sweep, plus the 33
+external queries that hit them); `first` and `last` together (Shopify rejects them, so there's
+nothing to predict); mutations (out of scope); other stores and plans, since every measurement
+used one dev store; and costs over 1,000 (Shopify rejects them).
 
 ### Full sweep (after all the scores above)
 
