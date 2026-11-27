@@ -1,0 +1,90 @@
+{
+  "file": "corpus-external/queries/Customers__GetCustomerIds.graphql",
+  "hash": "4c7c2cdec04f940d",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:49.682Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Customers__GetCustomerIds.graphql\n{customers(first:200, query: \"updated_at:>'2026-01-01T00:00:00Z'\"){pageInfo{hasNextPage} edges{cursor node{id updatedAt}}}}\n",
+  "requestedQueryCost": 12,
+  "actualQueryCost": 2,
+  "fields": [
+    {
+      "path": [
+        "customers",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges",
+        "node",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "customers"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 12,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "file": "corpus-external/queries/Catalogs__GetCatalogProducts.graphql",
+  "hash": "24caf67530bb20ee",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:12.439Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Catalogs__GetCatalogProducts.graphql\n{catalog(id: \"gid://shopify/Catalog/1\"){ id priceList { currency } publication { id products(first: 250) { edges { cursor node { id }} pageInfo { hasNextPage }}}}}\n",
+  "requestedQueryCost": 16,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "catalog",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "priceList",
+        "currency"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "priceList"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "products",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "products",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "products",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "products",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "products",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "products",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "publication",
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 13,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "catalog",
+        "publication"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 14,
+      "requestedChildrenCost": 13
+    },
+    {
+      "path": [
+        "catalog"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 16,
+      "requestedChildrenCost": 15
+    }
+  ]
+}

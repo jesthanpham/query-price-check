@@ -1,0 +1,65 @@
+{
+  "file": "corpus-external/queries/BulkOperations__GetBulkOperation.graphql",
+  "hash": "b2029d9a634d6408",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:11.913Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): BulkOperations__GetBulkOperation.graphql\nquery { node(id: \"gid://shopify/BulkOperation/1\") { ... on BulkOperation { status errorCode completedAt url partialDataUrl }}}\n",
+  "requestedQueryCost": 1,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "node",
+        "status"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "node",
+        "errorCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "node",
+        "completedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "node",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "node",
+        "partialDataUrl"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    }
+  ]
+}

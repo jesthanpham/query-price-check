@@ -1,0 +1,177 @@
+{
+  "file": "corpus-external/queries/Orders__GetNextOrderFulfillmentLines.graphql",
+  "hash": "4d22cb912e597510",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:17.757Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Orders__GetNextOrderFulfillmentLines.graphql\n{ fulfillment(id: \"gid://shopify/Fulfillment/1\") {fulfillmentLineItems(first: 10) { pageInfo { endCursor hasNextPage } nodes { id quantity originalTotalSet { presentmentMoney { amount } shopMoney { amount } } lineItem { id }}}}}\n",
+  "requestedQueryCost": 11,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "pageInfo",
+        "endCursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "lineItem",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes",
+        "lineItem"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "fulfillment",
+        "fulfillmentLineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "fulfillment"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 11,
+      "requestedChildrenCost": 10
+    }
+  ]
+}

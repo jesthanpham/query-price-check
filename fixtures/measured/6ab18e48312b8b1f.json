@@ -1,0 +1,398 @@
+{
+  "file": "corpus-external/queries/Orders__GetOrderFulfillment.graphql",
+  "hash": "6ab18e48312b8b1f",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:18.444Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Orders__GetOrderFulfillment.graphql\nquery {order(id: \"gid://shopify/Order/1\") { legacyResourceId fulfillments { legacyResourceId name createdAt updatedAt displayStatus deliveredAt status totalQuantity location { legacyResourceId } trackingInfo { number url company } service { serviceName type } fulfillmentLineItems(first: 10) { pageInfo { endCursor hasNextPage } nodes { id quantity originalTotalSet { presentmentMoney { amount } shopMoney { amount }} lineItem { id isGiftCard }}}}}}\n",
+  "requestedQueryCost": 15,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "order",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "createdAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "displayStatus"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "deliveredAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "status"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "totalQuantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "location",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "location"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "trackingInfo",
+        "number"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "trackingInfo",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "trackingInfo",
+        "company"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "trackingInfo"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "service",
+        "serviceName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "service",
+        "type"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "service"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "pageInfo",
+        "endCursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "originalTotalSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "lineItem",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "lineItem",
+        "isGiftCard"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes",
+        "lineItem"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments",
+        "fulfillmentLineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "order",
+        "fulfillments"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 14,
+      "requestedChildrenCost": 13
+    },
+    {
+      "path": [
+        "order"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 15,
+      "requestedChildrenCost": 14
+    }
+  ]
+}

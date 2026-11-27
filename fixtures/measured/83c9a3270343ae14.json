@@ -1,0 +1,74 @@
+{
+  "file": "corpus-external/queries/Metafields__CustomerMetafieldIds.graphql",
+  "hash": "83c9a3270343ae14",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:16.636Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Metafields__CustomerMetafieldIds.graphql\n{customer(id: \"gid://shopify/Customer/1\") { metafields(first: 50) {edges {node {legacyResourceId updatedAt}}}}}\n",
+  "requestedQueryCost": 10,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "customer",
+        "metafields",
+        "edges",
+        "node",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "metafields",
+        "edges",
+        "node",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "metafields",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "metafields",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "customer",
+        "metafields"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 9,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "customer"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 9
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "file": "corpus-external/queries/Products__GetProductVariantIds.graphql",
+  "hash": "ad8ad7d15c129ba5",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:22.044Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetProductVariantIds.graphql\n{product(id: \"gid://shopify/Product/1\") {variants(first:200){pageInfo{hasNextPage} edges{cursor node{legacyResourceId updatedAt}}}}}\n",
+  "requestedQueryCost": 13,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "product",
+        "variants",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "variants",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "variants",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "variants",
+        "edges",
+        "node",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "variants",
+        "edges",
+        "node",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "variants",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "variants",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "product",
+        "variants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 12,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "product"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 13,
+      "requestedChildrenCost": 12
+    }
+  ]
+}

@@ -1,0 +1,439 @@
+{
+  "file": "corpus-external/queries/Shipping__GetNextShipmentLines.graphql",
+  "hash": "3b0782143c153c71",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:24.830Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Shipping__GetNextShipmentLines.graphql\n{order(id: \"gid://shopify/Order/1\") {shippingLines(first: 10) { pageInfo { endCursor hasNextPage } nodes { id title code source discountAllocations { allocatedAmountSet { presentmentMoney { amount } shopMoney { amount }}} originalPriceSet { presentmentMoney { amount } shopMoney { amount }} discountedPriceSet { presentmentMoney { amount } shopMoney { amount }} taxLines { channelLiable title rate ratePercentage priceSet { presentmentMoney { amount } shopMoney {amount}}}}}}}\n",
+  "requestedQueryCost": 15,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "pageInfo",
+        "endCursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "code"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "source"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountAllocations",
+        "allocatedAmountSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountAllocations"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "originalPriceSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "originalPriceSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "originalPriceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "originalPriceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "originalPriceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountedPriceSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountedPriceSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountedPriceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountedPriceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "discountedPriceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "channelLiable"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "rate"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "ratePercentage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "priceSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "priceSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "priceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "priceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines",
+        "priceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes",
+        "taxLines"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "order",
+        "shippingLines"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 14,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "order"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 15,
+      "requestedChildrenCost": 14
+    }
+  ]
+}

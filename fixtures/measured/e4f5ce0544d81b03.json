@@ -1,0 +1,90 @@
+{
+  "file": "corpus-external/queries/Companies__GetCompanyIds.graphql",
+  "hash": "e4f5ce0544d81b03",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:49.483Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Companies__GetCompanyIds.graphql\n{companies(first:200, query: \"updated_at:>'2026-01-01T00:00:00Z'\"){pageInfo{hasNextPage} edges{cursor node{id updatedAt}}}}\n",
+  "requestedQueryCost": 12,
+  "actualQueryCost": 2,
+  "fields": [
+    {
+      "path": [
+        "companies",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companies",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companies",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companies",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companies",
+        "edges",
+        "node",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companies",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companies",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "companies"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 12,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

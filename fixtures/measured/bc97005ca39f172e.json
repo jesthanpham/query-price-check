@@ -1,0 +1,74 @@
+{
+  "file": "corpus-external/queries/Metafields__VariantMetafieldIds.graphql",
+  "hash": "bc97005ca39f172e",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:17.245Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Metafields__VariantMetafieldIds.graphql\n{productVariant(id: \"gid://shopify/ProductVariant/1\") { metafields(first: 50) {edges{ node{legacyResourceId updatedAt}}}}}\n",
+  "requestedQueryCost": 10,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "productVariant",
+        "metafields",
+        "edges",
+        "node",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariant",
+        "metafields",
+        "edges",
+        "node",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariant",
+        "metafields",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariant",
+        "metafields",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "productVariant",
+        "metafields"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 9,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "productVariant"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 9
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "file": "corpus-external/queries/Metafields__CompanyMetafieldIds.graphql",
+  "hash": "a095087ceee2336c",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:16.471Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Metafields__CompanyMetafieldIds.graphql\n{company(id: \"gid://shopify/Company/1\") {metafields(first: 50) {edges {node {id namespace ownerType legacyResourceId }}}}}\n",
+  "requestedQueryCost": 10,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "company",
+        "metafields",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "company",
+        "metafields",
+        "edges",
+        "node",
+        "namespace"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "company",
+        "metafields",
+        "edges",
+        "node",
+        "ownerType"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "company",
+        "metafields",
+        "edges",
+        "node",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "company",
+        "metafields",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "company",
+        "metafields",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "company",
+        "metafields"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 9,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "company"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 9
+    }
+  ]
+}

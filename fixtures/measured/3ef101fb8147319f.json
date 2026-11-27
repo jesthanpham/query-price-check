@@ -1,0 +1,200 @@
+{
+  "file": "corpus-external/queries/Inventory__GetInventoryEntries.graphql",
+  "hash": "3ef101fb8147319f",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:15.582Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Inventory__GetInventoryEntries.graphql\n{location(id:\"gid://shopify/Location/1\"){inventoryLevels(first:100){pageInfo{hasNextPage} edges{cursor node{id quantities(names: \"available\") {quantity} item{id variant{id product{id}}}}}}}}\n",
+  "requestedQueryCost": 48,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "quantities",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "quantities"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "item",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "item",
+        "variant",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "item",
+        "variant",
+        "product",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "item",
+        "variant",
+        "product"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "item",
+        "variant"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node",
+        "item"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 4
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 5
+    },
+    {
+      "path": [
+        "location",
+        "inventoryLevels"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 47,
+      "requestedChildrenCost": 5
+    },
+    {
+      "path": [
+        "location"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 48,
+      "requestedChildrenCost": 47
+    }
+  ]
+}

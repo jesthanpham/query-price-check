@@ -1,0 +1,49 @@
+{
+  "file": "corpus-external/queries/Inventory__GetLocation.graphql",
+  "hash": "da7709ad1eed26f0",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:15.755Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Inventory__GetLocation.graphql\n{ location(id: \"gid://shopify/Location/1\") { fulfillmentService { id callbackUrl } } }\n",
+  "requestedQueryCost": 2,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "location",
+        "fulfillmentService",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "fulfillmentService",
+        "callbackUrl"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location",
+        "fulfillmentService"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "location"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

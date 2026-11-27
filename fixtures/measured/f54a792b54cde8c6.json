@@ -1,0 +1,172 @@
+{
+  "file": "corpus-external/queries/Products__GetProductVariantImages.graphql",
+  "hash": "f54a792b54cde8c6",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:22.203Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetProductVariantImages.graphql\n{productVariants(first:200){pageInfo{hasNextPage} edges{cursor node{legacyResourceId media(first:1) { edges { node { mediaContentType ... on MediaImage { id image { url(transform: {maxHeight: 360, maxWidth: 360})} mediaContentType}}}}}}}}\n",
+  "requestedQueryCost": 52,
+  "actualQueryCost": 7,
+  "fields": [
+    {
+      "path": [
+        "productVariants",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "media",
+        "edges",
+        "node",
+        "mediaContentType"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "media",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "media",
+        "edges",
+        "node",
+        "image",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "media",
+        "edges",
+        "node",
+        "image"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "media",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "media",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "media"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 4
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 5
+    },
+    {
+      "path": [
+        "productVariants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 52,
+      "requestedChildrenCost": 5
+    }
+  ]
+}

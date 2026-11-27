@@ -1,0 +1,82 @@
+{
+  "file": "corpus-external/queries/Fulfillments__GetFulfillmentOrderIds.graphql",
+  "hash": "dfe345deac03741d",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:14.904Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Fulfillments__GetFulfillmentOrderIds.graphql\n{order (id: \"gid://shopify/Order/1\") { fulfillmentOrders (first: 250) { pageInfo { endCursor hasNextPage } nodes { id }}}}\n",
+  "requestedQueryCost": 14,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "order",
+        "fulfillmentOrders",
+        "pageInfo",
+        "endCursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillmentOrders",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillmentOrders",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillmentOrders",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillmentOrders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "fulfillmentOrders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 13,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "order"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 14,
+      "requestedChildrenCost": 13
+    }
+  ]
+}

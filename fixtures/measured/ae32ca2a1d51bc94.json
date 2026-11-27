@@ -1,0 +1,176 @@
+{
+  "file": "corpus-external/queries/Companies__GetCompanyLocation.graphql",
+  "hash": "ae32ca2a1d51bc94",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:13.376Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Companies__GetCompanyLocation.graphql\n{ companyLocation(id: \"gid://shopify/CompanyLocation/1\") { id name billingAddress { address1 address2 city countryCode phone province recipient zip zoneCode } buyerExperienceConfiguration { paymentTermsTemplate { id } } taxRegistrationId } }\n",
+  "requestedQueryCost": 4,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "companyLocation",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "address1"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "address2"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "city"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "countryCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "phone"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "province"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "recipient"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "zip"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress",
+        "zoneCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "billingAddress"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "buyerExperienceConfiguration",
+        "paymentTermsTemplate",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "buyerExperienceConfiguration",
+        "paymentTermsTemplate"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation",
+        "buyerExperienceConfiguration"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "companyLocation",
+        "taxRegistrationId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocation"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 3
+    }
+  ]
+}

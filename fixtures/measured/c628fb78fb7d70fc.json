@@ -1,0 +1,92 @@
+{
+  "file": "corpus-external/queries/Base__GetApiKey.graphql",
+  "hash": "c628fb78fb7d70fc",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:11.073Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Base__GetApiKey.graphql\n{app {apiKey installation {activeSubscriptions {currentPeriodEnd test status name}}}}\n",
+  "requestedQueryCost": 3,
+  "actualQueryCost": 3,
+  "fields": [
+    {
+      "path": [
+        "app",
+        "apiKey"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "app",
+        "installation",
+        "activeSubscriptions",
+        "currentPeriodEnd"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "app",
+        "installation",
+        "activeSubscriptions",
+        "test"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "app",
+        "installation",
+        "activeSubscriptions",
+        "status"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "app",
+        "installation",
+        "activeSubscriptions",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "app",
+        "installation",
+        "activeSubscriptions"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "app",
+        "installation"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "app"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    }
+  ]
+}

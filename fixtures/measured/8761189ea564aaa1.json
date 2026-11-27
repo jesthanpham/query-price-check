@@ -1,0 +1,101 @@
+{
+  "file": "corpus-external/queries/Inventory__GetLocationOfOrderLines.graphql",
+  "hash": "8761189ea564aaa1",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:16.106Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Inventory__GetLocationOfOrderLines.graphql\n{order(id: \"gid://shopify/Order/1\"){lineItems(first: 50){edges{node{id fulfillmentService{location{legacyResourceId}}}}}}}\n",
+  "requestedQueryCost": 24,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "edges",
+        "node",
+        "fulfillmentService",
+        "location",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "edges",
+        "node",
+        "fulfillmentService",
+        "location"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "edges",
+        "node",
+        "fulfillmentService"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "order",
+        "lineItems",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "order",
+        "lineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 23,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "order"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 24,
+      "requestedChildrenCost": 23
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "file": "corpus-external/queries/Products__GetProductImage.graphql",
+  "hash": "a1432baf39d8c1d7",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:21.663Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetProductImage.graphql\n{ product(id: \"gid://shopify/Product/1\") { media(query: \"id:1\", first:1) { edges {node { id }}}}}\n",
+  "requestedQueryCost": 4,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "product",
+        "media",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "media",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "product",
+        "media",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "product",
+        "media"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "product"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 3
+    }
+  ]
+}

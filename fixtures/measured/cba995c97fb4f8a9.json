@@ -1,0 +1,73 @@
+{
+  "file": "corpus-external/queries/Products__FindVariantBySKU.graphql",
+  "hash": "cba995c97fb4f8a9",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:20.332Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__FindVariantBySKU.graphql\n{productVariants(query: \"sku:1\", first: 1) { edges { node { legacyResourceId product { legacyResourceId }}}}}\n",
+  "requestedQueryCost": 4,
+  "actualQueryCost": 2,
+  "fields": [
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "product",
+        "legacyResourceId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node",
+        "product"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "productVariants",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "productVariants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 2
+    }
+  ]
+}

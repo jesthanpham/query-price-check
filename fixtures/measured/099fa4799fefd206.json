@@ -1,0 +1,74 @@
+{
+  "file": "corpus-external/queries/Payments__GetPaymentTerms.graphql",
+  "hash": "099fa4799fefd206",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:19.776Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Payments__GetPaymentTerms.graphql\n{paymentTermsTemplates{id name paymentTermsType dueInDays description translatedName}}\n",
+  "requestedQueryCost": 1,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "paymentTermsTemplates",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "paymentTermsTemplates",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "paymentTermsTemplates",
+        "paymentTermsType"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "paymentTermsTemplates",
+        "dueInDays"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "paymentTermsTemplates",
+        "description"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "paymentTermsTemplates",
+        "translatedName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "paymentTermsTemplates"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    }
+  ]
+}

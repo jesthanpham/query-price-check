@@ -1,0 +1,84 @@
+{
+  "file": "corpus-external/queries/Metafields__GetMetafieldDefinitions.graphql",
+  "hash": "5d434a132907b516",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:16.799Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Metafields__GetMetafieldDefinitions.graphql\n{ metafieldDefinitions(ownerType: PRODUCT, first: 50) { edges { node { namespace key type { name } } } } }\n",
+  "requestedQueryCost": 16,
+  "actualQueryCost": 3,
+  "fields": [
+    {
+      "path": [
+        "metafieldDefinitions",
+        "edges",
+        "node",
+        "namespace"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "metafieldDefinitions",
+        "edges",
+        "node",
+        "key"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "metafieldDefinitions",
+        "edges",
+        "node",
+        "type",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "metafieldDefinitions",
+        "edges",
+        "node",
+        "type"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "metafieldDefinitions",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "metafieldDefinitions",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "metafieldDefinitions"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 16,
+      "requestedChildrenCost": 2
+    }
+  ]
+}

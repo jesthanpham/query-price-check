@@ -1,0 +1,29 @@
+{
+  "file": "corpus-external/queries/Shipping__GetShipToCountries.graphql",
+  "hash": "bbf74dcd89e8b692",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:25.020Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Shipping__GetShipToCountries.graphql\n{ shop { shipsToCountries } }\n",
+  "requestedQueryCost": 1,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "shop",
+        "shipsToCountries"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    }
+  ]
+}

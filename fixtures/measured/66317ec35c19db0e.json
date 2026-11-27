@@ -1,0 +1,227 @@
+{
+  "file": "corpus-external/queries/Refunds__GetNextRefundShippingLines.graphql",
+  "hash": "66317ec35c19db0e",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:23.089Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Refunds__GetNextRefundShippingLines.graphql\n{ refund(id: \"gid://shopify/Refund/1\") { refundShippingLines(first: 10) { pageInfo { endCursor hasNextPage } nodes { id shippingLine { title } subtotalAmountSet { presentmentMoney { amount } shopMoney { amount }} taxAmountSet { presentmentMoney { amount } shopMoney { amount }}}}}}\n",
+  "requestedQueryCost": 11,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "pageInfo",
+        "endCursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "shippingLine",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "shippingLine"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "subtotalAmountSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "subtotalAmountSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "subtotalAmountSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "subtotalAmountSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "subtotalAmountSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "taxAmountSet",
+        "presentmentMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "taxAmountSet",
+        "presentmentMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "taxAmountSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "taxAmountSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes",
+        "taxAmountSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "refund",
+        "refundShippingLines"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "refund"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 11,
+      "requestedChildrenCost": 10
+    }
+  ]
+}

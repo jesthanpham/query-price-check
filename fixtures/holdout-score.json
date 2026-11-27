@@ -661,5 +661,152 @@
         }
       ]
     }
+  },
+  {
+    "set": "external",
+    "scoredAt": "2026-11-27T20:57:54.378Z",
+    "gitCommit": "135669e",
+    "uncommittedChanges": false,
+    "rulesSha256": "b1fcb969695face27839f4720a2776d3fce953375c4dd9fc77a6ce264454f0fe",
+    "estimatorSha256": "074d5ab8b17f2bbcde7a5814e18ecfb678ea115dcf26491ee4668ae1aedfce2b",
+    "measured": 82,
+    "score": {
+      "count": 82,
+      "exactMatches": 79,
+      "exactPct": 96.34146341463415,
+      "within1Pct": 97.5609756097561,
+      "meanAbsoluteError": 0.23170731707317074,
+      "worst": [
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogPrices.graphql",
+          "predicted": 40,
+          "actual": 31,
+          "error": 9
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogPrices.graphql",
+          "predicted": 40,
+          "actual": 31,
+          "error": 9
+        },
+        {
+          "id": "corpus-external/queries/Orders__GetOrderHeader.graphql",
+          "predicted": 37,
+          "actual": 36,
+          "error": 1
+        },
+        {
+          "id": "corpus-external/queries/Base__GetApiKey.graphql",
+          "predicted": 3,
+          "actual": 3,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/BulkOperations__GetBulkOperation.graphql",
+          "predicted": 1,
+          "actual": 1,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogMarkets.graphql",
+          "predicted": 6,
+          "actual": 6,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogMarkets.graphql",
+          "predicted": 6,
+          "actual": 6,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogProducts.graphql",
+          "predicted": 16,
+          "actual": 16,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogProducts.graphql",
+          "predicted": 16,
+          "actual": 16,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogs.graphql",
+          "predicted": 14,
+          "actual": 14,
+          "error": 0
+        }
+      ]
+    },
+    "schemaAwareScore": {
+      "count": 82,
+      "exactMatches": 82,
+      "exactPct": 100,
+      "within1Pct": 100,
+      "meanAbsoluteError": 0,
+      "worst": [
+        {
+          "id": "corpus-external/queries/Base__GetApiKey.graphql",
+          "predicted": 3,
+          "actual": 3,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/BulkOperations__GetBulkOperation.graphql",
+          "predicted": 1,
+          "actual": 1,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogMarkets.graphql",
+          "predicted": 6,
+          "actual": 6,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogMarkets.graphql",
+          "predicted": 6,
+          "actual": 6,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogPrices.graphql",
+          "predicted": 31,
+          "actual": 31,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogPrices.graphql",
+          "predicted": 31,
+          "actual": 31,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogProducts.graphql",
+          "predicted": 16,
+          "actual": 16,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogProducts.graphql",
+          "predicted": 16,
+          "actual": 16,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogs.graphql",
+          "predicted": 14,
+          "actual": 14,
+          "error": 0
+        },
+        {
+          "id": "corpus-external/queries/Catalogs__GetCatalogs.graphql",
+          "predicted": 14,
+          "actual": 14,
+          "error": 0
+        }
+      ]
+    }
   }
 ]

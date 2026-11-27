@@ -1,0 +1,39 @@
+{
+  "file": "corpus-external/queries/Fulfillments__HasFulfillmentService.graphql",
+  "hash": "687799bde08721e2",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:15.389Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Fulfillments__HasFulfillmentService.graphql\n{ locations(first: 1, includeLegacy: true, query: \"name:'1'\") { nodes { name }}}\n",
+  "requestedQueryCost": 3,
+  "actualQueryCost": 3,
+  "fields": [
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

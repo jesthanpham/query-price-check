@@ -1,0 +1,124 @@
+{
+  "file": "corpus-external/queries/Catalogs__GetCatalogMarkets.graphql",
+  "hash": "0dcd5b0f5f649b08",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:12.075Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Catalogs__GetCatalogMarkets.graphql\n{ catalog (id: \"gid://shopify/Catalog/1\") { id title ... on MarketCatalog { markets(first: 5) { pageInfo { hasNextPage } edges { cursor node { id name }}}}}}\n",
+  "requestedQueryCost": 6,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "catalog",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "markets",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "markets",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "markets",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "markets",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "markets",
+        "edges",
+        "node",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "markets",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "catalog",
+        "markets",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "catalog",
+        "markets"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "catalog"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 5
+    }
+  ]
+}

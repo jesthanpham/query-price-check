@@ -623,5 +623,237 @@
       "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
       "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
     ]
+  },
+  {
+    "file": "corpus-external/queries/Base__GetNextSalesChannels.graphql",
+    "hash": "72bffbdd5c5dd813",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for publications field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Base__GetNextStaffMembers.graphql",
+    "hash": "8b6e8dffdb7a3058",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for staffMembers field."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Base__GetTranslResource.graphql",
+    "hash": "6c6e6dc2370834e3",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid id: gid://shopify/1/1"
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Base__ShopLocales.graphql",
+    "hash": "0ac721fb68cb899a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for shopLocales field. Required access: `read_locales` access scope or `read_markets_home` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Companies__GetCompanyIds.graphql",
+    "hash": "c11f2593ce60cfe4",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid timestamp for query filter `updated_at`."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Customers__GetCustomerIds.graphql",
+    "hash": "59dadb2c1565439b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid timestamp for query filter `updated_at`."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Fulfillments__GetAssignedFulfillmentOrders.graphql",
+    "hash": "d5c627f11e6c995c",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for assignedFulfillmentOrders field. Required access: `read_assigned_fulfillment_orders` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Fulfillments__GetNextOpenFulfillmentOrderLines.graphql",
+    "hash": "7d69528228fb6dfd",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for fulfillmentOrder field. Required access: `read_assigned_fulfillment_orders` access scope, `read_merchant_managed_fulfillment_orders` access scope, `read_third_party_fulfillment_orders` access scope or `read_marketplace_fulfillment_orders` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Inventory__GetLocationGroups.graphql",
+    "hash": "d87a0aad3ee99902",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for deliveryProfile field."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Orders__GetNextOpenOrdersToImport.graphql",
+    "hash": "cc14b3871765eacd",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid timestamp for query filter `updated_at`."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Orders__GetNextOrdersToImport.graphql",
+    "hash": "cf0c5a7ef2371cda",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid timestamp for query filter `updated_at`."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Orders__GetOpenOrdersToImport.graphql",
+    "hash": "34f259cf10bcd185",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid timestamp for query filter `updated_at`."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Payments__GetDisputeById.graphql",
+    "hash": "2a3516ab9a24edd6",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for shopifyPaymentsAccount field. Required access: the `read_shopify_payments` or the `read_shopify_payments_accounts` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Payments__GetDisputes.graphql",
+    "hash": "3f5f07325875f7eb",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for shopifyPaymentsAccount field. Required access: the `read_shopify_payments` or the `read_shopify_payments_accounts` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Payments__GetNextPaymentTransactions.graphql",
+    "hash": "a433ecdaf8e922f2",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for shopifyPaymentsAccount field. Required access: the `read_shopify_payments` or the `read_shopify_payments_accounts` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Payments__GetNextPayouts.graphql",
+    "hash": "57bd536a9343db67",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for shopifyPaymentsAccount field. Required access: the `read_shopify_payments` or the `read_shopify_payments_accounts` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Payments__GetPaymTransByIds.graphql",
+    "hash": "2f00aadf2e48b7e4",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for shopifyPaymentsAccount field. Required access: the `read_shopify_payments` or the `read_shopify_payments_accounts` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Payments__GetPayoutsByIds.graphql",
+    "hash": "1cadb49bf60fdf6a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for shopifyPaymentsAccount field. Required access: the `read_shopify_payments` or the `read_shopify_payments_accounts` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Products__GetNextProductIds.graphql",
+    "hash": "7bc1050bd155c000",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid timestamp for query filter `updated_at`."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Products__GetProductIds.graphql",
+    "hash": "443b557f7dd20d24",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Invalid timestamp for query filter `updated_at`."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Returns__GetNextReturnLines.graphql",
+    "hash": "b2a45cc601fcd183",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for return field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Returns__GetNextReverseFulfillmentOrders.graphql",
+    "hash": "85b7db3d90b6d8e7",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for return field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Returns__GetReturnHeader.graphql",
+    "hash": "96f3968f6fdf9ca1",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for return field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Shipping__GetDeliveryMethods.graphql",
+    "hash": "c6ba55aea2c90c88",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for deliveryProfile field."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Shipping__GetDeliveryProfiles.graphql",
+    "hash": "3e44ad23e1084938",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for deliveryProfiles field."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Shipping__GetMarketShippingMethods.graphql",
+    "hash": "de4a3a3dcccd0c65",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for markets field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Base__GetTranslResource.graphql",
+    "hash": "b4c91a97a9a7da49",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for translatableResource field. Required access: `read_translations` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Returns__GetNextReverseFulfillmentOrderLines.graphql",
+    "hash": "5862e5542827b7f2",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for reverseFulfillmentOrder field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
+    ]
+  },
+  {
+    "file": "corpus-external/queries/Returns__GetReverseFulfillmentOrderLines.graphql",
+    "hash": "b688f42b8ac2aae1",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for reverseFulfillmentOrder field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
+    ]
   }
 ]

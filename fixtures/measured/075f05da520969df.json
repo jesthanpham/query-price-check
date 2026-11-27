@@ -1,0 +1,73 @@
+{
+  "file": "corpus-external/queries/Customers__FindCustomerIdByPhone.graphql",
+  "hash": "075f05da520969df",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:14.078Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Customers__FindCustomerIdByPhone.graphql\n{customers(first: 1, query:\"phone:1\") {edges {node {id defaultPhoneNumber { phoneNumber }}}}}\n",
+  "requestedQueryCost": 4,
+  "actualQueryCost": 2,
+  "fields": [
+    {
+      "path": [
+        "customers",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges",
+        "node",
+        "defaultPhoneNumber",
+        "phoneNumber"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges",
+        "node",
+        "defaultPhoneNumber"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "customers",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "customers"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 2
+    }
+  ]
+}

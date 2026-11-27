@@ -1,0 +1,256 @@
+{
+  "file": "corpus-external/queries/Companies__GetCompanyLocations.graphql",
+  "hash": "55906358b5c99a8c",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:13.566Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Companies__GetCompanyLocations.graphql\n{companyLocations(first:20, query: \"company_id:'1'\") {pageInfo { hasNextPage } edges { cursor node { id name billingAddress {address1 address2 city countryCode phone province recipient zip zoneCode} buyerExperienceConfiguration {paymentTermsTemplate {id}} taxRegistrationId}}}}\n",
+  "requestedQueryCost": 22,
+  "actualQueryCost": 2,
+  "fields": [
+    {
+      "path": [
+        "companyLocations",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "cursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "address1"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "address2"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "city"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "countryCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "phone"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "province"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "recipient"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "zip"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress",
+        "zoneCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "billingAddress"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "buyerExperienceConfiguration",
+        "paymentTermsTemplate",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "buyerExperienceConfiguration",
+        "paymentTermsTemplate"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "buyerExperienceConfiguration"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node",
+        "taxRegistrationId"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "companyLocations",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 4
+    },
+    {
+      "path": [
+        "companyLocations"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 22,
+      "requestedChildrenCost": 4
+    }
+  ]
+}

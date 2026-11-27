@@ -1,0 +1,132 @@
+{
+  "file": "corpus-external/queries/Orders__GetNextOrderExchangeLineItems.graphql",
+  "hash": "042f4a790d625bdb",
+  "set": "external",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T20:57:17.577Z",
+  "query": "# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Orders__GetNextOrderExchangeLineItems.graphql\n{ order(id: \"gid://shopify/Order/1\") { returns(first: 10) { pageInfo { endCursor hasNextPage } nodes { id exchangeLineItems(first: 250) { nodes { lineItems { id }}}}}}}\n",
+  "requestedQueryCost": 103,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "order",
+        "returns",
+        "pageInfo",
+        "endCursor"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "pageInfo",
+        "hasNextPage"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "pageInfo"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "nodes",
+        "exchangeLineItems",
+        "nodes",
+        "lineItems",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "nodes",
+        "exchangeLineItems",
+        "nodes",
+        "lineItems"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "nodes",
+        "exchangeLineItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "nodes",
+        "exchangeLineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 24,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "order",
+        "returns",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 25,
+      "requestedChildrenCost": 24
+    },
+    {
+      "path": [
+        "order",
+        "returns"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 102,
+      "requestedChildrenCost": 25
+    },
+    {
+      "path": [
+        "order"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 103,
+      "requestedChildrenCost": 102
+    }
+  ]
+}
