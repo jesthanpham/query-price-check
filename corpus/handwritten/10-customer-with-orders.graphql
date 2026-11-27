@@ -1,0 +1,22 @@
+query CustomerWithOrders {
+  customer(id: "gid://shopify/Customer/1") {
+    id
+    displayName
+    defaultAddress {
+      city
+      country
+    }
+    orders(first: 10) {
+      nodes {
+        id
+        name
+        lineItems(first: 5) {
+          nodes {
+            title
+            quantity
+          }
+        }
+      }
+    }
+  }
+}

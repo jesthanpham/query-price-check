@@ -1,0 +1,12 @@
+query ShopBasics {
+  shop {
+    name
+    email
+    myshopifyDomain
+    currencyCode
+    primaryDomain {
+      host
+      url
+    }
+  }
+}

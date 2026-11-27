@@ -1,0 +1,22 @@
+query VariantMetafields {
+  productVariants(first: 20) {
+    nodes {
+      id
+      metafields(first: 3) {
+        nodes {
+          key
+          value
+        }
+      }
+      inventoryItem {
+        inventoryLevels(first: 2) {
+          nodes {
+            location {
+              name
+            }
+          }
+        }
+      }
+    }
+  }
+}

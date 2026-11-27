@@ -1,0 +1,19 @@
+query ProductVariants {
+  productVariants(first: 50) {
+    nodes {
+      id
+      sku
+      barcode
+      product {
+        id
+        title
+      }
+      inventoryItem {
+        id
+        unitCost {
+          amount
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+query OrderLineItemProducts {
+  orders(first: 5) {
+    nodes {
+      id
+      lineItems(first: 10) {
+        nodes {
+          id
+          product {
+            id
+            title
+            collections(first: 3) {
+              nodes {
+                id
+                title
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+query CollectionMetafields {
+  collections(first: 10) {
+    nodes {
+      id
+      seo {
+        title
+        description
+      }
+      metafields(first: 5) {
+        edges {
+          node {
+            key
+            value
+          }
+        }
+      }
+    }
+  }
+}

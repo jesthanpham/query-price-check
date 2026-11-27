@@ -1,0 +1,20 @@
+query ProductMedia {
+  products(first: 5) {
+    nodes {
+      id
+      media(first: 10) {
+        nodes {
+          alt
+          mediaContentType
+          preview {
+            image {
+              url
+              width
+              height
+            }
+          }
+        }
+      }
+    }
+  }
+}

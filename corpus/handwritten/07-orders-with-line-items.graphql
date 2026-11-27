@@ -1,0 +1,24 @@
+query OrdersWithLineItems {
+  orders(first: 10) {
+    edges {
+      node {
+        id
+        name
+        lineItems(first: 20) {
+          edges {
+            node {
+              id
+              title
+              quantity
+              originalUnitPriceSet {
+                shopMoney {
+                  amount
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

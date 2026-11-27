@@ -1,0 +1,15 @@
+query ProductMetafields {
+  products(first: 10) {
+    nodes {
+      id
+      metafields(first: 10) {
+        nodes {
+          namespace
+          key
+          value
+          type
+        }
+      }
+    }
+  }
+}

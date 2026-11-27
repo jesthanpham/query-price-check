@@ -1,0 +1,42 @@
+query ProductDetail {
+  product(id: "gid://shopify/Product/1") {
+    id
+    title
+    descriptionHtml
+    vendor
+    productType
+    tags
+    seo {
+      title
+      description
+    }
+    priceRangeV2 {
+      minVariantPrice {
+        amount
+        currencyCode
+      }
+      maxVariantPrice {
+        amount
+        currencyCode
+      }
+    }
+    options(first: 3) {
+      id
+      name
+      optionValues {
+        name
+      }
+    }
+    variants(first: 25) {
+      nodes {
+        id
+        title
+        price
+        selectedOptions {
+          name
+          value
+        }
+      }
+    }
+  }
+}

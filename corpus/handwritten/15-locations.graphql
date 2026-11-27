@@ -1,0 +1,16 @@
+query Locations {
+  locations(first: 10) {
+    nodes {
+      id
+      name
+      isActive
+      fulfillsOnlineOrders
+      address {
+        address1
+        city
+        countryCode
+        zip
+      }
+    }
+  }
+}

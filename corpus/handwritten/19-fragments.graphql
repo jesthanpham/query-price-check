@@ -1,0 +1,33 @@
+query WithFragments {
+  products(first: 10) {
+    nodes {
+      ...ProductSummary
+      variants(first: 5) {
+        nodes {
+          ...VariantSummary
+        }
+      }
+    }
+  }
+}
+
+fragment ProductSummary on Product {
+  id
+  title
+  handle
+  priceRangeV2 {
+    minVariantPrice {
+      amount
+    }
+  }
+}
+
+fragment VariantSummary on ProductVariant {
+  id
+  sku
+  price
+  inventoryItem {
+    id
+    tracked
+  }
+}

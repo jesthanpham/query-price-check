@@ -1,0 +1,15 @@
+query Customers {
+  customers(first: 50) {
+    nodes {
+      id
+      displayName
+      firstName
+      lastName
+      numberOfOrders
+      amountSpent {
+        amount
+        currencyCode
+      }
+    }
+  }
+}

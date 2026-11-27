@@ -1,0 +1,11 @@
+query LastOrders {
+  orders(last: 15) {
+    nodes {
+      id
+      name
+      customer {
+        displayName
+      }
+    }
+  }
+}

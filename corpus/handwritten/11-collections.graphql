@@ -1,0 +1,16 @@
+query Collections {
+  collections(first: 25) {
+    nodes {
+      id
+      title
+      handle
+      productsCount {
+        count
+      }
+      image {
+        url
+        altText
+      }
+    }
+  }
+}

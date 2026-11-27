@@ -1,0 +1,11 @@
+query NodesByIds {
+  nodes(ids: ["gid://shopify/Product/1", "gid://shopify/Product/2", "gid://shopify/Product/3"]) {
+    id
+    ... on Product {
+      title
+      featuredMedia {
+        alt
+      }
+    }
+  }
+}

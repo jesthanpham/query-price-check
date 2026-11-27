@@ -1,0 +1,25 @@
+# A typical app dashboard: several small lists in one request.
+query Dashboard {
+  shop {
+    name
+  }
+  recentOrders: orders(first: 5, reverse: true) {
+    nodes {
+      id
+      name
+    }
+  }
+  newCustomers: customers(first: 5, reverse: true) {
+    nodes {
+      id
+      displayName
+    }
+  }
+  lowStock: products(first: 5, query: "inventory_total:<5") {
+    nodes {
+      id
+      title
+      totalInventory
+    }
+  }
+}

@@ -1,0 +1,21 @@
+query InventoryItems {
+  inventoryItems(first: 25) {
+    nodes {
+      id
+      sku
+      tracked
+      unitCost {
+        amount
+        currencyCode
+      }
+      inventoryLevels(first: 3) {
+        nodes {
+          location {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+query OrderDetail {
+  order(id: "gid://shopify/Order/1") {
+    id
+    name
+    note
+    tags
+    customer {
+      id
+      displayName
+    }
+    shippingAddress {
+      address1
+      city
+      province
+      country
+      zip
+    }
+    subtotalPriceSet {
+      shopMoney {
+        amount
+        currencyCode
+      }
+    }
+    fulfillments(first: 5) {
+      id
+      status
+      createdAt
+    }
+    lineItems(first: 50) {
+      nodes {
+        id
+        name
+        sku
+        quantity
+        variant {
+          id
+          title
+        }
+      }
+    }
+  }
+}

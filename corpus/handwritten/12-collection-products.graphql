@@ -1,0 +1,17 @@
+query CollectionProducts {
+  collections(first: 5) {
+    nodes {
+      id
+      title
+      products(first: 20) {
+        nodes {
+          id
+          title
+          featuredMedia {
+            alt
+          }
+        }
+      }
+    }
+  }
+}

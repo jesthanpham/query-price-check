@@ -1,0 +1,9 @@
+query BigPage {
+  products(first: 250) {
+    nodes {
+      id
+      handle
+      updatedAt
+    }
+  }
+}

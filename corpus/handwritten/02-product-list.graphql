@@ -1,0 +1,17 @@
+query ProductList {
+  products(first: 20) {
+    edges {
+      cursor
+      node {
+        id
+        title
+        handle
+        status
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

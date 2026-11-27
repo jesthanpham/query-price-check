@@ -1,0 +1,16 @@
+query LastNested {
+  products(last: 5) {
+    edges {
+      node {
+        title
+        variants(last: 3) {
+          edges {
+            node {
+              id
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# Three nested connections: collections > products > variants.
+query ThreeLevels {
+  collections(first: 3) {
+    nodes {
+      title
+      products(first: 5) {
+        nodes {
+          title
+          variants(first: 5) {
+            nodes {
+              id
+              sku
+            }
+          }
+        }
+      }
+    }
+  }
+}

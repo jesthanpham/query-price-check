@@ -1,0 +1,13 @@
+query PagedProducts($pageSize: Int = 25, $cursor: String) {
+  products(first: $pageSize, after: $cursor) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      id
+      title
+      totalInventory
+    }
+  }
+}

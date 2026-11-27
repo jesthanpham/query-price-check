@@ -1,0 +1,13 @@
+query CustomerAddresses {
+  customers(first: 20) {
+    nodes {
+      id
+      displayName
+      addresses(first: 5) {
+        city
+        country
+        zip
+      }
+    }
+  }
+}

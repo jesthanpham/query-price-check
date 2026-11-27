@@ -1,0 +1,16 @@
+query ProductsWithVariants {
+  products(first: 10) {
+    nodes {
+      id
+      title
+      variants(first: 10) {
+        nodes {
+          id
+          sku
+          price
+          inventoryQuantity
+        }
+      }
+    }
+  }
+}

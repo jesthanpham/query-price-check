@@ -1,0 +1,19 @@
+query NodeLookup {
+  node(id: "gid://shopify/Product/1") {
+    id
+    ... on Product {
+      title
+      variants(first: 10) {
+        nodes {
+          id
+        }
+      }
+    }
+    ... on Collection {
+      title
+      image {
+        url
+      }
+    }
+  }
+}

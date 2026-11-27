@@ -1,0 +1,11 @@
+query SingleMetafield {
+  products(first: 25) {
+    nodes {
+      id
+      metafield(namespace: "custom", key: "care_guide") {
+        value
+        type
+      }
+    }
+  }
+}
