@@ -13,6 +13,7 @@ store `benzdevstore.myshopify.com` (dev store, Basic plan). Every held-out set w
 | **Fresh holdout** (88 queries; new fields and new page sizes) | **76/88 (86.4%)**, MAE 2.07 | **81/88 (92.0%)**, MAE 1.48 |
 | **Fresh2 holdout** (100 queries; new page sizes, after the field sweep) | **100/100 (100%)**, MAE 0 | **100/100 (100%)**, MAE 0 |
 | *Fresh2 with the pre-sweep rules (`2066e99`), for comparison* | *81/100* | *92/100* |
+| **Adversarial** (30 handwritten queries aimed at blind spots) | **26/30 (86.7%)**, MAE 1.23 | **29/30 (96.7%)**, MAE 0.90 |
 
 What each number means:
 
@@ -63,6 +64,26 @@ MAE is mean absolute error in points. "Exact" means the prediction equals Shopif
    checks every swept field against the rules. Training and fresh stayed at 100%.
 6. **Fresh2**: generated and committed (`f04f55f`), measured, then scored once (`69fa5b6`)
    with no changes in between: 100/100 in both modes.
+
+### Adversarial set (commits 87be02f → 02e2e28), scored once
+
+Fresh2's 100% raised the question of whether the tool is *really* exact, so 30 queries were
+written by hand to attack what the sweep and generator didn't cover. They use fields that need
+arguments, single-item roots (`product(id:)`), root counts, deprecated fields, `node`/`nodes`,
+interface and union fragments, named fragments, aliases, variables, directives, 5-level nesting,
+costs up to the hundreds, and typical app pages. They were committed before measuring and
+scored once with no rule changes. All 30 were measured.
+
+| Miss | Cause | Mode |
+|---|---|---|
+| a02, off by 27 | **Root counts** `productsCount`, `ordersCount`, `customersCount` on `QueryRoot` cost **10** each. The sweep didn't cover root fields outside its 8 roots. (`Collection.productsCount` and `Company.ordersCount` cost 1.) | both |
+| a06, off by 5 | Deprecated `Order.totalTipReceived` (a `MoneyV2`, cost 0). Its name isn't in the table, though `totalTipReceivedSet` is. | schema-free |
+| a13, off by 4 | Fragments on the `HasMetafields` interface and on `Product` both apply, so Shopify adds them. Without a schema the tool can't tell, so it takes the max (it prints a warning). | schema-free |
+| a23, off by 1 | `Shop.billingAddress` is a `ShopAddress` (cost 0). The schema-aware type rule, generalised from one swept field, got it right. Schema-free can't, since `Order.billingAddress` costs 1. | schema-free |
+
+The page-size formula, connections, fragments with a schema, variables, directives, aliases,
+deprecated fields with a schema, and fields with arguments were all exact. The one schema-aware
+miss is a hand-set cost on fields the sweep never reached, the same kind of miss as before.
 
 ### What the sweep found (130 non-default costs out of 1,509)
 
