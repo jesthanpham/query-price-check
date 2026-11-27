@@ -345,10 +345,12 @@ export function definedCost(
 
 /**
  * [DOC] connections are "Sized by first and last arguments".
- * [HYPOTHESIS] if both are given, the larger one is used; if neither is usable, we assume
- * MAX_PAGE_SIZE and add a warning (Shopify itself rejects connections with neither).
- * [MEASURED] Shopify 2026-10 rejects `last` unless `before` is also given ("using last
- * without before is not supported"; 55 corpus queries dropped), so `last` sizing is untested.
+ * [MEASURED] `last` is sized exactly like `first`: 31/31 queries with `last: N, before:` at 13
+ * sizes, some nested, matched (corpus-last/, scored once). Shopify 2026-10 rejects `last`
+ * without `before`, and rejects `first` and `last` together ("first and last cannot be used
+ * together"; 9 test queries), so the larger-of-the-two fallback below never applies to a
+ * query Shopify accepts; we warn instead. With neither, we assume MAX_PAGE_SIZE and warn
+ * (Shopify rejects those too).
  */
 export function pageSize(args: Record<string, unknown>, warnings: string[], path: string): number {
   const sizes: number[] = [];
@@ -365,6 +367,9 @@ export function pageSize(args: Record<string, unknown>, warnings: string[], path
       warnings.push(`${path}: "${name}" has no known value; assuming ${MAX_PAGE_SIZE}.`);
       sizes.push(MAX_PAGE_SIZE);
     }
+  }
+  if ("first" in args && "last" in args) {
+    warnings.push(`${path}: Shopify rejects "first" and "last" together.`);
   }
   if (sizes.length === 0) {
     warnings.push(`${path}: connection without first/last; assuming ${MAX_PAGE_SIZE}.`);

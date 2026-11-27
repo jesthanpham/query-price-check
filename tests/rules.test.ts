@@ -198,6 +198,17 @@ describe("MAX_QUERY_COST", () => {
   });
 });
 
+describe("[MEASURED] last + before", () => {
+  it("last is sized like first (corpus-last, 31/31)", () => {
+    expect(cost(`{ products(last: 40, before: "c") { nodes { id } } }`)).toBe(cost(`{ products(first: 40) { nodes { id } } }`));
+  });
+  it("warns when first and last are used together, which Shopify rejects", () => {
+    const warnings: string[] = [];
+    pageSize({ first: 5, last: 10 }, warnings, "products");
+    expect(warnings.join()).toMatch(/rejects "first" and "last" together/);
+  });
+});
+
 describe("pageSize warnings", () => {
   it("warns about page sizes Shopify won't accept", () => {
     const warnings: string[] = [];
