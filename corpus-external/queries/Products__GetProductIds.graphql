@@ -1,2 +1,2 @@
 # From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetProductIds.graphql
-{products(first:200, query: "updated_at:>'1' gift_card:false"){pageInfo{hasNextPage} edges{cursor node{id updatedAt}}}}
+{products(first:200, query: "updated_at:>'2026-01-01T00:00:00Z' gift_card:false"){pageInfo{hasNextPage} edges{cursor node{id updatedAt}}}}

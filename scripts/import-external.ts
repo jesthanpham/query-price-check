@@ -21,12 +21,20 @@ import { EXTERNAL_SPLIT_PATH, queryHash, type SplitFile } from "../src/corpus.ts
 import { loadSchema } from "../src/schema.ts";
 
 const OUT_DIR = "corpus-external/queries";
-/** Placeholders used outside quotes: they need a value of the right type. */
+/** Placeholders that need a specific value (most are bare enums/numbers outside quotes). */
 const FIXED: Record<string, string> = {
   OwnerType: "PRODUCT",
   WebhookTopic: "ORDERS_CREATE",
   OrderLines: "50",
   MaxLengthDescription: "250",
+  // Inside strings, but "1" isn't a valid value for them (found when the first import was
+  // measured: Shopify rejected "1" as a timestamp, a resource type and a global id).
+  Time: "2026-01-01T00:00:00Z",
+  LastSync: "2026-01-01T00:00:00Z",
+  ResourceType: "Product",
+  FulfillOrderId: "gid://shopify/ReverseFulfillmentOrder/1",
+  // Stands for extra fields BC inserts into the selection; left out.
+  StaffMember: "",
 };
 
 const [inDir, source] = process.argv.slice(2);

@@ -1,9 +1,9 @@
 {
   "seed": "external: github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT)",
   "holdoutFraction": 1,
-  "createdAt": "2026-11-27T20:57:02.568Z",
+  "createdAt": "2026-11-27T20:57:48.171Z",
   "counts": {
-    "external": 114
+    "external": 115
   },
   "queries": [
     {
@@ -33,7 +33,7 @@
     },
     {
       "file": "corpus-external/queries/Base__GetTranslResource.graphql",
-      "hash": "6c6e6dc2370834e3",
+      "hash": "b4c91a97a9a7da49",
       "set": "external"
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "file": "corpus-external/queries/Companies__GetCompanyIds.graphql",
-      "hash": "c11f2593ce60cfe4",
+      "hash": "e4f5ce0544d81b03",
       "set": "external"
     },
     {
@@ -118,7 +118,7 @@
     },
     {
       "file": "corpus-external/queries/Companies__GetNextCompanyIds.graphql",
-      "hash": "c11f2593ce60cfe4",
+      "hash": "e4f5ce0544d81b03",
       "set": "external"
     },
     {
@@ -148,7 +148,7 @@
     },
     {
       "file": "corpus-external/queries/Customers__GetCustomerIds.graphql",
-      "hash": "59dadb2c1565439b",
+      "hash": "4c7c2cdec04f940d",
       "set": "external"
     },
     {
@@ -158,7 +158,7 @@
     },
     {
       "file": "corpus-external/queries/Customers__GetNextCustomerIds.graphql",
-      "hash": "59dadb2c1565439b",
+      "hash": "4c7c2cdec04f940d",
       "set": "external"
     },
     {
@@ -268,7 +268,7 @@
     },
     {
       "file": "corpus-external/queries/Orders__GetNextOpenOrdersToImport.graphql",
-      "hash": "cc14b3871765eacd",
+      "hash": "e5d711c685177dc8",
       "set": "external"
     },
     {
@@ -288,12 +288,12 @@
     },
     {
       "file": "corpus-external/queries/Orders__GetNextOrdersToImport.graphql",
-      "hash": "cf0c5a7ef2371cda",
+      "hash": "a5ed5a37c1d3998b",
       "set": "external"
     },
     {
       "file": "corpus-external/queries/Orders__GetOpenOrdersToImport.graphql",
-      "hash": "34f259cf10bcd185",
+      "hash": "fc1f9a9ca55cc581",
       "set": "external"
     },
     {
@@ -307,13 +307,18 @@
       "set": "external"
     },
     {
+      "file": "corpus-external/queries/Orders__GetOrderHeader.graphql",
+      "hash": "c2f7e20bcacee4a8",
+      "set": "external"
+    },
+    {
       "file": "corpus-external/queries/Orders__GetOrderLines.graphql",
       "hash": "ceb3bc5181903e1b",
       "set": "external"
     },
     {
       "file": "corpus-external/queries/Orders__GetOrdersToImport.graphql",
-      "hash": "cf0c5a7ef2371cda",
+      "hash": "a5ed5a37c1d3998b",
       "set": "external"
     },
     {
@@ -398,7 +403,7 @@
     },
     {
       "file": "corpus-external/queries/Products__GetNextProductIds.graphql",
-      "hash": "7bc1050bd155c000",
+      "hash": "d9e61198a1340321",
       "set": "external"
     },
     {
@@ -423,7 +428,7 @@
     },
     {
       "file": "corpus-external/queries/Products__GetProductIds.graphql",
-      "hash": "443b557f7dd20d24",
+      "hash": "77d39cd1f5cacb69",
       "set": "external"
     },
     {
@@ -503,7 +508,7 @@
     },
     {
       "file": "corpus-external/queries/Returns__GetNextReverseFulfillmentOrderLines.graphql",
-      "hash": "40ae5d39b8adeeed",
+      "hash": "5862e5542827b7f2",
       "set": "external"
     },
     {
@@ -523,7 +528,7 @@
     },
     {
       "file": "corpus-external/queries/Returns__GetReverseFulfillmentOrderLines.graphql",
-      "hash": "695e5d585b4649b4",
+      "hash": "b688f42b8ac2aae1",
       "set": "external"
     },
     {

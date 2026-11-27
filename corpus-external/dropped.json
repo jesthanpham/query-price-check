@@ -22,7 +22,6 @@
   "Metafields__MetafieldSet.graphql": "mutation",
   "Orders__CloseOrder.graphql": "mutation",
   "Orders__DraftOrderComplete.graphql": "mutation",
-  "Orders__GetOrderHeader.graphql": "invalid for 2026-10: Syntax Error: Expected Name, found Int \"1\".",
   "Orders__MarkOrderAsPaid.graphql": "mutation",
   "Orders__OrderCancel.graphql": "mutation",
   "Orders__UpdateOrderAttributes.graphql": "mutation",

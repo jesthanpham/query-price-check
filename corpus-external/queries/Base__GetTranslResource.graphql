@@ -1,2 +1,2 @@
 # From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Base__GetTranslResource.graphql
-{ translatableResource(resourceId: "gid://shopify/1/1") { resourceId translatableContent {key value digest locale} }}
+{ translatableResource(resourceId: "gid://shopify/Product/1") { resourceId translatableContent {key value digest locale} }}

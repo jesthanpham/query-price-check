@@ -1,2 +1,2 @@
 # From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Returns__GetNextReverseFulfillmentOrderLines.graphql
-{ reverseFulfillmentOrder(id: "1") { lineItems(first: 10) { pageInfo { endCursor hasNextPage } nodes { id fulfillmentLineItem { id lineItem { id name } } dispositions { id quantity type location { id legacyResourceId } } } } } }
+{ reverseFulfillmentOrder(id: "gid://shopify/ReverseFulfillmentOrder/1") { lineItems(first: 10) { pageInfo { endCursor hasNextPage } nodes { id fulfillmentLineItem { id lineItem { id name } } dispositions { id quantity type location { id legacyResourceId } } } } } }

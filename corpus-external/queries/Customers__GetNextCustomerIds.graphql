@@ -1,2 +1,2 @@
 # From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Customers__GetNextCustomerIds.graphql
-{customers(first:200, query: "updated_at:>'1'"){pageInfo{hasNextPage} edges{cursor node{id updatedAt}}}}
+{customers(first:200, query: "updated_at:>'2026-01-01T00:00:00Z'"){pageInfo{hasNextPage} edges{cursor node{id updatedAt}}}}
