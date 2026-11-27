@@ -1,0 +1,612 @@
+{
+  "baseVersion": "2026-10",
+  "version": "2027-01",
+  "servedVersions": [
+    "2027-01"
+  ],
+  "comparedAt": "2026-11-27T21:13:37.300Z",
+  "compared": 100,
+  "changed": 0,
+  "rows": [
+    {
+      "file": "corpus/generated/q0001.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0003.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0005.graphql",
+      "base": 10,
+      "other": 10,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0007.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0013.graphql",
+      "base": 9,
+      "other": 9,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0015.graphql",
+      "base": 4,
+      "other": 4,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0017.graphql",
+      "base": 17,
+      "other": 17,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0033.graphql",
+      "base": 15,
+      "other": 15,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0042.graphql",
+      "base": 5,
+      "other": 5,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0049.graphql",
+      "base": 47,
+      "other": 47,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0053.graphql",
+      "base": 13,
+      "other": 13,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0055.graphql",
+      "base": 5,
+      "other": 5,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0072.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0074.graphql",
+      "base": 36,
+      "other": 36,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0076.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0083.graphql",
+      "base": 5,
+      "other": 5,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0098.graphql",
+      "base": 13,
+      "other": 13,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0109.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0113.graphql",
+      "base": 14,
+      "other": 14,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0121.graphql",
+      "base": 9,
+      "other": 9,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0126.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0143.graphql",
+      "base": 14,
+      "other": 14,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0146.graphql",
+      "base": 22,
+      "other": 22,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0151.graphql",
+      "base": 25,
+      "other": 25,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0155.graphql",
+      "base": 6,
+      "other": 6,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0156.graphql",
+      "base": 5,
+      "other": 5,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0160.graphql",
+      "base": 5,
+      "other": 5,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0162.graphql",
+      "base": 9,
+      "other": 9,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0169.graphql",
+      "base": 8,
+      "other": 8,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0171.graphql",
+      "base": 4,
+      "other": 4,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0178.graphql",
+      "base": 6,
+      "other": 6,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0198.graphql",
+      "base": 9,
+      "other": 9,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0220.graphql",
+      "base": 42,
+      "other": 42,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0235.graphql",
+      "base": 32,
+      "other": 32,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0280.graphql",
+      "base": 3,
+      "other": 3,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0282.graphql",
+      "base": 15,
+      "other": 15,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0283.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0284.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/generated/q0299.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    },
+    {
+      "file": "corpus/handwritten/01-shop-basics.graphql",
+      "base": 2,
+      "other": 2,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f001.graphql",
+      "base": 10,
+      "other": 10,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f002.graphql",
+      "base": 20,
+      "other": 20,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f003.graphql",
+      "base": 9,
+      "other": 9,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f008.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f013.graphql",
+      "base": 74,
+      "other": 74,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f014.graphql",
+      "base": 67,
+      "other": 67,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f018.graphql",
+      "base": 137,
+      "other": 137,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f020.graphql",
+      "base": 7,
+      "other": 7,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f022.graphql",
+      "base": 132,
+      "other": 132,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f032.graphql",
+      "base": 132,
+      "other": 132,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f036.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f040.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f043.graphql",
+      "base": 122,
+      "other": 122,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f046.graphql",
+      "base": 92,
+      "other": 92,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f047.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f054.graphql",
+      "base": 20,
+      "other": 20,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f056.graphql",
+      "base": 6,
+      "other": 6,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f057.graphql",
+      "base": 9,
+      "other": 9,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f059.graphql",
+      "base": 7,
+      "other": 7,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f065.graphql",
+      "base": 10,
+      "other": 10,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f069.graphql",
+      "base": 106,
+      "other": 106,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f071.graphql",
+      "base": 22,
+      "other": 22,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f074.graphql",
+      "base": 16,
+      "other": 16,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f076.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f078.graphql",
+      "base": 100,
+      "other": 100,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f079.graphql",
+      "base": 72,
+      "other": 72,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f081.graphql",
+      "base": 122,
+      "other": 122,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f085.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f087.graphql",
+      "base": 182,
+      "other": 182,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-fresh2/queries/f091.graphql",
+      "base": 65,
+      "other": 65,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogMarkets.graphql",
+      "base": 6,
+      "other": 6,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogPrices.graphql",
+      "base": 31,
+      "other": 31,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogProducts.graphql",
+      "base": 16,
+      "other": 16,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogs.graphql",
+      "base": 14,
+      "other": 14,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetMarketCatalogs.graphql",
+      "base": 14,
+      "other": 14,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetCompanyIds.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetCompanyLocations.graphql",
+      "base": 22,
+      "other": 22,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetCompanyIds.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Customers__FindCustomerIdByEMail.graphql",
+      "base": 4,
+      "other": 4,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Customers__GetCustomer.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetFulfillmentOrdersFromOrder.graphql",
+      "base": 33,
+      "other": 33,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetInventoryEntries.graphql",
+      "base": 48,
+      "other": 48,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Metafields__CompanyMetafieldIds.graphql",
+      "base": 10,
+      "other": 10,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Metafields__GetMetafieldDefinitions.graphql",
+      "base": 16,
+      "other": 16,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Metafields__ProductMetafieldIds.graphql",
+      "base": 10,
+      "other": 10,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Metafields__VariantMetafieldIds.graphql",
+      "base": 10,
+      "other": 10,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOrderFulfillmentLines.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOrderExchangeLineItems.graphql",
+      "base": 103,
+      "other": 103,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOrderLines.graphql",
+      "base": 43,
+      "other": 43,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Orders__OrderRisks.graphql",
+      "base": 5,
+      "other": 5,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetPaymentTerms.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Products__GetCustomProductCollections.graphql",
+      "base": 8,
+      "other": 8,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Products__GetNextProductVariantImages.graphql",
+      "base": 52,
+      "other": 52,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductById.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductIds.graphql",
+      "base": 12,
+      "other": 12,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductVariantIds.graphql",
+      "base": 13,
+      "other": 13,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductVariantImages.graphql",
+      "base": 52,
+      "other": 52,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetNextRefundShippingLines.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetNextRefundShippingLines.graphql",
+      "base": 11,
+      "other": 11,
+      "changedFields": []
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetShipToCountries.graphql",
+      "base": 1,
+      "other": 1,
+      "changedFields": []
+    }
+  ]
+}

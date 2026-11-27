@@ -150,6 +150,11 @@ export interface QueryResult {
   /** The full response body (data, errors, extensions). Contains no credentials. */
   body: { data?: unknown; errors?: { message: string; extensions?: { code?: string } }[] };
   cost: MeasuredCost;
+  /**
+   * The API version Shopify actually used (its X-Shopify-API-Version header). Shopify falls
+   * back to another version when the requested one isn't available, so check this.
+   */
+  servedVersion?: string;
 }
 
 /** Throws unless every operation in `query` is a query (no mutations, no subscriptions). */
@@ -221,7 +226,7 @@ export class ShopifyClient {
       this.lastThrottle = cost.throttleStatus;
 
       const throttled = body.errors?.some((e) => e.extensions?.code === "THROTTLED");
-      if (!throttled) return { body, cost };
+      if (!throttled) return { body, cost, servedVersion: res.headers?.get("x-shopify-api-version") ?? undefined };
 
       // Wait long enough for the bucket to refill to this query's cost, then try again
       // (no point waiting after the last attempt).
