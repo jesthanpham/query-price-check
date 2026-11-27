@@ -183,3 +183,13 @@ placeholder values rejected).
   94/94 both modes.
 - **2027-01** (`scripts/drift.ts`, confirmed by the response header): 100 sampled queries, no
   cost changed. No rule change.
+
+## Extra read scopes (14 more)
+
+Re-sweep plus retry: 5,563 fields on 866 types. 57 of 158 previously access-denied fields are
+now measured (`fixtures/sweep-new-scopes.json`), and 101 still need scopes not granted. New:
+`draftOrdersCount`, `discountNodesCount`, `discountCodesCount`, `publicationsCount` and
+`publishedProductsCount` cost 10 at the top level (`ROOT_FIELD_COSTS`). String connections
+(`productTags`, `productTypes`, `productVendors`, `discountTags`) cost 2 at any page size
+(`fixtures/probes.json`, `stringConnections`), as the rules already predicted. Held-out
+`corpus-scopes/`: 36/36 in both modes.

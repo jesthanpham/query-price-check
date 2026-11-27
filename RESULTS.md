@@ -17,6 +17,7 @@ store `benzdevstore.myshopify.com` (dev store, Basic plan). Every held-out set w
 | **External** (82 real queries from Microsoft's Shopify connector, written by other people) | **79/82 (96.3%)**, MAE 0.23 | **82/82 (100%)**, MAE 0 |
 | **Last** (31 queries paged with `last: N, before:`) | **31/31 (100%)** | **31/31 (100%)** |
 | **Args** (94 queries using fields that need arguments) | **94/94 (100%)** | **94/94 (100%)** |
+| **Scopes** (36 queries on roots opened by 14 extra read scopes) | **36/36 (100%)** | **36/36 (100%)** |
 
 What each number means:
 
@@ -114,8 +115,26 @@ answered as 2027-01, not a fallback. **0 of 100 differed**, in total or in any f
 cost (`fixtures/drift-2027-01.json`). Rules were not changed for 2027-01. A release candidate
 can still change before it's stable, so re-run this when 2027-01 is released.
 
-**Still untested:** fields needing scopes the app doesn't have (157 in the sweep, plus the 33
-external queries that hit them); `first` and `last` together (Shopify rejects them, so there's
+**Extra read scopes.** The owner approved 14 more read-only scopes (publications, returns,
+fulfillment orders, shipping, translations, draft orders, discounts, markets, metaobjects,
+files, ...; saved payment methods deliberately not). Re-running the full sweep plus the retry
+measured **5,563 fields on 866 types**. **Of the 158 fields that were access-denied before,
+57 are measured now** (`fixtures/sweep-new-scopes.json`), 54 of them top-level entry points
+such as `draftOrders`, `discountNodes`, `files`, `markets` and `publications`. **101 remain
+unreachable**, all because they need scopes still not granted: online store content and
+navigation, cash tracking, gift cards, users, Shopify Payments, subscriptions, marketing
+events, legal policies, and a handful of others. New costs: five more top-level counts at 10
+(`draftOrdersCount`, `discountNodesCount`, `discountCodesCount`, `publicationsCount`,
+`publishedProductsCount`). Connections of plain strings (`productTags`, ...) were probed and
+cost 2 at any size, which the rules already gave.
+
+Then a held-out set of 40 queries (`corpus-scopes/`, seed 20261210). It starts only from the
+22 newly readable root connections and prefers fields first measured by the re-sweep. It was
+committed before measuring and scored once. 4 were dropped, because
+`assignedFulfillmentOrders` only works for fulfillment-service apps. **36/36 matched in both
+modes.**
+
+**Still untested:** fields needing scopes the app still doesn't have (101 in the sweep); `first` and `last` together (Shopify rejects them, so there's
 nothing to predict); mutations (out of scope); other stores and plans, since every measurement
 used one dev store; and costs over 1,000 (Shopify rejects them).
 
