@@ -1,0 +1,30 @@
+{
+  "name": "query-price-check",
+  "version": "0.1.0",
+  "description": "Predict a Shopify Admin GraphQL query's cost before you send it, and fail CI when a query goes over budget.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "qpc": "tsx src/cli.ts",
+    "generate": "tsx scripts/generate.ts",
+    "split": "tsx scripts/split.ts",
+    "measure": "tsx scripts/measure.ts",
+    "compare": "tsx scripts/compare.ts",
+    "accuracy": "tsx scripts/accuracy.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "graphql": "^17.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
