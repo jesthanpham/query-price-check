@@ -1056,5 +1056,37 @@
       "Could not find the order edit for id: 1.",
       "Could not find the order edit for id: 1."
     ]
+  },
+  {
+    "file": "corpus-scopes/queries/f006.graphql",
+    "hash": "d2ca39e2c0d71aab",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "[\"The api_client is not associated with any fulfillment service.\"]"
+    ]
+  },
+  {
+    "file": "corpus-scopes/queries/f018.graphql",
+    "hash": "8b9ece4b121f9c2d",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "[\"The api_client is not associated with any fulfillment service.\"]"
+    ]
+  },
+  {
+    "file": "corpus-scopes/queries/f035.graphql",
+    "hash": "d5cf7d635e8be857",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "[\"The api_client is not associated with any fulfillment service.\"]"
+    ]
+  },
+  {
+    "file": "corpus-scopes/queries/f037.graphql",
+    "hash": "1c8e60391397c0cc",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "[\"The api_client is not associated with any fulfillment service.\"]"
+    ]
   }
 ]
