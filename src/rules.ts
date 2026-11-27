@@ -203,8 +203,9 @@ export function pageSize(args: Record<string, unknown>, warnings: string[], path
  *
  * Every page size in the training set fits this exactly, across per-item costs from 1 to
  * 39, e.g. first: 10 with items costing 25 -> 2 + 4 x 25 = 102, and first: 50 with items
- * costing 12 -> 2 + 7 x 12 = 86. Sizes never measured (7, 30, 200...) are the formula's
- * prediction, not observations. See docs/pricing-notes.md.
+ * costing 12 -> 2 + 7 x 12 = 86. [FRESH] It then predicted all 11 page sizes in the fresh
+ * holdout before they were measured (e.g. 7 -> 3, 30 -> 6, 200 -> 10). Sizes never measured
+ * at all are still predictions. See docs/pricing-notes.md.
  */
 export function pageSizeMultiplier(size: number): number {
   if (size <= 1) return 1;

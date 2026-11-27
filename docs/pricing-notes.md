@@ -1,7 +1,8 @@
 # Pricing notes (lab notebook)
 
 One line per change to `src/rules.ts`: what was seen, which fixtures showed it (by hash
-from `fixtures/measured/`), and the rule chosen. Only training-set fixtures may be cited.
+from `fixtures/measured/`), and the rule chosen. Only training-set fixtures may be cited,
+except for `[FRESH]` entries, which cite the fresh holdout after it was scored once.
 
 ## Starting point (2026-11-27, before any measurement)
 

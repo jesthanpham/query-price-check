@@ -36,7 +36,7 @@ npm test
 ### Estimate
 
 ```bash
-npm run qpc -- estimate examples/queries/products-with-variants.graphql
+npm run --silent qpc -- estimate examples/queries/products-with-variants.graphql
 ```
 
 ```
@@ -67,7 +67,7 @@ more accurate on fields that were never measured (92% vs 86% on the fresh holdou
 ### Check (for CI)
 
 ```bash
-npm run qpc -- check examples/queries --max 50
+npm run --silent qpc -- check examples/queries --max 50
 ```
 
 ```

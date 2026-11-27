@@ -71,11 +71,11 @@ measure.
 The estimator never needs a schema or network:
 
 1. Parse the query and flatten fragments, aliases, and variables into a tree.
-2. Guess each field's kind from the query's shape: no `{ }` means scalar. `first`/`last`
-   arguments, or an `edges`/`nodes`/`pageInfo` child, mean a connection. Anything else is
-   an object.
-3. Walk the tree bottom-up and add up costs, multiplying a connection's per-item children
-   by its page size.
+2. Work out each field's kind. From the query's shape: no `{ }` means scalar, and an
+   `edges`/`nodes`/`pageInfo` child means a connection. Anything else is an object. (With
+   `--schema`, the real type is used instead.)
+3. Walk the tree bottom-up and add up costs. For a connection, one item's cost is multiplied
+   by `max(1, floor(2 ln(page size)))`, and 2 is added.
 
 ### Worked examples (with the measured rules)
 
@@ -123,7 +123,7 @@ Four changes, each found by reading Shopify's per-field breakdown, took it to 23
 | `Location.address`, `Customer.defaultAddress`, `Customer.addresses` | 1 | **0** (but `Order.shippingAddress` is 1) |
 | `InventoryLevel.canDeactivate` (a Boolean) | 0 | **1** |
 
-Page-size multiplier, measured at every size in the corpus:
+Page-size multiplier, measured at every size used by a measured training query:
 
 | page size | 1 | 2 | 3 | 5 | 10 | 20 | 25 | 50 | 100 | 250 |
 |---|---|---|---|---|---|---|---|---|---|---|
