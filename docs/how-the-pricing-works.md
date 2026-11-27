@@ -1,8 +1,7 @@
 # How Shopify prices a GraphQL query, and how this tool predicts it
 
-> **Draft, 2026-11-27.** The method and tooling are complete. The measurements aren't done
-> yet, so the "What the rules turned out to be" section shows the **starting hypotheses**,
-> not findings. Sections marked _pending_ get filled in from real data.
+> **2026-11-27, Admin API 2026-10.** 297 queries measured on a practice store. Rules tuned on
+> 238 training queries, then scored once on 59 held-out queries: 59/59 exact.
 
 ## The problem
 
@@ -77,10 +76,7 @@ The estimator never needs a schema or network:
 3. Walk the tree bottom-up and add up costs, multiplying a connection's per-item children
    by its page size.
 
-### Worked examples (under the current, unmeasured rules)
-
-These use the **starting hypotheses**: connection base cost 2, `edges`/`pageInfo` free,
-and per-item cost multiplied by `first`/`last`.
+### Worked examples (with the measured rules)
 
 ```graphql
 { shop { name } }
@@ -90,27 +86,51 @@ and per-item cost multiplied by `first`/`last`.
 ```graphql
 { products(first: 10) { nodes { title } } }
 ```
-Each product node is an object (1) with a free scalar, so one item costs 1. The connection is
-2 + 10 × 1 = **12**.
+One product node is an object (1). For a page of 10 Shopify multiplies by
+`floor(2 x ln 10) = 4`, not 10, then adds 2 for the connection: 2 + 4 x 1 = **6**.
+
+```graphql
+{ products(first: 250) { nodes { id handle updatedAt } } }
+```
+2 + `floor(2 x ln 250)` x 1 = 2 + 11 = **13**. Measured: 13. The old linear formula
+predicts 252.
 
 ```graphql
 { products(first: 10) { nodes { variants(first: 5) { nodes { id } } } } }
 ```
-One variant costs 1, so `variants` costs 2 + 5 × 1 = 7. One product costs 1 + 7 = 8, so
-`products` costs 2 + 10 × 8 = **82**. Nesting multiplies, which is why a harmless-looking
-query can blow past 1,000 points: `products(first: 100) { variants(first: 50) … }` is
-estimated at over 10,000.
+One variant costs 1, so `variants` costs 2 + 3 x 1 = 5. One product costs 1 + 5 = 6, so
+`products` costs 2 + 4 x 6 = **26**. Nesting still multiplies, but slowly: three connections
+of 250 nested inside each other come to about 1,729, which is over the limit.
 
 ```graphql
-{ node(id: "…") { ... on Product { variants(first: 2) { nodes { id } } } ... on Collection { image { url } } } }
+{ order(id: "…") { totalPriceSet { shopMoney { amount } } shippingAddress { city } } }
 ```
-Only the most expensive branch counts: `max(Product: 2 + 2 × 1 = 4, Collection: 1)`, plus 1
-for `node`, gives **5**.
+`order` 1, `totalPriceSet` and `shopMoney` 0 (money is free), `shippingAddress` 1, so the
+total is **2**.
 
 ## What the rules turned out to be
 
-_Pending measurement._ This section will list each rule that changed from the hypotheses
-above, with the fixture evidence. The running log is in [pricing-notes.md](pricing-notes.md).
+Starting from Shopify's documented defaults, the training set matched only 47/238 (19.7%).
+Four changes, each found by reading Shopify's per-field breakdown, took it to 238/238:
+
+| Rule | Hypothesis | Measured (2026-10) |
+|---|---|---|
+| Connection | 2 + size x per-item | **2 + max(1, floor(2 ln size)) x per-item** |
+| `edges`, `pageInfo` | 0 | 0 (confirmed) |
+| List with `first` but no edges/nodes | a connection | **priced like one object, not multiplied** |
+| `MoneyV2` / `MoneyBag` fields | 1 (object) | **0** |
+| `Location.address`, `Customer.defaultAddress`, `Customer.addresses` | 1 | **0** (but `Order.shippingAddress` is 1) |
+| `InventoryLevel.canDeactivate` (a Boolean) | 0 | **1** |
+
+Page-size multiplier, measured at every size in the corpus:
+
+| page size | 1 | 2 | 3 | 5 | 10 | 20 | 25 | 50 | 100 | 250 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| multiplier | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 9 | 11 |
+
+Two quirks also turned up. Shopify reports a connection's `definedCost` as `null`, and its
+`requestedChildrenCost` is the cost of one item. And in 2026-10, `last` is rejected unless
+`before` is also given. The step-by-step log is in [pricing-notes.md](pricing-notes.md).
 
 ## How accuracy was measured fairly
 
@@ -120,15 +140,18 @@ above, with the fixture evidence. The running log is in [pricing-notes.md](prici
   commit and a hash of `src/rules.ts`, so a re-score after a rule change would be visible.
 - Reported metrics: exact-match %, within ±1 %, mean absolute error, and the 10 worst queries.
 
-Results: _pending_. See [RESULTS.md](../RESULTS.md).
+Results: **59/59 held-out queries exact** (mean absolute error 0), after 238/238 on
+training. The holdout uses the same field names and page sizes as training, so it tests new
+combinations, not unmeasured fields. See [RESULTS.md](../RESULTS.md).
 
 ## What's still unknown
 
-- Every item marked **hypothesis** in [pricing-notes.md](pricing-notes.md) until measured.
-- Whether Shopify's breakdown lists fields inside a connection per item or multiplied (the
-  comparison code assumes per item, matching our own output).
-- Whether aliases appear in Shopify's breakdown paths as the alias or the field name.
-- How plain lists that take `first` (like `Product.options`) are priced.
-- Which fields carry manual costs.
+- Whether `floor(2 ln size)` is Shopify's actual formula or just matches the 10 sizes
+  measured. Sizes like 7, 30 or 200 are predictions.
+- Costs of fields outside the corpus. Manual costs are keyed by field name, so an unmeasured
+  money or address field would be priced at the default 1.
+- How `last` is sized, since it can't be measured without a real `before` cursor.
+- How interfaces and unions are priced in practice. The "maximum of possible selections"
+  rule comes from the docs; the corpus has few such queries.
 - Whether any of this changes between API versions. Measurements record their version, so
   re-measuring on a new version will show it.

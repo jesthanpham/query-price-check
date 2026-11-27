@@ -4,9 +4,9 @@ Predicts what a **Shopify Admin GraphQL query will cost** against your rate limi
 *before* you send it, shows which fields cost the most, and fails a CI check when a query
 goes over a budget you set.
 
-> **Status:** the tool works, but its pricing rules haven't been measured against Shopify
-> yet. They are Shopify's documented defaults plus marked hypotheses, so **there is no
-> accuracy number yet**. See [RESULTS.md](RESULTS.md).
+> **Accuracy:** on 59 held-out queries the rules were never tuned on, `qpc` predicted
+> Shopify's exact cost for all 59 (Admin API 2026-10). The holdout only reuses fields and
+> page sizes that also appear in training; see [RESULTS.md](RESULTS.md) for the caveats.
 
 ## Why
 
@@ -38,12 +38,12 @@ npm run qpc -- estimate examples/queries/products-with-variants.graphql
 ```
 
 ```
-examples/queries/products-with-variants.graphql (ProductsWithVariants): 92 points
+examples/queries/products-with-variants.graphql (ProductsWithVariants): 30 points
   most expensive fields (inside a connection, the cost of one item):
-     92  products
-      9  products.edges.node
-      9  products.edges
-      7  products.edges.node.variants
+     30  products
+      7  products.edges.node
+      7  products.edges
+      5  products.edges.node.variants
       1  products.edges.node.featuredImage
 ```
 
@@ -53,13 +53,13 @@ output, with the full per-field breakdown in the same shape as Shopify's own deb
 ### Check (for CI)
 
 ```bash
-npm run qpc -- check examples/queries --max 300
+npm run qpc -- check examples/queries --max 50
 ```
 
 ```
-FAIL examples/queries/orders-with-line-items.graphql (RecentOrders): 602 points, over budget of 300
-FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 10302 points, over Shopify's hard limit of 1000; Shopify will reject it
-4 queries checked, 2 over budget (max 300).
+FAIL examples/queries/orders-with-line-items.graphql (RecentOrders): 56 points, over budget of 50
+FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points, over Shopify's hard limit of 1000; Shopify will reject it
+4 queries checked, 2 over budget (max 50).
 ```
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
@@ -77,19 +77,27 @@ runs `qpc check` on every pull request that touches a `.graphql` file.
 2. **Classify** each field as scalar, object, or connection from the query's shape alone,
    with no schema needed ([src/classify.ts](src/classify.ts)).
 3. **Price** it with the rules in [src/rules.ts](src/rules.ts). Every rule there cites its
-   evidence: a Shopify docs quote, or measured fixtures once those exist.
+   evidence: a Shopify docs quote, or the measured fixtures it was learned from.
 4. **Report** a total plus a per-field breakdown ([src/estimate.ts](src/estimate.ts)), shaped
    like Shopify's `Shopify-GraphQL-Cost-Debug` output so the two can be compared path by path.
 
-The rules are being derived by measuring a fixed corpus of 352 queries (32 handwritten,
-320 generated) on a practice store. They are split 80/20 into train/holdout *before*
-measuring, tuned on train only, and scored once on holdout. The full method is in
+The rules were learned by measuring 297 queries on a practice store with Shopify's per-field
+cost breakdown. The queries were split 80/20 into train/holdout *before* measuring, the rules
+were tuned on train only, and the holdout was scored once. The biggest finding is that page
+size isn't a straight multiplier: one item's cost is multiplied by `max(1, floor(2 ln(size)))`,
+so `first: 250` costs about 11 items, not 250. The full method is in
 [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md).
 
 ## Accuracy
 
-**Not measured yet.** This section will show the exact-match rate on held-out queries
-once `npm run accuracy` has been run. See [RESULTS.md](RESULTS.md).
+| | Exact match | Mean abs. error |
+|---|---|---|
+| Training (238 queries, rules tuned here) | 238/238 (100%) | 0 |
+| **Holdout (59 queries, scored once)** | **59/59 (100%)** | 0 |
+
+Measured 2026-11-27 on Admin API 2026-10. The holdout reuses fields and page sizes seen in
+training, so it shows the rules handle new *combinations* correctly, not unmeasured fields.
+Details and caveats are in [RESULTS.md](RESULTS.md).
 
 ## Limitations
 
@@ -98,9 +106,10 @@ once `npm run accuracy` has been run. See [RESULTS.md](RESULTS.md).
 - **`.graphql` files only.** It doesn't find queries embedded in JS/TS source.
 - **Results are per API version.** Shopify can change costs between versions; measurements
   record the version they came from.
-- **No schema by default.** Field kinds are guessed from the query's shape. Plain lists that
-  take `first` (like `Product.options`) look like connections, and a field Shopify gives a
-  manual cost is priced by default rules until it's added to the manual cost table.
+- **No schema by default.** Field kinds are guessed from the query's shape. Manual costs (for
+  example, money fields cost 0) are looked up by field name, so they only cover fields that
+  were measured; an unmeasured money or address field is priced at the default 1.
+- **`last` is untested:** Shopify 2026-10 rejects `last` without `before`.
 - **Variables:** page sizes use declared defaults; an unknown page size is assumed to be 250
   (the worst case) with a warning.
 - It predicts `requestedQueryCost` (what Shopify reserves before running the query), not
