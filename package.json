@@ -12,7 +12,8 @@
     "split": "tsx scripts/split.ts",
     "measure": "tsx scripts/measure.ts",
     "compare": "tsx scripts/compare.ts",
-    "accuracy": "tsx scripts/accuracy.ts"
+    "accuracy": "tsx scripts/accuracy.ts",
+    "generate:fresh": "tsx scripts/generate-fresh.ts"
   },
   "engines": {
     "node": ">=24"

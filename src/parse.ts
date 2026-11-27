@@ -30,6 +30,11 @@ export interface FieldNode {
    * interfaces/unions, where Shopify charges the most expensive possible selection.
    */
   onType?: string;
+  /**
+   * The type condition of the fragment this field came from, if any, kept even when there is
+   * only one. Schema-aware pricing uses it to find the field's parent type.
+   */
+  typeCondition?: string;
   /** True when the field had `{ ... }` after it, even if every child was skipped. */
   hasSelectionSet: boolean;
   children: FieldNode[];
@@ -116,7 +121,10 @@ class Walker {
           hasSelectionSet: sel.selectionSet !== undefined,
           children: sel.selectionSet ? this.walk(sel.selectionSet, path, seen) : [],
         };
-        if (onType !== undefined) field.onType = onType;
+        if (onType !== undefined) {
+          field.onType = onType;
+          field.typeCondition = onType;
+        }
         out.push(field);
       } else if (sel.kind === Kind.INLINE_FRAGMENT) {
         // `... on Product { ... }` (or `... { ... }` with no type) adds its fields in place.

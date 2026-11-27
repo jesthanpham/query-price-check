@@ -3,14 +3,17 @@
 //   npm run generate            -> writes corpus/generated/q0001.graphql ... (default 320)
 //   npm run generate -- 400     -> a different count
 //
-// Reproducible: the same SEED always produces the same queries, so anyone can regenerate
-// the corpus and get identical files.
+// Reproducible: the same SEED always produces the same queries. One catch: queries our own
+// estimate puts over 1,000 points are skipped, so the output also depends on the rules in
+// src/rules.ts. The committed corpus was generated at commit b7c2d7b, with the starting
+// (untuned) rules. Running this today, with the tuned rules, skips different queries and
+// gives a DIFFERENT corpus. To reproduce corpus/generated/ exactly, check out b7c2d7b first.
+// Never regenerate over the measured corpus: corpus/split.json and the fixtures depend on it.
 //
-// The field catalogue below is written from Shopify's Admin API reference as best known on
-// 2026-11-27. It has NOT yet been checked against the live schema: `npm run measure`
-// downloads the schema first and drops any query that doesn't validate, reporting how many.
+// The field catalogue below was written from Shopify's Admin API reference. Checked on
+// 2026-11-27 against the live 2026-10 schema: all 352 corpus queries were valid.
 
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { estimateQuery } from "../src/estimate.ts";
 import { normalizeQuery } from "../src/corpus.ts";
 import { MAX_QUERY_COST } from "../src/rules.ts";
@@ -19,31 +22,8 @@ const SEED = 20261127;
 const OUT_DIR = "corpus/generated";
 const PAGE_SIZES = [1, 5, 10, 25, 50, 100, 250];
 
-// ---- A tiny seeded random number generator (mulberry32) -------------------------------
-// Math.random can't be seeded, and reproducibility matters more than randomness quality.
-function makeRng(seed: number) {
-  let a = seed >>> 0;
-  const next = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    next,
-    chance: (p: number) => next() < p,
-    int: (min: number, max: number) => min + Math.floor(next() * (max - min + 1)),
-    pick: <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)]!,
-    /** `count` different items, in catalogue order. */
-    some: <T>(items: readonly T[], count: number): T[] => {
-      const chosen = new Set<number>();
-      while (chosen.size < Math.min(count, items.length)) chosen.add(Math.floor(next() * items.length));
-      return [...chosen].sort((x, y) => x - y).map((i) => items[i]!);
-    },
-  };
-}
-type Rng = ReturnType<typeof makeRng>;
+import { makeRng, type Rng } from "./rng.ts";
+
 
 // ---- The catalogue of types and fields ------------------------------------------------
 interface TypeDef {
@@ -278,7 +258,12 @@ function generateOne(rng: Rng, index: number): string {
 // ---- Main -----------------------------------------------------------------------------
 
 function main(): void {
-  const target = Number(process.argv[2] ?? 320);
+  // Overwriting a measured corpus would silently break the split and every fixture.
+  if (existsSync("corpus/split.json") && !process.argv.includes("--force")) {
+    console.error("corpus/split.json exists, so the corpus is fixed. Use --force only for a brand-new corpus.");
+    process.exit(1);
+  }
+  const target = Number(process.argv.find((a) => /^\d+$/.test(a)) ?? 320);
   const rng = makeRng(SEED);
   const seen = new Set<string>();
   const queries: string[] = [];

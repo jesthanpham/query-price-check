@@ -11,9 +11,15 @@ export type FieldKind = "scalar" | "object" | "connection";
 /** Children that only exist inside a Relay-style connection. */
 const CONNECTION_CHILDREN = new Set(["edges", "nodes", "pageInfo"]);
 
-export function classify(field: FieldNode): FieldKind {
+/**
+ * `returnType` is the field's type name from the schema, when one was given. With it there is
+ * no guessing: Relay connection types are named `...Connection`.
+ */
+export function classify(field: FieldNode, returnType?: string): FieldKind {
   // A leaf like `title` or `status` has no `{ ... }`: scalar or enum, both priced the same.
   if (!field.hasSelectionSet) return "scalar";
+
+  if (returnType !== undefined) return returnType.endsWith("Connection") ? "connection" : "object";
 
   // Only a Relay-style connection has edges/nodes/pageInfo children. Measured: plain lists
   // that also take `first` (Product.options, Order.fulfillments) are priced like objects,

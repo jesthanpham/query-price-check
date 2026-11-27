@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { config as loadDotenv } from "dotenv";
 import { buildClientSchema, getIntrospectionQuery, parse, validate, type GraphQLSchema } from "graphql";
-import { loadSet, type CorpusQuery, type SetName } from "../src/corpus.ts";
+import { FRESH_SPLIT_PATH, loadSet, type CorpusQuery, type SetName } from "../src/corpus.ts";
 import type { MeasuredFixture } from "../src/compare.ts";
 import { estimateQuery } from "../src/estimate.ts";
 import { ShopifyClient, loadConfig, type Config } from "../src/shopify.ts";
@@ -46,6 +46,8 @@ async function main(): Promise<void> {
   const queries: (CorpusQuery & { set: SetName })[] = [
     ...loadSet("train").map((q) => ({ ...q, set: "train" as const })),
     ...loadSet("holdout").map((q) => ({ ...q, set: "holdout" as const })),
+    // The fresh holdout, if it has been generated (scripts/generate-fresh.ts).
+    ...(existsSync(FRESH_SPLIT_PATH) ? loadSet("fresh").map((q) => ({ ...q, set: "fresh" as const })) : []),
   ];
   if (process.argv.includes("--schema-only")) {
     reportInvalid(schema, queries);

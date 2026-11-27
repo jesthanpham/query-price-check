@@ -1,7 +1,7 @@
 // The `qpc` command line tool.
 //
-//   qpc estimate <files or globs...> [--json]
-//   qpc check    <files or globs...> [--max <points>] [--json]
+//   qpc estimate <files or globs...> [--json] [--schema <schema.json>]
+//   qpc check    <files or globs...> [--max <points>] [--json] [--schema <schema.json>]
 //
 // Exit codes: 0 = fine, 1 = a query is over budget (check only), 2 = usage or input error.
 // `runCli` takes the arguments and output functions as parameters so tests can call it
@@ -11,8 +11,10 @@ import { globSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import type { GraphQLSchema } from "graphql";
 import { estimateQuery, type Estimate } from "./estimate.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
+import { loadSchema } from "./schema.ts";
 
 export interface Output {
   out: (line: string) => void;
@@ -20,11 +22,12 @@ export interface Output {
 }
 
 const USAGE = `Usage:
-  qpc estimate <files or globs...> [--json]
-  qpc check <files or globs...> [--max <points>] [--json]
+  qpc estimate <files or globs...> [--json] [--schema <schema.json>]
+  qpc check <files or globs...> [--max <points>] [--json] [--schema <schema.json>]
 
 Predicts the requested cost of Shopify Admin GraphQL queries in .graphql files.
-'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).`;
+'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
+--schema uses a saved Admin API schema (e.g. fixtures/schema.json) for type-aware pricing.`;
 
 /** How many of the most expensive fields `estimate` lists per query. */
 const TOP_N = 5;
@@ -43,6 +46,7 @@ export function runCli(argv: string[], io: Output): number {
       options: {
         json: { type: "boolean", default: false },
         max: { type: "string" },
+        schema: { type: "string" },
         help: { type: "boolean", short: "h", default: false },
       },
     });
@@ -74,6 +78,16 @@ export function runCli(argv: string[], io: Output): number {
     }
   }
 
+  let schema: GraphQLSchema | undefined;
+  if (parsed.values.schema !== undefined) {
+    try {
+      schema = loadSchema(parsed.values.schema);
+    } catch (e) {
+      io.err(`Could not load schema "${parsed.values.schema}": ${(e as Error).message}`);
+      return 2;
+    }
+  }
+
   const files = expandPatterns(patterns);
   if (files.length === 0) {
     io.err("No .graphql files matched.");
@@ -83,7 +97,7 @@ export function runCli(argv: string[], io: Output): number {
   const results: FileResult[] = [];
   for (const file of files) {
     try {
-      results.push({ file, estimates: estimateQuery(readFileSync(file, "utf8")) });
+      results.push({ file, estimates: estimateQuery(readFileSync(file, "utf8"), { schema }) });
     } catch (e) {
       io.err(`${file}: ${(e as Error).message}`);
       return 2;

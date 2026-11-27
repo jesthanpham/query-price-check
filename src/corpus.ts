@@ -39,7 +39,12 @@ export function loadCorpus(root = "corpus"): CorpusQuery[] {
 
 // ---- Train / holdout split ------------------------------------------------------------
 
-export type SetName = "train" | "holdout";
+/**
+ * train/holdout: the original corpus (corpus/split.json).
+ * fresh: a second, later holdout of queries deliberately using field names and page sizes
+ * that never appear in the original corpus (corpus-fresh/split.json). Never used for tuning.
+ */
+export type SetName = "train" | "holdout" | "fresh";
 
 /** Changing this seed reshuffles every query, so it is fixed for the life of the project. */
 export const SPLIT_SEED = "qpc-split-v1";
@@ -59,14 +64,20 @@ export interface SplitFile {
   seed: string;
   holdoutFraction: number;
   createdAt: string;
-  counts: Record<SetName, number>;
+  counts: Partial<Record<SetName, number>>;
   queries: { file: string; hash: string; set: SetName }[];
 }
 
 export const SPLIT_PATH = "corpus/split.json";
+export const FRESH_SPLIT_PATH = "corpus-fresh/split.json";
+
+/** Which split file lists a given set. */
+export function splitPathFor(set: SetName): string {
+  return set === "fresh" ? FRESH_SPLIT_PATH : SPLIT_PATH;
+}
 
 /** Reads corpus/split.json and returns the queries in one set, with their text. */
-export function loadSet(set: SetName, splitPath = SPLIT_PATH): CorpusQuery[] {
+export function loadSet(set: SetName, splitPath = splitPathFor(set)): CorpusQuery[] {
   const split = JSON.parse(readFileSync(splitPath, "utf8")) as SplitFile;
   return split.queries
     .filter((q) => q.set === set)

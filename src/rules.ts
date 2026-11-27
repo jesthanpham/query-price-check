@@ -72,14 +72,48 @@ export const MANUAL_COSTS: Readonly<Record<string, number>> = {
   canDeactivate: 1,
 };
 
+/**
+ * Schema-aware versions of the manual costs above, used when a schema is available
+ * (`qpc --schema fixtures/schema.json`). Same training evidence, but written per TYPE where
+ * the evidence was about a type, so they also apply to fields that were never measured.
+ */
+export const TYPE_COSTS: Readonly<Record<string, number>> = {
+  // [MEASURED] Every MoneyV2 (42) and MoneyBag (16) field in training cost 0.
+  MoneyV2: 0,
+  MoneyBag: 0,
+  // [MEASURED] Every LocationAddress field (19, all Location.address) cost 0.
+  LocationAddress: 0,
+};
+
+/**
+ * [MEASURED] Costs that belong to one field on one type, not to the type it returns:
+ * MailingAddress costs 0 on Customer.defaultAddress/addresses but 1 on Order.shippingAddress.
+ */
+export const TYPE_FIELD_COSTS: Readonly<Record<string, number>> = {
+  "Customer.defaultAddress": 0,
+  "Customer.addresses": 0,
+  "InventoryLevel.canDeactivate": 1,
+};
+
+/** The field's parent type and return type, known only when a schema was given. */
+export interface FieldTypes {
+  parentType: string;
+  returnType: string;
+}
+
 /** How much a field costs on its own, before counting its children. */
 export function definedCost(
   field: FieldNode,
   kind: FieldKind,
   parentKind: FieldKind | "root",
   manualCosts: Readonly<Record<string, number>> = MANUAL_COSTS,
+  types?: FieldTypes,
 ): number {
-  const manual = manualCosts[field.name];
+  // With a schema, look up Type.field first, then the return type. Without one, fall back
+  // to the field-name table.
+  const manual = types
+    ? (TYPE_FIELD_COSTS[`${types.parentType}.${field.name}`] ?? TYPE_COSTS[types.returnType])
+    : manualCosts[field.name];
   if (manual !== undefined) return manual;
 
   if (parentKind === "connection" && (field.name === "edges" || field.name === "pageInfo")) {
