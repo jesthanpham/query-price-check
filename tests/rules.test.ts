@@ -28,6 +28,9 @@ describe("OBJECT_COST: each object costs 1", () => {
 });
 
 describe("pageSizeMultiplier: max(1, floor(2 x ln(size)))", () => {
+  it("predicted unseen sizes correctly on the fresh set (40, 75, 200)", () => {
+    expect([40, 75, 200].map(pageSizeMultiplier)).toEqual([7, 8, 10]);
+  });
   it("matches every page size measured in the training set", () => {
     const measured: [number, number][] = [
       [1, 1], [2, 1], [3, 2], [5, 3], [10, 4], [20, 5], [25, 6], [50, 7], [100, 9], [250, 11],
@@ -134,6 +137,18 @@ describe("MANUAL_COSTS: measured per-field costs", () => {
   it("canDeactivate is a scalar that costs 1", () => {
     // location 1 + inventoryLevels (2 + 1 x (node 1 + canDeactivate 1))
     expect(cost(`{ location(id: "1") { inventoryLevels(first: 1) { nodes { canDeactivate } } } }`)).toBe(5);
+  });
+  it("[FRESH] more money names, measurement and weight cost 0", () => {
+    expect(cost(`{ productVariants(first: 1) { nodes { unitPrice { amount } } } }`)).toBe(3);
+    expect(cost(`{ order(id: "1") { totalShippingPriceSet { shopMoney { amount } } } }`)).toBe(1);
+    // inventoryItems(first: 40): 2 + 7 x (node 1 + measurement 0 + weight 0) = 9, measured in 485ab858b27fb709
+    expect(cost(`{ inventoryItems(first: 40) { nodes { measurement { id weight { unit } } } } }`)).toBe(9);
+  });
+  it("[FRESH] productComponentsCount costs 10, hasUnfulfilledOrders costs 1", () => {
+    // 2 + 8 x (node 1 + 10) = 90, measured in fa3bfdb7d6c84941
+    expect(cost(`{ products(first: 75) { nodes { productComponentsCount { count } } } }`)).toBe(90);
+    // 2 + 10 x (node 1 + 1) = 22, measured in 73d88b1116247504
+    expect(cost(`{ locations(first: 200) { nodes { hasUnfulfilledOrders } } }`)).toBe(22);
   });
   it("a table passed in replaces the default one", () => {
     expect(cost(`{ shop { name } }`, { shop: 5 })).toBe(5);

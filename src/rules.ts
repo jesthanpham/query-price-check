@@ -5,6 +5,9 @@
 //   [MEASURED]   Learned from Shopify's per-field cost breakdown on the TRAINING set only
 //                (API 2026-10, measured 2026-11-27). Fixture IDs are files in
 //                fixtures/measured/<id>.json. docs/pricing-notes.md has the full story.
+//   [FRESH]      Learned from the fresh holdout (corpus-fresh/) AFTER it was scored once
+//                (76/88 schema-free, 81/88 schema-aware). Real evidence, but the fresh set
+//                no longer counts as held-out for these rules.
 //   [HYPOTHESIS] Not stated in the docs and not yet confirmed by a measurement.
 
 import type { FieldKind } from "./classify.ts";
@@ -70,6 +73,27 @@ export const MANUAL_COSTS: Readonly<Record<string, number>> = {
   // [MEASURED] A scalar with a manual cost: InventoryLevel.canDeactivate costs 1 (all 12
   // training uses, e.g. fixture 7df8c45c37946411), where scalars normally cost 0.
   canDeactivate: 1,
+
+  // [FRESH] More money fields: these names were new in the fresh set, and all returned
+  // MoneyV2/MoneyBag at cost 0 (e.g. unitPrice in 437d377d624f0b73, totalShippingPriceSet
+  // in 58f415c9a7468466). The schema-aware mode needed no change for them (money by type).
+  unitPrice: 0,
+  totalShippingPriceSet: 0,
+  totalTipReceivedSet: 0,
+  totalCapturableSet: 0,
+  minVariantCompareAtPrice: 0,
+  maxVariantCompareAtPrice: 0,
+
+  // [FRESH] InventoryItem.measurement and its weight cost 0 (fixtures 0f46f8a6f16b2117,
+  // 485ab858b27fb709), like money values.
+  measurement: 0,
+  weight: 0,
+
+  // [FRESH] Two more manual costs: Product.productComponentsCount costs 10 (other Count
+  // fields cost 1; fixture fa3bfdb7d6c84941), and the Boolean Location.hasUnfulfilledOrders
+  // costs 1 (fixture 73d88b1116247504).
+  productComponentsCount: 10,
+  hasUnfulfilledOrders: 1,
 };
 
 /**
@@ -83,6 +107,10 @@ export const TYPE_COSTS: Readonly<Record<string, number>> = {
   MoneyBag: 0,
   // [MEASURED] Every LocationAddress field (19, all Location.address) cost 0.
   LocationAddress: 0,
+  // [FRESH] InventoryItem.measurement (InventoryItemMeasurement) and its weight (Weight)
+  // cost 0 in every fresh query that used them, e.g. fixture 485ab858b27fb709.
+  InventoryItemMeasurement: 0,
+  Weight: 0,
 };
 
 /**
@@ -93,6 +121,10 @@ export const TYPE_FIELD_COSTS: Readonly<Record<string, number>> = {
   "Customer.defaultAddress": 0,
   "Customer.addresses": 0,
   "InventoryLevel.canDeactivate": 1,
+  // [FRESH] fixture fa3bfdb7d6c84941: 10, while Collection.productsCount (also Count) costs 1.
+  "Product.productComponentsCount": 10,
+  // [FRESH] fixture 73d88b1116247504: a Boolean that costs 1.
+  "Location.hasUnfulfilledOrders": 1,
 };
 
 /** The field's parent type and return type, known only when a schema was given. */
