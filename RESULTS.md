@@ -84,6 +84,32 @@ misses are money fields that only a type can identify: `PriceListPrice.compareAt
 (a `MoneyV2` here, a scalar on variants) and `CashRoundingAdjustment.refundSet` (a known name
 clash). The "money is free" type rule got both right.
 
+### Full sweep (after all the scores above)
+
+The first sweep stopped at 8 roots and 3 levels, and skipped deprecated fields and fields that
+need arguments. The full sweep has none of those limits. It covers every root field, deprecated
+fields, required arguments with placeholder values (a fake ID just returns null, while the cost
+is still computed), every concrete type behind an interface or union, and no depth limit. It
+sent 1,129 read-only queries and measured **5,432 fields on 852 types**. Only 184 were skipped:
+157 need scopes the app doesn't have, and 27 rejected a placeholder value (e.g. "Invalid id").
+
+New findings: 33 `Count` fields cost 10, 32 cost 1 and 4 cost 0 (so they're listed per field).
+`StoreCreditAccount.balance` is the one money field that isn't free (5). 11 more small object
+types are free (marketing consent, collection rules, `ApiVersion`, ...). About 130 more names
+are free everywhere they appear. 6 names collide between types, so they were removed from the
+no-schema name table. One connection, `OnlineStoreTheme.files`, reports its own cost as 1
+instead of null. It isn't encoded, because a definedCost alone doesn't show how its total
+works.
+
+After it, re-checking every set (**not held-out**, since the sweep came after the scores):
+schema-aware is exact on all of them (238 + 59 + 88 + 100 + 30 + 82). Schema-free is exact on
+all but 3: 2 adversarial (interface fragments, `billingAddress`) and 1 external (`refundSet`),
+each a name that costs different amounts on different types.
+
+**What's left that can't be predicted:** fields needing scopes the app doesn't have (157), a
+few fields whose placeholder argument Shopify rejected (27), new costs in future API versions,
+and, without `--schema`, names that cost different amounts on different types.
+
 ### Adversarial set (commits 87be02f → 02e2e28), scored once
 
 Fresh2's 100% raised the question of whether the tool is *really* exact, so 30 queries were

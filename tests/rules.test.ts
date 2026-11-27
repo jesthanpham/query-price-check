@@ -161,8 +161,9 @@ describe("MANUAL_COSTS: measured per-field costs", () => {
     const sweep = JSON.parse(readFileSync("fixtures/sweep.json", "utf8")) as {
       costs: Record<string, { definedCost: number | null }>;
     };
-    // Known collision, kept on purpose: Location.address costs 0 (common), BusinessEntity.address 1.
-    const knownCollisions = new Set(["address"]);
+    // Known collisions, kept on purpose: Location.address and Customer.defaultAddress cost 0
+    // (common in app queries); a few rarer types charge 1 for the same names.
+    const knownCollisions = new Set(["address", "defaultAddress"]);
     const disagreements: string[] = [];
     for (const [key, swept] of Object.entries(sweep.costs)) {
       const name = key.split(".")[1]!;

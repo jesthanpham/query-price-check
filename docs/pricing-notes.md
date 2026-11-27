@@ -150,3 +150,25 @@ combine measured fields, not how they handle unmeasured ones.
   about), and `Shop.billingAddress` costs 0 but `Order.billingAddress` costs 1 (a23).
 
 After the fix: 30/30 schema-aware, 28/30 schema-free (not held-out).
+
+## Full sweep (no depth limit, every root, deprecated fields, placeholder arguments)
+
+`scripts/sweep.ts` now starts from every `QueryRoot` field. It fills required arguments with
+placeholders (`exampleValue`: IDs like `gid://shopify/Product/1`, the first enum value,
+input objects built from their required fields), follows `... on X` into every concrete type
+of interfaces and unions, handles connections that only have `edges`, and has no depth limit.
+1,129 queries measured 5,432 fields on 852 types. 184 were skipped (157 access-denied, 27
+placeholder values rejected).
+- `Count` fields: 33 cost 10, 32 cost 1, 4 cost 0. No default to flip, so they're listed per field.
+- `StoreCreditAccount.balance` (MoneyV2) costs 5, the only paid money field. The Type.field rule
+  beats the MoneyV2 type rule.
+- 11 more free types (`BlogFeed`, `CollectionRuleSet`, `CollectionRule`,
+  `CollectionRuleConditionObject`, both marketing-consent states, two metaobject capability
+  types, `ApiVersion`, `WebhookSubscriptionEndpoint`). `AppSubscription.lineItems` costs 10,
+  and `CompanyLocation.inCatalog` (Boolean) costs 1.
+- Names that now collide were removed from the no-schema table: `balance`, `value`,
+  `adjustment`, `marketsCount`. `address` and `defaultAddress` are kept as deliberate exceptions.
+- `OnlineStoreTheme.files` is a connection with definedCost 1 (all others are null). It isn't
+  encoded, and the test skips it explicitly.
+- `StringConnection` lists plain strings. Its `edges`/`pageInfo` cost 0, which the existing
+  plumbing rule already covers.

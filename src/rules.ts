@@ -9,8 +9,9 @@
 //                (76/88 schema-free, 81/88 schema-aware). Real evidence, but the fresh set
 //                no longer counts as held-out for these rules.
 //   [SWEEP]      Measured by the field sweep (scripts/sweep.ts -> fixtures/sweep.json): one
-//                query per type selecting every field of that type, 1,509 fields on 199
-//                types reachable from the app's read scopes. Each field's definedCost is
+//                query per type selecting every field of that type. First run: 1,509 fields
+//                on 199 types; full run (every root, deprecated fields, placeholder
+//                arguments, union members, no depth limit): 5,432 fields on 852 types. Each field's definedCost is
 //                Shopify's own number for that field. tests/schema.test.ts checks every
 //                swept field against these rules.
 //   [ADVERSARIAL] Learned from the 30 handwritten adversarial queries (corpus-adversarial/)
@@ -107,13 +108,14 @@ export const MANUAL_COSTS: Readonly<Record<string, number>> = {
 
   // [SWEEP] Every name below cost the same in EVERY swept field with that name, on every
   // type (fixtures/sweep.json). Names that differ between types are left out and need
-  // --schema: productsCount (10 on Channel, 1 on Collection), refundSet (0 on
-  // CashRoundingAdjustment, 1 on ShopifyPaymentsTransactionSet). `address` above stays 0
-  // (Location, common in app queries) although BusinessEntity.address costs 1.
+  // --schema: productsCount (10 on Channel, 1 on Collection), refundSet, marketsCount,
+  // balance (5 on StoreCreditAccount), value, adjustment. `address` and `defaultAddress`
+  // above stay 0 (Location and Customer, common in app queries) although a few rarer types
+  // (BusinessEntity, subscription delivery methods, CustomerSegmentMember) charge 1.
   // Money values (MoneyBag / MoneyV2), all 0:
   ...zero(
-    "adjustment allocatedAmountSet amount amountDueLaterSet amountDueNowSet amountRoundingSet",
-    "amountSet balance balanceDue cartDiscountAmountSet currentCartDiscountAmountSet",
+    "allocatedAmountSet amount amountDueLaterSet amountDueNowSet amountRoundingSet",
+    "amountSet balanceDue cartDiscountAmountSet currentCartDiscountAmountSet",
     "currentDiscountedPriceSet currentShippingPriceSet currentSubtotalPriceSet",
     "currentTotalAdditionalFeesSet currentTotalDiscountsSet currentTotalDutiesSet",
     "currentTotalPriceSet currentTotalTaxSet deliveryPrice discountedPriceSet",
@@ -130,15 +132,58 @@ export const MANUAL_COSTS: Readonly<Record<string, number>> = {
     "unfulfilledDiscountedTotalSet unfulfilledOriginalTotalSet",
   ),
   // Other free objects: weights, shop/location formats and addresses, a union of values.
-  ...zero("remainingLineItemsWeight currencyFormats shopAddress value brandedPromise additionalInformation"),
+  ...zero("remainingLineItemsWeight currencyFormats shopAddress brandedPromise additionalInformation"),
   // Count fields that are free, where most Count fields cost 1.
   ...zero("availableLineItemsCount unavailableLineItemsCount linesCount"),
   // Count fields that cost 10, like productComponentsCount.
-  marketsCount: 10,
   transactionsCount: 10,
   includedProductsCount: 10,
   // A String scalar that costs 1, like canDeactivate on the same type (InventoryLevel).
   deactivationAlert: 1,
+
+  // [SWEEP] From the full sweep (all roots, no depth limit): more names that are free on
+  // every type they appear on, almost all money amounts, plus small free objects.
+  ...zero(
+    "absoluteAdjustment adSpend adjustmentsFee adjustmentsGross advanceFees advanceGross",
+    "allocatedAmount amountV2 apiVersion approximateAllocatedAmountPerItem",
+    "approximateDiscountedUnitPriceSet balanceAfterTransaction balanceUsed basePrice",
+    "cappedAmount cash cashCounted cashCountedAtClose cashCountedAtOpen cashDiscrepancy",
+    "cashExpected chargesFee chargesGross closingAdjustment closingBalance compareAtPrice",
+    "computedPrice conditionObject currentPrice discountedPrice discountedSubtotal",
+    "discountedTotal discountedTotalPriceSet discountedTotalPriceWithCodeDiscount",
+    "discountedUnitPrice discountedUnitPriceWithCodeDiscount",
+    "editOrderLevelDiscountSubtotalSet editSubtotalBeforeTargetAllDiscountsSet",
+    "editSubtotalSet editSubtotalWithCartDiscountSet editTotalSet editTotalTaxSet",
+    "editableSubtotalSet emailMarketingConsent endpoint expectedBalance expectedCashAtClose",
+    "expectedCashAtOpen expectedClosingBalance expectedOpeningBalance feed finalItemPrice",
+    "finalLinePrice finalTotal fixedFee freeDeliveryMinimumValue greaterThanOrEqualToSubtotal",
+    "gross initialValue lineDiscountedPrice maxValue maxWeight maximumShippingPrice minValue",
+    "minWeight net netCashSales netSales openingBalance orderDiscountAmountSet",
+    "originalItemPrice originalLinePrice originalPrice originalTotal originalUnitPrice",
+    "originalUnitPriceWithCurrency presentmentExpectedValue priceAfterDiscount priceOverride",
+    "reductionAmount reductionAmountSet refundsFee refundsFeeGross remainingAmount",
+    "reservedFundsFee reservedFundsGross retriedPayoutsFee retriedPayoutsGross ruleSet rules",
+    "shippingRefundAmountSet subtotal tipRefundAmountSet total totalAdditionalFees",
+    "totalAdjustments totalAmountPriceSet totalAmountProcessedSet totalCartDiscountAmount",
+    "totalCashRefunds totalCashSales totalCost totalDelivery totalDeliveryDiscounts",
+    "totalDiscount totalDiscrepancies totalDiscrepancy totalDuties totalMerchandiseDiscounts",
+    "totalRefunded totalRefunds totalSales totalTax totalUnsettledV2 totalWeight",
+    "uneditableSubtotalSet usdcRebateCreditAmount withCodeDiscountedTotalPriceSet",
+  ),
+  // [SWEEP] Count fields that cost 10 everywhere they appear, and a Boolean that costs 1.
+  articlesCount: 10,
+  catalogsCount: 10,
+  channelsCount: 10,
+  childMarketsCount: 10,
+  collectionsCount: 10,
+  commentsCount: 10,
+  discountsCount: 10,
+  inCatalog: 1,
+  lineItemsCount: 10,
+  optionDefinitionsCount: 10,
+  originLocationsCount: 10,
+  parentMarketsCount: 10,
+  variantsInCollectionCount: 10,
 
   // [ADVERSARIAL] Deprecated Order.totalTipReceived is a MoneyV2 and costs 0 (adversarial
   // query a06). The sweep skipped deprecated fields, so the name was missing.
@@ -197,6 +242,17 @@ export const TYPE_COSTS: Readonly<Record<string, number>> = {
   PricingValue: 0,
   DeliveryBrandedPromise: 0,
   DeliveryMethodAdditionalInformation: 0,
+  // [SWEEP] Full sweep: every swept field returning these types cost 0.
+  BlogFeed: 0,
+  CollectionRuleSet: 0,
+  CollectionRuleConditionObject: 0,
+  CollectionRule: 0,
+  CustomerEmailMarketingConsentState: 0,
+  CustomerSmsMarketingConsentState: 0,
+  MetaobjectCapabilityDataOnlineStore: 0,
+  MetaobjectCapabilityDataPublishable: 0,
+  ApiVersion: 0,
+  WebhookSubscriptionEndpoint: 0,
 };
 
 /**
@@ -222,6 +278,30 @@ export const TYPE_FIELD_COSTS: Readonly<Record<string, number>> = {
   "SubscriptionContract.linesCount": 0,
   // [SWEEP] A String scalar that costs 1 (the other 332 swept String fields cost 0).
   "InventoryLevel.deactivationAlert": 1,
+  // [SWEEP] Full sweep. Count fields split evenly (33 cost 10, 32 cost 1, 4 cost 0), so
+  // each is listed. StoreCreditAccount.balance is the one money field that isn't free (5);
+  // a Type.field rule wins over the MoneyV2 type rule. AppSubscription.lineItems, a plain
+  // list, costs 10.
+"AppSubscription.lineItems": 10,
+  "Article.commentsCount": 10,
+  "Blog.articlesCount": 10,
+  "ChannelsCondition.channelsCount": 10,
+  "CompanyLocation.catalogsCount": 10,
+  "CompanyLocation.inCatalog": 1,
+  "DeliveryProfile.productVariantsCount": 10,
+  "DeliveryRateGroupConditions.collectionsCount": 10,
+  "DeliveryRateGroupConditions.originLocationsCount": 10,
+  "InventoryShipment.lineItemsCount": 10,
+  "InventoryTransfer.lineItemsCount": 10,
+  "Market.catalogsCount": 10,
+  "Market.childMarketsCount": 10,
+  "Market.discountsCount": 10,
+  "Market.parentMarketsCount": 10,
+  "MarketCatalog.marketsCount": 10,
+  "Product.variantsInCollectionCount": 10,
+  "ShippingConfiguration.optionDefinitionsCount": 10,
+  "StoreCreditAccount.balance": 5,
+  "SubscriptionBillingCycleEditedContract.linesCount": 0,
 };
 
 /** The field's parent type and return type, known only when a schema was given. */

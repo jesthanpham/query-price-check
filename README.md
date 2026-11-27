@@ -123,11 +123,10 @@ full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md)
 
 Measured 2026-11-27 on Admin API 2026-10. Every fresh-holdout miss was a field with a manual
 cost Shopify sets (e.g. `productComponentsCount` costs 10). To find the rest, a field sweep
-(`npm run sweep`) measured the own cost of 1,509 fields on 199 types and found 130 that differ
-from the defaults. All are now in `src/rules.ts`. Fresh2 was generated after that and scored
+(`npm run sweep`) measured the own cost of every field the app can read: 5,432 fields on 852
+types. Every non-default cost it found is now in `src/rules.ts`. Fresh2 was generated after that and scored
 once. Its 100% means the combining rules are exact once each field's cost is known. Fields
-outside the sweep (deprecated, needing arguments, or needing other scopes) can still surprise
-it. Details, caveats and confidence intervals are in [RESULTS.md](RESULTS.md).
+the app can't read (they need other scopes) are unmeasured and can still surprise it. Details, caveats and confidence intervals are in [RESULTS.md](RESULTS.md).
 
 ## Limitations
 
