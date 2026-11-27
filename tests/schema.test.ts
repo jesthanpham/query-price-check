@@ -5,6 +5,9 @@ import { estimateQuery } from "../src/estimate.ts";
 import { parseQuery } from "../src/parse.ts";
 import { loadSchema, returnTypeName } from "../src/schema.ts";
 import { runCli } from "../src/cli.ts";
+import { readFileSync } from "node:fs";
+import { CONNECTION_COST, definedCost } from "../src/rules.ts";
+import type { FieldNode } from "../src/parse.ts";
 
 const schema = loadSchema("fixtures/schema.json");
 
@@ -31,9 +34,9 @@ describe("classify with a known return type", () => {
 
 describe("TYPE_COSTS: money is free by type", () => {
   it("prices a money field that was never measured at 0 (schema-free guesses 1)", () => {
-    // Order.totalDiscountsSet is a MoneyBag that no corpus query uses.
-    const q = `{ order(id: "1") { totalDiscountsSet { shopMoney { amount } } } }`;
-    expect(cost(q)).toBe(1); // order 1 + MoneyBag 0 + MoneyV2 0
+    // Order.totalTipReceived is a (deprecated, so never swept) MoneyV2 no query measured.
+    const q = `{ order(id: "1") { totalTipReceived { amount } } }`;
+    expect(cost(q)).toBe(1); // order 1 + MoneyV2 0
     expect(cost(q, false)).toBe(2); // the name isn't in MANUAL_COSTS, so it defaults to 1
   });
 });
@@ -54,6 +57,49 @@ describe("[FRESH] type rules", () => {
     expect(cost(`{ products(first: 75) { nodes { productComponentsCount { count } } } }`)).toBe(90);
     // Collection.productsCount is also a Count but costs the normal 1
     expect(cost(`{ collection(id: "1") { productsCount { count } } }`)).toBe(2);
+  });
+});
+
+describe("[SWEEP] fixtures/sweep.json", () => {
+  interface Swept {
+    kind: "scalar" | "object" | "connection";
+    returnType: string;
+    definedCost: number | null;
+    nodesCost?: number | null;
+  }
+  const sweep = JSON.parse(readFileSync("fixtures/sweep.json", "utf8")) as { costs: Record<string, Swept> };
+
+  it("every swept field's own cost matches the rules (schema-aware)", () => {
+    const wrong: string[] = [];
+    for (const [key, swept] of Object.entries(sweep.costs)) {
+      const [parentType, name] = key.split(".") as [string, string];
+      // definedCost only looks at the field's name; the rest of FieldNode doesn't matter here.
+      const field = { name } as FieldNode;
+      const ours = definedCost(field, swept.kind, "object", undefined, { parentType, returnType: swept.returnType });
+      // Shopify reports a connection's own cost as null; we price it as CONNECTION_COST,
+      // and one item (`nodes`) as an object (1).
+      const expected = swept.kind === "connection" ? CONNECTION_COST : swept.definedCost;
+      if (ours !== expected) wrong.push(`${key}: ours ${ours}, Shopify ${swept.definedCost}`);
+      if (swept.kind === "connection" && swept.nodesCost !== 1) wrong.push(`${key}.nodes: Shopify ${swept.nodesCost}`);
+    }
+    expect(wrong).toEqual([]);
+    expect(Object.keys(sweep.costs).length).toBeGreaterThan(1500);
+  });
+
+  it("Count fields cost 1, 10 or 0 depending on the field", () => {
+    // 2 + 1 x (node 1 + transactionsCount 10) = 13
+    expect(cost(`{ orders(first: 1) { nodes { transactionsCount { count } } } }`)).toBe(13);
+    // subscriptionContract 1 + linesCount 0 (a Count that is free)
+    expect(cost(`{ subscriptionContract(id: "1") { linesCount { count } } }`)).toBe(1);
+  });
+
+  it("small value objects are free by type", () => {
+    // shop 1 + currencyFormats 0 + shopAddress 0
+    expect(cost(`{ shop { currencyFormats { moneyFormat } shopAddress { city } } }`)).toBe(1);
+  });
+
+  it("InventoryLevel.deactivationAlert is a String that costs 1", () => {
+    expect(cost(`{ location(id: "1") { inventoryLevels(first: 1) { nodes { deactivationAlert } } } }`)).toBe(5);
   });
 });
 

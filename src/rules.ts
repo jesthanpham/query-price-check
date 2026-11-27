@@ -8,6 +8,11 @@
 //   [FRESH]      Learned from the fresh holdout (corpus-fresh/) AFTER it was scored once
 //                (76/88 schema-free, 81/88 schema-aware). Real evidence, but the fresh set
 //                no longer counts as held-out for these rules.
+//   [SWEEP]      Measured by the field sweep (scripts/sweep.ts -> fixtures/sweep.json): one
+//                query per type selecting every field of that type, 1,509 fields on 199
+//                types reachable from the app's read scopes. Each field's definedCost is
+//                Shopify's own number for that field. tests/schema.test.ts checks every
+//                swept field against these rules.
 //   [HYPOTHESIS] Not stated in the docs and not yet confirmed by a measurement.
 
 import type { FieldKind } from "./classify.ts";
@@ -96,7 +101,47 @@ export const MANUAL_COSTS: Readonly<Record<string, number>> = {
   // costs 1 (fixture 73d88b1116247504).
   productComponentsCount: 10,
   hasUnfulfilledOrders: 1,
+
+  // [SWEEP] Every name below cost the same in EVERY swept field with that name, on every
+  // type (fixtures/sweep.json). Names that differ between types are left out and need
+  // --schema: productsCount (10 on Channel, 1 on Collection), refundSet (0 on
+  // CashRoundingAdjustment, 1 on ShopifyPaymentsTransactionSet). `address` above stays 0
+  // (Location, common in app queries) although BusinessEntity.address costs 1.
+  // Money values (MoneyBag / MoneyV2), all 0:
+  ...zero(
+    "adjustment allocatedAmountSet amount amountDueLaterSet amountDueNowSet amountRoundingSet",
+    "amountSet balance balanceDue cartDiscountAmountSet currentCartDiscountAmountSet",
+    "currentDiscountedPriceSet currentShippingPriceSet currentSubtotalPriceSet",
+    "currentTotalAdditionalFeesSet currentTotalDiscountsSet currentTotalDutiesSet",
+    "currentTotalPriceSet currentTotalTaxSet deliveryPrice discountedPriceSet",
+    "discountedSubtotalSet discountedTotalSet discountedUnitPriceAfterAllDiscountsSet",
+    "discountedUnitPriceSet finalAmountSet finalizedTaxAmountSet flatFee lineItemsSubtotalPrice",
+    "maximumRefundable maximumRefundableSet maximumRefundableV2 netPaymentSet originalAmountSet",
+    "originalPriceSet originalTotalAdditionalFeesSet originalTotalDutiesSet originalTotalPriceSet",
+    "originalTotalSet paymentSet price priceAfterAllDiscountsBeforeTaxesSet priceSet",
+    "refundDiscrepancySet subtotalAmountSet subtotalSet taxAmount taxAmountSet taxSet",
+    "totalAmount totalBalance totalCartDiscountAmountSet totalDiscountAmountAfterTaxes",
+    "totalDiscountAmountBeforeTaxes totalDiscountSet totalDiscountsSet totalDutiesSet",
+    "totalLineItemsPriceSet totalOutstandingSet totalReceivedSet totalRefundedSet",
+    "totalRefundedShippingSet totalSpent totalTaxAmount totalTaxSet totalUnsettledSet",
+    "unfulfilledDiscountedTotalSet unfulfilledOriginalTotalSet",
+  ),
+  // Other free objects: weights, shop/location formats and addresses, a union of values.
+  ...zero("remainingLineItemsWeight currencyFormats shopAddress value brandedPromise additionalInformation"),
+  // Count fields that are free, where most Count fields cost 1.
+  ...zero("availableLineItemsCount unavailableLineItemsCount linesCount"),
+  // Count fields that cost 10, like productComponentsCount.
+  marketsCount: 10,
+  transactionsCount: 10,
+  includedProductsCount: 10,
+  // A String scalar that costs 1, like canDeactivate on the same type (InventoryLevel).
+  deactivationAlert: 1,
 };
+
+/** `zero("a b", "c")` -> { a: 0, b: 0, c: 0 }: keeps the long list of free names readable. */
+function zero(...lines: string[]): Record<string, number> {
+  return Object.fromEntries(lines.join(" ").split(/\s+/).map((name) => [name, 0]));
+}
 
 /**
  * Schema-aware versions of the manual costs above, used when a schema is available
@@ -113,6 +158,15 @@ export const TYPE_COSTS: Readonly<Record<string, number>> = {
   // cost 0 in every fresh query that used them, e.g. fixture 485ab858b27fb709.
   InventoryItemMeasurement: 0,
   Weight: 0,
+  // [SWEEP] Every swept field returning these types cost 0, and every swept MoneyBag (86),
+  // MoneyV2 (21) and Weight (4) field confirmed the rules above. Each of these was seen on
+  // one field only (e.g. Shop.currencyFormats, Shop.shopAddress, DiscountApplication.value),
+  // so the type rule is a generalisation from that field.
+  CurrencyFormats: 0,
+  ShopAddress: 0,
+  PricingValue: 0,
+  DeliveryBrandedPromise: 0,
+  DeliveryMethodAdditionalInformation: 0,
 };
 
 /**
@@ -127,6 +181,17 @@ export const TYPE_FIELD_COSTS: Readonly<Record<string, number>> = {
   "Product.productComponentsCount": 10,
   // [FRESH] fixture 73d88b1116247504: a Boolean that costs 1.
   "Location.hasUnfulfilledOrders": 1,
+  // [SWEEP] Count fields differ by field, not by type: 16 swept Count fields cost the normal
+  // 1, these cost 10 or 0.
+  "Channel.marketsCount": 10,
+  "Channel.productsCount": 10,
+  "Order.transactionsCount": 10,
+  "Publication.includedProductsCount": 10,
+  "FulfillmentOrderLocationForMove.availableLineItemsCount": 0,
+  "FulfillmentOrderLocationForMove.unavailableLineItemsCount": 0,
+  "SubscriptionContract.linesCount": 0,
+  // [SWEEP] A String scalar that costs 1 (the other 332 swept String fields cost 0).
+  "InventoryLevel.deactivationAlert": 1,
 };
 
 /** The field's parent type and return type, known only when a schema was given. */

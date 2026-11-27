@@ -2,7 +2,8 @@
 // Expected numbers follow the rules as measured on the training set (API 2026-10).
 import { describe, expect, it } from "vitest";
 import { estimateQuery } from "../src/estimate.ts";
-import { MAX_PAGE_SIZE, MAX_QUERY_COST, pageSize, pageSizeMultiplier } from "../src/rules.ts";
+import { MANUAL_COSTS, MAX_PAGE_SIZE, MAX_QUERY_COST, pageSize, pageSizeMultiplier } from "../src/rules.ts";
+import { readFileSync } from "node:fs";
 
 function cost(query: string, manualCosts?: Record<string, number>): number {
   return estimateQuery(query, manualCosts ? { manualCosts } : {})[0]!.total;
@@ -149,6 +150,28 @@ describe("MANUAL_COSTS: measured per-field costs", () => {
     expect(cost(`{ products(first: 75) { nodes { productComponentsCount { count } } } }`)).toBe(90);
     // 2 + 10 x (node 1 + 1) = 22, measured in 73d88b1116247504
     expect(cost(`{ locations(first: 200) { nodes { hasUnfulfilledOrders } } }`)).toBe(22);
+  });
+  it("[SWEEP] Count names that cost 10, money names that cost 0 (schema-free)", () => {
+    // 2 + 1 x (node 1 + transactionsCount 10 + totalOutstandingSet 0 + shopMoney 0) = 13
+    expect(cost(`{ orders(first: 1) { nodes { transactionsCount { count } totalOutstandingSet { shopMoney { amount } } } } }`)).toBe(13);
+    // productsCount is NOT in the table: 1 on Collection but 10 on Channel. Without a schema we guess 1.
+    expect(cost(`{ collection(id: "1") { productsCount { count } } }`)).toBe(2);
+  });
+  it("[SWEEP] every name in MANUAL_COSTS agrees with every swept field of that name", () => {
+    const sweep = JSON.parse(readFileSync("fixtures/sweep.json", "utf8")) as {
+      costs: Record<string, { definedCost: number | null }>;
+    };
+    // Known collision, kept on purpose: Location.address costs 0 (common), BusinessEntity.address 1.
+    const knownCollisions = new Set(["address"]);
+    const disagreements: string[] = [];
+    for (const [key, swept] of Object.entries(sweep.costs)) {
+      const name = key.split(".")[1]!;
+      const ours = MANUAL_COSTS[name];
+      if (ours !== undefined && ours !== swept.definedCost && !knownCollisions.has(name)) {
+        disagreements.push(`${key}: table ${ours}, Shopify ${swept.definedCost}`);
+      }
+    }
+    expect(disagreements).toEqual([]);
   });
   it("a table passed in replaces the default one", () => {
     expect(cost(`{ shop { name } }`, { shop: 5 })).toBe(5);
