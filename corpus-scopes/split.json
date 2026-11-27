@@ -1,0 +1,210 @@
+{
+  "seed": "generate-fresh-20261210",
+  "holdoutFraction": 1,
+  "createdAt": "2026-11-27T21:19:36.187Z",
+  "counts": {
+    "scopes": 40
+  },
+  "queries": [
+    {
+      "file": "corpus-scopes/queries/f001.graphql",
+      "hash": "57d5b24a00674e73",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f002.graphql",
+      "hash": "e7f44ede0051de42",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f003.graphql",
+      "hash": "06955ae1eb9f274d",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f004.graphql",
+      "hash": "f73a579fe30c49c9",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f005.graphql",
+      "hash": "e013d597f25080e0",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f006.graphql",
+      "hash": "d2ca39e2c0d71aab",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f007.graphql",
+      "hash": "51234ec00263f845",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f008.graphql",
+      "hash": "beaa06ff23ac41be",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f009.graphql",
+      "hash": "7da9a14ef896c265",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f010.graphql",
+      "hash": "ae8c08d2d4b00118",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f011.graphql",
+      "hash": "cf04c2108b8805af",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f012.graphql",
+      "hash": "9581624797dc2891",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f013.graphql",
+      "hash": "cce9bbbb4db50a0b",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f014.graphql",
+      "hash": "eccf67bb9ba4a2c1",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f015.graphql",
+      "hash": "8207cd426e077c4c",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f016.graphql",
+      "hash": "75b96e3a35e2aa31",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f017.graphql",
+      "hash": "a51400338ad75092",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f018.graphql",
+      "hash": "8b9ece4b121f9c2d",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f019.graphql",
+      "hash": "662acc8f1354dd84",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f020.graphql",
+      "hash": "9be523e7a4d603a6",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f021.graphql",
+      "hash": "35d57a7113b76c7d",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f022.graphql",
+      "hash": "003da67f5186efbf",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f023.graphql",
+      "hash": "394ad31e72a85b75",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f024.graphql",
+      "hash": "065ee66803789885",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f025.graphql",
+      "hash": "1f272fc711f301d9",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f026.graphql",
+      "hash": "08cc1037129a6cf3",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f027.graphql",
+      "hash": "701e772d7e7ea7b9",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f028.graphql",
+      "hash": "0f8d670673746c4c",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f029.graphql",
+      "hash": "78849a17d68d7c75",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f030.graphql",
+      "hash": "e38e0f87e0970012",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f031.graphql",
+      "hash": "45865bca7b6fecd6",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f032.graphql",
+      "hash": "03c249768d3e1a0f",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f033.graphql",
+      "hash": "b45275bfc4cccf58",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f034.graphql",
+      "hash": "30d2886c25411e76",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f035.graphql",
+      "hash": "d5cf7d635e8be857",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f036.graphql",
+      "hash": "cf040f7c8631a246",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f037.graphql",
+      "hash": "1c8e60391397c0cc",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f038.graphql",
+      "hash": "9cf5b43f18259274",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f039.graphql",
+      "hash": "837bc87bf7bb79e9",
+      "set": "scopes"
+    },
+    {
+      "file": "corpus-scopes/queries/f040.graphql",
+      "hash": "82d3028bfb56fb32",
+      "set": "scopes"
+    }
+  ]
+}

@@ -26,7 +26,7 @@ import {
   type GraphQLSchema,
 } from "graphql";
 import { requiredArgParts } from "./placeholders.ts";
-import { ARGS_SPLIT_PATH, FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadCorpus, queryHash, type SplitFile } from "../src/corpus.ts";
+import { ARGS_SPLIT_PATH, SCOPES_SPLIT_PATH, FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadCorpus, queryHash, type SplitFile } from "../src/corpus.ts";
 import { estimateQuery } from "../src/estimate.ts";
 import { parseQuery, type FieldNode } from "../src/parse.ts";
 import { MAX_QUERY_COST } from "../src/rules.ts";
@@ -64,6 +64,15 @@ const SETS = {
     earlierCorpora: ["corpus", "corpus-fresh", "corpus-fresh2"],
     pageSizes: [11, 13, 22, 28, 33, 55, 80, 130, 190, 240],
   },
+  // Starts only from root connections the 14 extra read scopes opened, and prefers fields
+  // first measured by the re-sweep (fixtures/sweep-new-scopes.json).
+  scopes: {
+    seed: 20261210,
+    outDir: "corpus-scopes/queries",
+    splitPath: SCOPES_SPLIT_PATH,
+    earlierCorpora: ["corpus", "corpus-fresh", "corpus-fresh2", "corpus-last", "corpus-args"],
+    pageSizes: [17, 19, 21, 24, 27, 36, 48, 66, 85, 99],
+  },
 } as const;
 type FreshSet = keyof typeof SETS;
 
@@ -73,6 +82,14 @@ const SET = setArg as FreshSet;
 const { seed: SEED, outDir: OUT_DIR, splitPath: SPLIT_OUT, earlierCorpora, pageSizes: FRESH_PAGE_SIZES } = SETS[SET];
 /** In args mode, fields with required arguments are allowed and preferred. */
 const ARGS_MODE = SET === "args";
+/** In scopes mode: only the newly opened roots; fields first measured by the re-sweep preferred. */
+const SCOPES_MODE = SET === "scopes";
+const NEW_SCOPES = SCOPES_MODE
+  ? (JSON.parse(readFileSync("fixtures/sweep-new-scopes.json", "utf8")) as { nowMeasured: string[]; newlyMeasuredOverall: string[] })
+  : { nowMeasured: [], newlyMeasuredOverall: [] };
+const NEW_FIELD_NAMES = new Set(NEW_SCOPES.newlyMeasuredOverall.map((k) => k.split(".")[1]!));
+/** Fixed number of queries per set ("scopes" is a small set). */
+const SET_COUNT = SCOPES_MODE ? 40 : COUNT;
 
 /**
  * Root connections to start from: the same resources the app has read scopes for
@@ -149,6 +166,10 @@ class FreshBuilder {
 
   /** Prefer a field the original corpus never used; sometimes take a known one for realism. */
   private pickFields(fields: GraphQLField<unknown, unknown>[], count: number) {
+    if (SCOPES_MODE) {
+      const fresh = fields.filter((f) => NEW_FIELD_NAMES.has(f.name));
+      return this.rng.some(fresh.length > 0 && this.rng.chance(0.7) ? fresh : fields, count);
+    }
     if (ARGS_MODE) {
       const needArgs = fields.filter((f) => requiredArgParts(f)!.length > 0);
       return this.rng.some(needArgs.length > 0 && this.rng.chance(0.7) ? needArgs : fields, count);
@@ -163,7 +184,9 @@ class FreshBuilder {
     const type = this.schema.getType(typeName);
     if (!isObjectType(type) && !isInterfaceType(type)) return "{ __typename }";
     const all = Object.values(type.getFields()).filter(
-      (f) => !SKIP_FIELDS.has(f.name) && !DENIED.has(`${typeName}.${f.name}`) && !f.deprecationReason && (ARGS_MODE ? requiredArgParts(f) !== undefined : callableBare(f)),
+      // SKIP_FIELDS listed fields the app couldn't read before the extra scopes; scopes mode
+      // relies on the re-sweep's own access-denied list (DENIED) instead.
+      (f) => (SCOPES_MODE || !SKIP_FIELDS.has(f.name)) && !DENIED.has(`${typeName}.${f.name}`) && !f.deprecationReason && (ARGS_MODE ? requiredArgParts(f) !== undefined : callableBare(f)),
     );
     const leaves = all.filter((f) => {
       const named = getNamedType(f.type);
@@ -238,12 +261,25 @@ function main(): void {
   const queries: string[] = [];
   let rejected = 0;
 
-  while (queries.length < COUNT) {
+  // scopes mode: newly readable root connections whose items are objects.
+  const roots: readonly string[] = SCOPES_MODE
+    ? NEW_SCOPES.nowMeasured
+        .filter((k) => k.startsWith("QueryRoot."))
+        .map((k) => k.split(".")[1]!)
+        .filter((r) => {
+          const named = getNamedType(queryRoot[r]!.type).name;
+          const item = schema.getType(named.replace(/Connection$/, ""));
+          return named.endsWith("Connection") && (isObjectType(item) || isInterfaceType(item));
+        })
+    : ROOTS;
+  if (SCOPES_MODE) console.log(`Roots: ${roots.join(", ")}`);
+
+  while (queries.length < SET_COUNT) {
     const builder = new FreshBuilder(schema, rng, vocab);
-    const root = rng.pick(ROOTS);
+    const root = rng.pick(roots);
     const itemType = getNamedType(queryRoot[root]!.type).name.replace(/Connection$/, "");
     const depth = rng.int(1, 3);
-    const body = builder.connection(root, itemType, depth - 1, "  ");
+    const body = builder.connection(root, itemType, depth - 1, "  ", builder.required(queryRoot[root]!));
     const name = `Fresh${String(queries.length + 1).padStart(3, "0")}`;
     const text = `query ${name} {\n${body}\n}\n`;
 
@@ -256,7 +292,7 @@ function main(): void {
     walk(parseQuery(text)[0]!.fields);
     // fresh/fresh2: at least one field name no earlier set used; args: at least one field
     // that needs arguments.
-    const hasUnseen = ARGS_MODE ? builder.usedArgs : [...names].some((n) => !vocab.names.has(n));
+    const hasUnseen = SCOPES_MODE ? true : ARGS_MODE ? builder.usedArgs : [...names].some((n) => !vocab.names.has(n));
     const key = text.replace(/query Fresh\d+/, "query Q");
     if (invalid || cost > MAX_QUERY_COST || !hasUnseen || seen.has(key)) {
       rejected++;

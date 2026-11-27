@@ -52,7 +52,7 @@ export function loadCorpus(root = "corpus"): CorpusQuery[] {
  * external: real queries written by OTHER people, imported unchanged except for filling in
  * placeholders (scripts/import-external.ts, corpus-external/split.json).
  */
-export type SetName = "train" | "holdout" | "fresh" | "fresh2" | "adversarial" | "external" | "last" | "args";
+export type SetName = "train" | "holdout" | "fresh" | "fresh2" | "adversarial" | "external" | "last" | "args" | "scopes";
 
 /** Changing this seed reshuffles every query, so it is fixed for the life of the project. */
 export const SPLIT_SEED = "qpc-split-v1";
@@ -83,6 +83,8 @@ export const SPLIT_PATH = "corpus/split.json";
  * its generator and committed before measuring:
  *   last: `last: N, before: <cursor>` queries (scripts/generate-last.ts).
  *   args: queries using fields that need arguments (scripts/generate-fresh.ts --set args).
+ *   scopes: queries starting from root connections opened by 14 extra read scopes
+ *     (scripts/generate-fresh.ts --set scopes).
  */
 export const EXTRA_SETS = {
   fresh: "corpus-fresh/split.json",
@@ -91,6 +93,7 @@ export const EXTRA_SETS = {
   external: "corpus-external/split.json",
   last: "corpus-last/split.json",
   args: "corpus-args/split.json",
+  scopes: "corpus-scopes/split.json",
 } as const satisfies Partial<Record<SetName, string>>;
 
 export const FRESH_SPLIT_PATH = EXTRA_SETS.fresh;
@@ -99,6 +102,7 @@ export const ADVERSARIAL_SPLIT_PATH = EXTRA_SETS.adversarial;
 export const EXTERNAL_SPLIT_PATH = EXTRA_SETS.external;
 export const LAST_SPLIT_PATH = EXTRA_SETS.last;
 export const ARGS_SPLIT_PATH = EXTRA_SETS.args;
+export const SCOPES_SPLIT_PATH = EXTRA_SETS.scopes;
 
 /** Which split file lists a given set. */
 export function splitPathFor(set: SetName): string {
