@@ -83,10 +83,13 @@ describe("[SWEEP] fixtures/sweep.json", () => {
       // The one connection that reports a definedCost of 1 instead of null (not encoded; see
       // docs/pricing-notes.md).
       if (key === "OnlineStoreTheme.files") continue;
-      const ours = definedCost(field, swept.kind, parentKind, undefined, { parentType, returnType: swept.returnType });
+      // Connections of plain strings (productTags, ...) are labelled "object" by the sweep,
+      // but Shopify reports them like connections (null), and so do we (CONNECTION_COST).
+      const isConnection = swept.kind === "connection" || (swept.definedCost === null && swept.returnType.endsWith("Connection"));
+      const ours = definedCost(field, isConnection ? "connection" : swept.kind, parentKind, undefined, { parentType, returnType: swept.returnType });
       // Shopify reports a connection's own cost as null; we price it as CONNECTION_COST,
       // and one item (`nodes`) as an object (1).
-      const expected = swept.kind === "connection" ? CONNECTION_COST : swept.definedCost;
+      const expected = isConnection ? CONNECTION_COST : swept.definedCost;
       if (ours !== expected) wrong.push(`${key}: ours ${ours}, Shopify ${swept.definedCost}`);
       if (swept.kind === "connection" && swept.nodesCost !== 1) wrong.push(`${key}.nodes: Shopify ${swept.nodesCost}`);
     }

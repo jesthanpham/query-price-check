@@ -1,8 +1,8 @@
 {
   "apiVersion": "2026-10",
-  "sweptAt": "2026-11-27T21:05:29.682Z",
-  "queriesSent": 1129,
-  "typesSwept": 852,
+  "sweptAt": "2026-11-27T21:17:56.985Z",
+  "queriesSent": 1000,
+  "typesSwept": 866,
   "costs": {
     "AbandonedCheckout.abandonedCheckoutUrl": {
       "kind": "scalar",
@@ -992,6 +992,11 @@
       "returnType": "App",
       "definedCost": 1
     },
+    "AppInstallation.channel": {
+      "kind": "object",
+      "returnType": "Channel",
+      "definedCost": 1
+    },
     "AppInstallation.credits": {
       "kind": "connection",
       "returnType": "AppCreditConnection",
@@ -1024,6 +1029,11 @@
       "returnType": "AppPurchaseOneTimeConnection",
       "definedCost": null,
       "nodesCost": 1
+    },
+    "AppInstallation.publication": {
+      "kind": "object",
+      "returnType": "Publication",
+      "definedCost": 1
     },
     "AppInstallation.subscriptions": {
       "kind": "object",
@@ -5908,6 +5918,12 @@
       "returnType": "CompanyContactRole",
       "definedCost": 1
     },
+    "Company.draftOrders": {
+      "kind": "connection",
+      "returnType": "DraftOrderConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
     "Company.events": {
       "kind": "connection",
       "returnType": "EventConnection",
@@ -8431,6 +8447,16 @@
       "returnType": "String",
       "definedCost": 0
     },
+    "DeliveryPromiseSetting.deliveryDatesEnabled": {
+      "kind": "scalar",
+      "returnType": "Boolean",
+      "definedCost": 0
+    },
+    "DeliveryPromiseSetting.processingTime": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
     "DeliveryProvince.code": {
       "kind": "scalar",
       "returnType": "String",
@@ -8988,12 +9014,6 @@
       "kind": "scalar",
       "returnType": "ID",
       "definedCost": 0
-    },
-    "DiscountAutomaticBxgy.rollouts": {
-      "kind": "connection",
-      "returnType": "RolloutConnection",
-      "definedCost": null,
-      "nodesCost": 1
     },
     "DiscountAutomaticBxgy.startsAt": {
       "kind": "scalar",
@@ -10113,6 +10133,16 @@
       "returnType": "String",
       "definedCost": 0
     },
+    "Distance.unit": {
+      "kind": "scalar",
+      "returnType": "DistanceUnit",
+      "definedCost": 0
+    },
+    "Distance.value": {
+      "kind": "scalar",
+      "returnType": "Float",
+      "definedCost": 0
+    },
     "Domain.createdAt": {
       "kind": "scalar",
       "returnType": "DateTime",
@@ -10538,6 +10568,26 @@
       "returnType": "DraftOrderAppliedDiscountType",
       "definedCost": 0
     },
+    "DraftOrderAvailableDeliveryOptions.availableLocalDeliveryRates": {
+      "kind": "object",
+      "returnType": "DraftOrderShippingRate",
+      "definedCost": 1
+    },
+    "DraftOrderAvailableDeliveryOptions.availableLocalPickupOptions": {
+      "kind": "object",
+      "returnType": "PickupInStoreLocation",
+      "definedCost": 1
+    },
+    "DraftOrderAvailableDeliveryOptions.availableShippingRates": {
+      "kind": "object",
+      "returnType": "DraftOrderShippingRate",
+      "definedCost": 1
+    },
+    "DraftOrderAvailableDeliveryOptions.pageInfo": {
+      "kind": "object",
+      "returnType": "PageInfo",
+      "definedCost": 1
+    },
     "DraftOrderBundleAddedWarning.errorCode": {
       "kind": "scalar",
       "returnType": "String",
@@ -10872,6 +10922,31 @@
       "kind": "object",
       "returnType": "DraftOrderPlatformDiscountAllocationTarget",
       "definedCost": 1
+    },
+    "DraftOrderShippingRate.code": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "DraftOrderShippingRate.handle": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "DraftOrderShippingRate.price": {
+      "kind": "object",
+      "returnType": "MoneyV2",
+      "definedCost": 0
+    },
+    "DraftOrderShippingRate.source": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "DraftOrderShippingRate.title": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
     },
     "DraftOrderTag.handle": {
       "kind": "scalar",
@@ -14904,6 +14979,61 @@
       "returnType": "String",
       "definedCost": 0
     },
+    "MarketLocalizableContent.digest": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "MarketLocalizableContent.key": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "MarketLocalizableContent.value": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "MarketLocalizableResource.marketLocalizableContent": {
+      "kind": "object",
+      "returnType": "MarketLocalizableContent",
+      "definedCost": 1
+    },
+    "MarketLocalizableResource.marketLocalizations": {
+      "kind": "object",
+      "returnType": "MarketLocalization",
+      "definedCost": 1
+    },
+    "MarketLocalizableResource.resourceId": {
+      "kind": "scalar",
+      "returnType": "ID",
+      "definedCost": 0
+    },
+    "MarketLocalization.key": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "MarketLocalization.market": {
+      "kind": "object",
+      "returnType": "Market",
+      "definedCost": 1
+    },
+    "MarketLocalization.outdated": {
+      "kind": "scalar",
+      "returnType": "Boolean",
+      "definedCost": 0
+    },
+    "MarketLocalization.updatedAt": {
+      "kind": "scalar",
+      "returnType": "DateTime",
+      "definedCost": 0
+    },
+    "MarketLocalization.value": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
     "MarketPriceInclusions.adaptivePricingEnabled": {
       "kind": "scalar",
       "returnType": "Boolean",
@@ -14994,6 +15124,11 @@
       "returnType": "Market",
       "definedCost": 1
     },
+    "MarketRelationshipsStatus.version": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
     "MarketsB2BEntitlement.catalogs": {
       "kind": "object",
       "returnType": "MarketsCatalogsEntitlement",
@@ -15023,6 +15158,28 @@
       "kind": "scalar",
       "returnType": "Boolean",
       "definedCost": 0
+    },
+    "MarketsResolvedValues.catalogs": {
+      "kind": "connection",
+      "returnType": "MarketCatalogConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "MarketsResolvedValues.currencyCode": {
+      "kind": "scalar",
+      "returnType": "CurrencyCode",
+      "definedCost": 0
+    },
+    "MarketsResolvedValues.priceInclusivity": {
+      "kind": "object",
+      "returnType": "ResolvedPriceInclusivity",
+      "definedCost": 1
+    },
+    "MarketsResolvedValues.webPresences": {
+      "kind": "connection",
+      "returnType": "MarketWebPresenceConnection",
+      "definedCost": null,
+      "nodesCost": 1
     },
     "MarketsRetailEntitlement.catalogs": {
       "kind": "object",
@@ -18045,6 +18202,41 @@
       "returnType": "String",
       "definedCost": 0
     },
+    "PickupInStoreLocation.code": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "PickupInStoreLocation.distanceFromBuyer": {
+      "kind": "object",
+      "returnType": "Distance",
+      "definedCost": 1
+    },
+    "PickupInStoreLocation.handle": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "PickupInStoreLocation.instructions": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "PickupInStoreLocation.locationId": {
+      "kind": "scalar",
+      "returnType": "ID",
+      "definedCost": 0
+    },
+    "PickupInStoreLocation.source": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "PickupInStoreLocation.title": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
     "PointOfSaleDevice.activePaymentSession": {
       "kind": "object",
       "returnType": "PointOfSaleDevicePaymentSession",
@@ -19010,6 +19202,16 @@
       "returnType": "ProductFeedStatus",
       "definedCost": 0
     },
+    "ProductOperation.product": {
+      "kind": "object",
+      "returnType": "Product",
+      "definedCost": 1
+    },
+    "ProductOperation.status": {
+      "kind": "scalar",
+      "returnType": "ProductOperationStatus",
+      "definedCost": 0
+    },
     "ProductOption.createdAt": {
       "kind": "scalar",
       "returnType": "DateTime",
@@ -19850,10 +20052,33 @@
       "returnType": "App",
       "definedCost": 1
     },
+    "QueryRoot.appDiscountType": {
+      "kind": "object",
+      "returnType": "AppDiscountType",
+      "definedCost": 1
+    },
+    "QueryRoot.appDiscountTypes": {
+      "kind": "object",
+      "returnType": "AppDiscountType",
+      "definedCost": 1
+    },
+    "QueryRoot.appDiscountTypesNodes": {
+      "kind": "connection",
+      "returnType": "AppDiscountTypeConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
     "QueryRoot.appInstallation": {
       "kind": "object",
       "returnType": "AppInstallation",
       "definedCost": 1
+    },
+    "QueryRoot.assignedFulfillmentOrders": {
+      "kind": "connection",
+      "returnType": "FulfillmentOrderConnection",
+      "definedCost": null,
+      "nodesCost": 1,
+      "note": "measured with a data error: [\"The api_client is not associated with any fulfillment service.\"]"
     },
     "QueryRoot.automaticDiscount": {
       "kind": "object",
@@ -19861,11 +20086,33 @@
       "definedCost": 1,
       "note": "measured with a data error: Invalid id: gid://shopify/DiscountAutomaticNode/1"
     },
+    "QueryRoot.automaticDiscountNode": {
+      "kind": "object",
+      "returnType": "DiscountAutomaticNode",
+      "definedCost": 1
+    },
+    "QueryRoot.automaticDiscountNodes": {
+      "kind": "connection",
+      "returnType": "DiscountAutomaticNodeConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.automaticDiscounts": {
+      "kind": "connection",
+      "returnType": "DiscountAutomaticConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
     "QueryRoot.automaticDiscountSavedSearches": {
       "kind": "connection",
       "returnType": "SavedSearchConnection",
       "definedCost": null,
       "nodesCost": 1
+    },
+    "QueryRoot.availableBackupRegions": {
+      "kind": "object",
+      "returnType": "MarketRegion",
+      "definedCost": 1
     },
     "QueryRoot.availableCarrierServices": {
       "kind": "object",
@@ -19875,6 +20122,11 @@
     "QueryRoot.availableLocales": {
       "kind": "object",
       "returnType": "Locale",
+      "definedCost": 1
+    },
+    "QueryRoot.backupRegion": {
+      "kind": "object",
+      "returnType": "MarketRegion",
       "definedCost": 1
     },
     "QueryRoot.bulkOperation": {
@@ -19902,6 +20154,12 @@
       "kind": "object",
       "returnType": "DeliveryCarrierService",
       "definedCost": 1
+    },
+    "QueryRoot.carrierServices": {
+      "kind": "connection",
+      "returnType": "DeliveryCarrierServiceConnection",
+      "definedCost": null,
+      "nodesCost": 1
     },
     "QueryRoot.catalog": {
       "kind": "object",
@@ -19948,6 +20206,22 @@
     "QueryRoot.checkoutProfiles": {
       "kind": "connection",
       "returnType": "CheckoutProfileConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.codeDiscountNode": {
+      "kind": "object",
+      "returnType": "DiscountCodeNode",
+      "definedCost": 1
+    },
+    "QueryRoot.codeDiscountNodeByCode": {
+      "kind": "object",
+      "returnType": "DiscountCodeNode",
+      "definedCost": 1
+    },
+    "QueryRoot.codeDiscountNodes": {
+      "kind": "connection",
+      "returnType": "DiscountCodeNodeConnection",
       "definedCost": null,
       "nodesCost": 1
     },
@@ -20125,9 +20399,94 @@
       "definedCost": null,
       "nodesCost": 1
     },
+    "QueryRoot.deliveryProfile": {
+      "kind": "object",
+      "returnType": "DeliveryProfile",
+      "definedCost": 1
+    },
+    "QueryRoot.deliveryProfiles": {
+      "kind": "connection",
+      "returnType": "DeliveryProfileConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.deliveryPromiseSettings": {
+      "kind": "object",
+      "returnType": "DeliveryPromiseSetting",
+      "definedCost": 1
+    },
+    "QueryRoot.discountCodesCount": {
+      "kind": "object",
+      "returnType": "Count",
+      "definedCost": 10
+    },
+    "QueryRoot.discountNode": {
+      "kind": "object",
+      "returnType": "DiscountNode",
+      "definedCost": 1
+    },
+    "QueryRoot.discountNodes": {
+      "kind": "connection",
+      "returnType": "DiscountNodeConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.discountNodesCount": {
+      "kind": "object",
+      "returnType": "Count",
+      "definedCost": 10
+    },
+    "QueryRoot.discountRedeemCodeBulkCreation": {
+      "kind": "object",
+      "returnType": "DiscountRedeemCodeBulkCreation",
+      "definedCost": 1
+    },
+    "QueryRoot.discountRedeemCodeSavedSearches": {
+      "kind": "connection",
+      "returnType": "SavedSearchConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.discountTags": {
+      "kind": "object",
+      "returnType": "StringConnection",
+      "definedCost": null
+    },
     "QueryRoot.domain": {
       "kind": "object",
       "returnType": "Domain",
+      "definedCost": 1
+    },
+    "QueryRoot.draftOrder": {
+      "kind": "object",
+      "returnType": "DraftOrder",
+      "definedCost": 1
+    },
+    "QueryRoot.draftOrderAvailableDeliveryOptions": {
+      "kind": "object",
+      "returnType": "DraftOrderAvailableDeliveryOptions",
+      "definedCost": 1
+    },
+    "QueryRoot.draftOrders": {
+      "kind": "connection",
+      "returnType": "DraftOrderConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.draftOrderSavedSearches": {
+      "kind": "connection",
+      "returnType": "SavedSearchConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.draftOrdersCount": {
+      "kind": "object",
+      "returnType": "Count",
+      "definedCost": 10
+    },
+    "QueryRoot.draftOrderTag": {
+      "kind": "object",
+      "returnType": "DraftOrderTag",
       "definedCost": 1
     },
     "QueryRoot.event": {
@@ -20146,10 +20505,33 @@
       "returnType": "Count",
       "definedCost": 10
     },
+    "QueryRoot.files": {
+      "kind": "connection",
+      "returnType": "FileConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.fileSavedSearches": {
+      "kind": "connection",
+      "returnType": "SavedSearchConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
     "QueryRoot.fulfillment": {
       "kind": "object",
       "returnType": "Fulfillment",
       "definedCost": 1
+    },
+    "QueryRoot.fulfillmentOrder": {
+      "kind": "object",
+      "returnType": "FulfillmentOrder",
+      "definedCost": 1
+    },
+    "QueryRoot.fulfillmentOrders": {
+      "kind": "connection",
+      "returnType": "FulfillmentOrderConnection",
+      "definedCost": null,
+      "nodesCost": 1
     },
     "QueryRoot.fulfillmentService": {
       "kind": "object",
@@ -20215,16 +20597,60 @@
       "returnType": "Count",
       "definedCost": 10
     },
+    "QueryRoot.manualHoldsFulfillmentOrders": {
+      "kind": "connection",
+      "returnType": "FulfillmentOrderConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.market": {
+      "kind": "object",
+      "returnType": "Market",
+      "definedCost": 1
+    },
+    "QueryRoot.marketByGeography": {
+      "kind": "object",
+      "returnType": "Market",
+      "definedCost": 1
+    },
     "QueryRoot.marketLocalizableResource": {
       "kind": "object",
       "returnType": "MarketLocalizableResource",
       "definedCost": 1
+    },
+    "QueryRoot.marketLocalizableResources": {
+      "kind": "connection",
+      "returnType": "MarketLocalizableResourceConnection",
+      "definedCost": null,
+      "nodesCost": 1
     },
     "QueryRoot.marketLocalizableResourcesByIds": {
       "kind": "connection",
       "returnType": "MarketLocalizableResourceConnection",
       "definedCost": null,
       "nodesCost": 1
+    },
+    "QueryRoot.marketRelationships": {
+      "kind": "connection",
+      "returnType": "MarketRelationshipConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.marketRelationshipsStatus": {
+      "kind": "object",
+      "returnType": "MarketRelationshipsStatus",
+      "definedCost": 1
+    },
+    "QueryRoot.markets": {
+      "kind": "connection",
+      "returnType": "MarketConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.marketsResolvedValues": {
+      "kind": "object",
+      "returnType": "MarketsResolvedValues",
+      "definedCost": 1
     },
     "QueryRoot.metafieldDefinitions": {
       "kind": "connection",
@@ -20348,6 +20774,11 @@
       "definedCost": null,
       "nodesCost": 1
     },
+    "QueryRoot.primaryMarket": {
+      "kind": "object",
+      "returnType": "Market",
+      "definedCost": 1
+    },
     "QueryRoot.product": {
       "kind": "object",
       "returnType": "Product",
@@ -20390,6 +20821,16 @@
       "returnType": "Count",
       "definedCost": 10
     },
+    "QueryRoot.productTags": {
+      "kind": "object",
+      "returnType": "StringConnection",
+      "definedCost": null
+    },
+    "QueryRoot.productTypes": {
+      "kind": "object",
+      "returnType": "StringConnection",
+      "definedCost": null
+    },
     "QueryRoot.productVariant": {
       "kind": "object",
       "returnType": "ProductVariant",
@@ -20411,6 +20852,11 @@
       "returnType": "Count",
       "definedCost": 10
     },
+    "QueryRoot.productVendors": {
+      "kind": "object",
+      "returnType": "StringConnection",
+      "definedCost": null
+    },
     "QueryRoot.publicApiVersions": {
       "kind": "object",
       "returnType": "ApiVersion",
@@ -20421,6 +20867,22 @@
       "returnType": "Publication",
       "definedCost": 1
     },
+    "QueryRoot.publications": {
+      "kind": "connection",
+      "returnType": "PublicationConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.publicationsCount": {
+      "kind": "object",
+      "returnType": "Count",
+      "definedCost": 10
+    },
+    "QueryRoot.publishedProductsCount": {
+      "kind": "object",
+      "returnType": "Count",
+      "definedCost": 10
+    },
     "QueryRoot.refund": {
       "kind": "object",
       "returnType": "Refund",
@@ -20429,6 +20891,44 @@
     "QueryRoot.requestedOrderEditCalculate": {
       "kind": "object",
       "returnType": "CalculatedRequestedOrderEdit",
+      "definedCost": 1
+    },
+    "QueryRoot.return": {
+      "kind": "object",
+      "returnType": "Return",
+      "definedCost": 1
+    },
+    "QueryRoot.returnableFulfillment": {
+      "kind": "object",
+      "returnType": "ReturnableFulfillment",
+      "definedCost": 1
+    },
+    "QueryRoot.returnableFulfillments": {
+      "kind": "connection",
+      "returnType": "ReturnableFulfillmentConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.returnCalculate": {
+      "kind": "object",
+      "returnType": "CalculatedReturn",
+      "definedCost": 1,
+      "note": "measured with a data error: Order was not found."
+    },
+    "QueryRoot.returnReasonDefinitions": {
+      "kind": "connection",
+      "returnType": "ReturnReasonDefinitionConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.reverseDelivery": {
+      "kind": "object",
+      "returnType": "ReverseDelivery",
+      "definedCost": 1
+    },
+    "QueryRoot.reverseFulfillmentOrder": {
+      "kind": "object",
+      "returnType": "ReverseFulfillmentOrder",
       "definedCost": 1
     },
     "QueryRoot.segment": {
@@ -20555,6 +21055,12 @@
       "returnType": "TranslatableResource",
       "definedCost": 1
     },
+    "QueryRoot.translatableResources": {
+      "kind": "connection",
+      "returnType": "TranslatableResourceConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
     "QueryRoot.translatableResourcesByIds": {
       "kind": "connection",
       "returnType": "TranslatableResourceConnection",
@@ -20576,6 +21082,12 @@
       "kind": "object",
       "returnType": "Count",
       "definedCost": 10
+    },
+    "QueryRoot.webPresences": {
+      "kind": "connection",
+      "returnType": "MarketWebPresenceConnection",
+      "definedCost": null,
+      "nodesCost": 1
     },
     "Refund.createdAt": {
       "kind": "scalar",
@@ -20913,6 +21425,16 @@
       "returnType": "RequestedOrderEditLineItemConnection",
       "definedCost": null,
       "nodesCost": 1
+    },
+    "ResolvedPriceInclusivity.dutiesIncluded": {
+      "kind": "scalar",
+      "returnType": "Boolean",
+      "definedCost": 0
+    },
+    "ResolvedPriceInclusivity.taxesIncluded": {
+      "kind": "scalar",
+      "returnType": "Boolean",
+      "definedCost": 0
     },
     "ResourceAlert.actions": {
       "kind": "object",
@@ -27064,6 +27586,52 @@
       "returnType": "String",
       "definedCost": 0
     },
+    "TranslatableContent.digest": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "TranslatableContent.key": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "TranslatableContent.locale": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "TranslatableContent.type": {
+      "kind": "scalar",
+      "returnType": "LocalizableContentType",
+      "definedCost": 0
+    },
+    "TranslatableContent.value": {
+      "kind": "scalar",
+      "returnType": "String",
+      "definedCost": 0
+    },
+    "TranslatableResource.nestedTranslatableResources": {
+      "kind": "connection",
+      "returnType": "TranslatableResourceConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "TranslatableResource.resourceId": {
+      "kind": "scalar",
+      "returnType": "ID",
+      "definedCost": 0
+    },
+    "TranslatableResource.translatableContent": {
+      "kind": "object",
+      "returnType": "TranslatableContent",
+      "definedCost": 1
+    },
+    "TranslatableResource.translations": {
+      "kind": "object",
+      "returnType": "Translation",
+      "definedCost": 1
+    },
     "Translation.key": {
       "kind": "scalar",
       "returnType": "String",
@@ -27688,18 +28256,6 @@
       "reason": "Access denied for analyticsTargets field. Required access: `read_reports` access scope."
     },
     {
-      "field": "QueryRoot.appDiscountType",
-      "reason": "Access denied for appDiscountType field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.appDiscountTypes",
-      "reason": "Access denied for appDiscountTypes field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.appDiscountTypesNodes",
-      "reason": "Access denied for appDiscountTypesNodes field."
-    },
-    {
       "field": "QueryRoot.article",
       "reason": "Access denied for article field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
@@ -27716,30 +28272,6 @@
       "reason": "Access denied for articles field."
     },
     {
-      "field": "QueryRoot.assignedFulfillmentOrders",
-      "reason": "Access denied for assignedFulfillmentOrders field. Required access: `read_assigned_fulfillment_orders` access scope."
-    },
-    {
-      "field": "QueryRoot.automaticDiscountNode",
-      "reason": "Access denied for automaticDiscountNode field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.automaticDiscountNodes",
-      "reason": "Access denied for automaticDiscountNodes field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.automaticDiscounts",
-      "reason": "Access denied for nodes field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.availableBackupRegions",
-      "reason": "Access denied for availableBackupRegions field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
-    },
-    {
-      "field": "QueryRoot.backupRegion",
-      "reason": "Access denied for backupRegion field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
-    },
-    {
       "field": "QueryRoot.blog",
       "reason": "Access denied for blog field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
@@ -27750,10 +28282,6 @@
     {
       "field": "QueryRoot.blogsCount",
       "reason": "Access denied for blogsCount field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
-    },
-    {
-      "field": "QueryRoot.carrierServices",
-      "reason": "Access denied for carrierServices field. Required access: `read_shipping` access scope."
     },
     {
       "field": "QueryRoot.cartTransforms",
@@ -27800,18 +28328,6 @@
       "reason": "Access denied for checkoutBranding field. Required access: access to checkout branding settings and the shop must be on a Plus plan or a Development store plan."
     },
     {
-      "field": "QueryRoot.codeDiscountNode",
-      "reason": "Access denied for codeDiscountNode field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.codeDiscountNodeByCode",
-      "reason": "Access denied for codeDiscountNodeByCode field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.codeDiscountNodes",
-      "reason": "Access denied for codeDiscountNodes field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
       "field": "QueryRoot.comment",
       "reason": "Access denied for comment field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
@@ -27828,12 +28344,16 @@
       "reason": "Access denied for customerAccountPage field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
     {
-      "field": "QueryRoot.customerAccountPages",
-      "reason": "Access denied for nodes field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
-    },
-    {
       "field": "QueryRoot.customerMergeJobStatus",
       "reason": "Access denied for customerMergeJobStatus field. Required access: `read_customer_merge` access scope."
+    },
+    {
+      "field": "QueryRoot.customerMergePreview",
+      "reason": "Access denied for customerMergePreview field. Required access: `read_customer_merge` access scope."
+    },
+    {
+      "field": "QueryRoot.customerAccountPages",
+      "reason": "Access denied for nodes field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
     {
       "field": "QueryRoot.deliveryCustomization",
@@ -27844,52 +28364,12 @@
       "reason": "Access denied for deliveryCustomizations field. Required access: `read_delivery_customizations` access scope."
     },
     {
-      "field": "QueryRoot.deliveryProfile",
-      "reason": "Access denied for deliveryProfile field."
-    },
-    {
-      "field": "QueryRoot.deliveryProfiles",
-      "reason": "Access denied for deliveryProfiles field."
-    },
-    {
       "field": "QueryRoot.deliveryPromiseParticipants",
       "reason": "Access denied for deliveryPromiseParticipants field. Required access: `read_delivery_promises` access scope."
     },
     {
       "field": "QueryRoot.deliveryPromiseProvider",
       "reason": "Access denied for deliveryPromiseProvider field. Required access: `read_delivery_promises` access scope."
-    },
-    {
-      "field": "QueryRoot.deliveryPromiseSettings",
-      "reason": "Access denied for deliveryPromiseSettings field. Required access: `read_shipping` access scope or `read_shop_promise_program` access scope."
-    },
-    {
-      "field": "QueryRoot.discountCodesCount",
-      "reason": "Access denied for discountCodesCount field. Required access: `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.discountNode",
-      "reason": "Access denied for discountNode field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.discountNodes",
-      "reason": "Access denied for discountNodes field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.discountNodesCount",
-      "reason": "Access denied for discountNodesCount field. Required access: `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.discountRedeemCodeBulkCreation",
-      "reason": "Access denied for discountRedeemCodeBulkCreation field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.discountRedeemCodeSavedSearches",
-      "reason": "Access denied for discountRedeemCodeSavedSearches field. Required access: `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.discountTags",
-      "reason": "Access denied for discountTags field. Required access: Apps must have `read_discounts` access scope."
     },
     {
       "field": "QueryRoot.dispute",
@@ -27904,38 +28384,6 @@
       "reason": "Access denied for dispute field. Required access: User must have `read_shopify_payments_disputes` access."
     },
     {
-      "field": "QueryRoot.draftOrder",
-      "reason": "Access denied for draftOrder field. Required access: `read_draft_orders` access scope or `read_quick_sale` access scope."
-    },
-    {
-      "field": "QueryRoot.draftOrderAvailableDeliveryOptions",
-      "reason": "Access denied for draftOrderAvailableDeliveryOptions field. Required access: `read_draft_orders` access scope."
-    },
-    {
-      "field": "QueryRoot.draftOrderSavedSearches",
-      "reason": "Access denied for draftOrderSavedSearches field. Required access: `read_draft_orders` access scope."
-    },
-    {
-      "field": "QueryRoot.draftOrderTag",
-      "reason": "Access denied for draftOrderTag field. Required access: `read_draft_orders` access scope."
-    },
-    {
-      "field": "QueryRoot.draftOrders",
-      "reason": "Access denied for draftOrders field."
-    },
-    {
-      "field": "QueryRoot.draftOrdersCount",
-      "reason": "Access denied for draftOrdersCount field. Required access: `read_draft_orders` access scope."
-    },
-    {
-      "field": "QueryRoot.fileSavedSearches",
-      "reason": "Access denied for fileSavedSearches field. Required access: `read_files` access scope or `read_themes` access scope."
-    },
-    {
-      "field": "QueryRoot.files",
-      "reason": "Access denied for files field. Required access: `read_files` access scope, `read_themes` access scope or `read_images` access scope."
-    },
-    {
       "field": "QueryRoot.financeAppAccessPolicy",
       "reason": "Access denied for financeAppAccessPolicy field. Required access: User session and api client must be valid."
     },
@@ -27946,14 +28394,6 @@
     {
       "field": "QueryRoot.fulfillmentConstraintRules",
       "reason": "Access denied for fulfillmentConstraintRules field. Required access: `read_fulfillment_constraint_rules` access scope."
-    },
-    {
-      "field": "QueryRoot.fulfillmentOrder",
-      "reason": "Access denied for fulfillmentOrder field. Required access: `read_assigned_fulfillment_orders` access scope, `read_merchant_managed_fulfillment_orders` access scope, `read_third_party_fulfillment_orders` access scope or `read_marketplace_fulfillment_orders` access scope."
-    },
-    {
-      "field": "QueryRoot.fulfillmentOrders",
-      "reason": "Access denied for fulfillmentOrders field. Required access: `read_assigned_fulfillment_orders` access scope, `read_merchant_managed_fulfillment_orders` access scope, `read_third_party_fulfillment_orders` access scope, `read_marketplace_fulfillment_orders` access scope or `read_buyer_membership_orders` access scope."
     },
     {
       "field": "QueryRoot.giftCard",
@@ -27996,30 +28436,6 @@
       "reason": "Access denied for inventoryTransfers field. Required access: `read_inventory_transfers` access scope. Also: The user must have permission to view products."
     },
     {
-      "field": "QueryRoot.manualHoldsFulfillmentOrders",
-      "reason": "Access denied for manualHoldsFulfillmentOrders field."
-    },
-    {
-      "field": "QueryRoot.market",
-      "reason": "Access denied for market field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
-    },
-    {
-      "field": "QueryRoot.marketByGeography",
-      "reason": "Access denied for marketByGeography field. Required access: The user must have markets API access."
-    },
-    {
-      "field": "QueryRoot.marketLocalizableResources",
-      "reason": "Access denied for marketLocalizableResources field. Required access: `read_translations` access scope."
-    },
-    {
-      "field": "QueryRoot.marketRelationships",
-      "reason": "Access denied for marketRelationships field."
-    },
-    {
-      "field": "QueryRoot.marketRelationshipsStatus",
-      "reason": "Access denied for marketRelationshipsStatus field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
-    },
-    {
       "field": "QueryRoot.marketingActivities",
       "reason": "Access denied for marketingActivities field."
     },
@@ -28034,14 +28450,6 @@
     {
       "field": "QueryRoot.marketingEvents",
       "reason": "Access denied for marketingEvents field."
-    },
-    {
-      "field": "QueryRoot.markets",
-      "reason": "Access denied for markets field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
-    },
-    {
-      "field": "QueryRoot.marketsResolvedValues",
-      "reason": "Access denied for marketsResolvedValues field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
     },
     {
       "field": "QueryRoot.menu",
@@ -28096,10 +28504,6 @@
       "reason": "Access denied for pointOfSaleDevicePaymentSessions field. Required access: `read_cash_tracking` access scope."
     },
     {
-      "field": "QueryRoot.primaryMarket",
-      "reason": "Access denied for primaryMarket field. Required access: The user must have markets API access."
-    },
-    {
       "field": "QueryRoot.privacySettings",
       "reason": "Access denied for privacySettings field. Required access: `read_privacy_settings` access scope."
     },
@@ -28112,24 +28516,8 @@
       "reason": "Access denied for productFeeds field. Required access: `read_product_listings` access scope."
     },
     {
-      "field": "QueryRoot.publications",
-      "reason": "Access denied for publications field. Required access: `read_publications` access scope."
-    },
-    {
-      "field": "QueryRoot.publicationsCount",
-      "reason": "Access denied for publicationsCount field. Required access: `read_publications` access scope."
-    },
-    {
-      "field": "QueryRoot.publishedProductsCount",
-      "reason": "Access denied for publishedProductsCount field. Required access: `read_publications` access scope."
-    },
-    {
-      "field": "QueryRoot.return",
-      "reason": "Access denied for return field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
-    },
-    {
-      "field": "QueryRoot.returnCalculate",
-      "reason": "Access denied for returnCalculate field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
+      "field": "QueryRoot.productResourceFeedback",
+      "reason": "Access denied for productResourceFeedback field. Required access: `read_resource_feedbacks` access scope. Also: App must be configured to use the Storefront API or as a Sales Channel."
     },
     {
       "field": "QueryRoot.returnPolicyProfile",
@@ -28138,26 +28526,6 @@
     {
       "field": "QueryRoot.returnPolicyProfiles",
       "reason": "Access denied for returnPolicyProfiles field. Required access: `read_legal_policies` access scope."
-    },
-    {
-      "field": "QueryRoot.returnReasonDefinitions",
-      "reason": "Access denied for returnReasonDefinitions field. Required access: `read_returns` access scope."
-    },
-    {
-      "field": "QueryRoot.returnableFulfillment",
-      "reason": "Access denied for returnableFulfillment field. Required access: `read_orders` access scope, `read_marketplace_orders` access scope or `read_buyer_membership_orders` access scope. Also: Requires the `read_returns` access scope."
-    },
-    {
-      "field": "QueryRoot.returnableFulfillments",
-      "reason": "Access denied for returnableFulfillments field."
-    },
-    {
-      "field": "QueryRoot.reverseDelivery",
-      "reason": "Access denied for reverseDelivery field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
-    },
-    {
-      "field": "QueryRoot.reverseFulfillmentOrder",
-      "reason": "Access denied for reverseFulfillmentOrder field. Required access: `read_returns` access scope or `read_marketplace_returns` access scope."
     },
     {
       "field": "QueryRoot.rollout",
@@ -28212,6 +28580,10 @@
       "reason": "Access denied for subscriptionBillingAttempts field."
     },
     {
+      "field": "QueryRoot.subscriptionBillingCycle",
+      "reason": "Access denied for subscriptionBillingCycle field. Required access: the `read_own_subscription_contracts` or `write_own_subscription_contracts` scope."
+    },
+    {
       "field": "QueryRoot.subscriptionBillingCycleBulkResults",
       "reason": "Access denied for subscriptionBillingCycleBulkResults field."
     },
@@ -28240,10 +28612,6 @@
       "reason": "Access denied for theme field. Required access: `read_themes` access scope."
     },
     {
-      "field": "QueryRoot.translatableResources",
-      "reason": "Access denied for translatableResources field. Required access: `read_translations` access scope."
-    },
-    {
       "field": "QueryRoot.urlRedirect",
       "reason": "Access denied for urlRedirect field. Required access: `read_online_store_navigation` access scope."
     },
@@ -28269,63 +28637,27 @@
     },
     {
       "field": "QueryRoot.validations",
-      "reason": "Access denied for validations field. Required access: `read_validations` access scope."
+      "reason": "Access denied for validation field. Required access: `read_validations` access scope."
     },
     {
       "field": "QueryRoot.webPixel",
       "reason": "Access denied for webPixel field. Required access: `read_pixels` access scope."
     },
     {
-      "field": "QueryRoot.webPresences",
-      "reason": "Access denied for webPresences field. Required access: `read_markets` for queries and both `read_markets` as well as `write_markets` for mutations."
-    },
-    {
       "field": "AppInstallation.revenueAttributionRecords",
       "reason": "Access denied for revenueAttributionRecords field. Required access: Access allowed for apps with `app_attributions` scope using offline tokens only. This API is under a private program and is not available to all partners."
     },
     {
-      "field": "AppInstallation.channel",
-      "reason": "access denied"
-    },
-    {
-      "field": "AppInstallation.publication",
-      "reason": "access denied"
+      "field": "DiscountAutomaticBxgy.rollouts",
+      "reason": "Access denied for rollouts field."
     },
     {
       "field": "BusinessEntity.shopifyPaymentsAccount",
       "reason": "Access denied for shopifyPaymentsAccount field. Required access: the `read_shopify_payments` or the `read_shopify_payments_accounts` access scope."
     },
     {
-      "field": "Company.draftOrders",
-      "reason": "Access denied for draftOrders field."
-    },
-    {
       "field": "QueryRoot.appInstallations",
       "reason": "access denied"
-    },
-    {
-      "field": "QueryRoot.customerMergePreview",
-      "reason": "Access denied for customerMergePreview field. Required access: `read_customer_merge` access scope."
-    },
-    {
-      "field": "QueryRoot.productResourceFeedback",
-      "reason": "Access denied for productResourceFeedback field. Required access: `read_resource_feedbacks` access scope. Also: App must be configured to use the Storefront API or as a Sales Channel."
-    },
-    {
-      "field": "QueryRoot.productTags",
-      "reason": "no cost in breakdown"
-    },
-    {
-      "field": "QueryRoot.productTypes",
-      "reason": "no cost in breakdown"
-    },
-    {
-      "field": "QueryRoot.productVendors",
-      "reason": "no cost in breakdown"
-    },
-    {
-      "field": "QueryRoot.subscriptionBillingCycle",
-      "reason": "Access denied for subscriptionBillingCycle field. Required access: the `read_own_subscription_contracts` or `write_own_subscription_contracts` scope."
     }
   ]
 }

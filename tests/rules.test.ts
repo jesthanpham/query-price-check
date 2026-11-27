@@ -182,6 +182,13 @@ describe("MANUAL_COSTS: measured per-field costs", () => {
     // an alias doesn't change which field it is
     expect(cost(`{ n: productsCount { count } }`)).toBe(10);
   });
+  it("[SWEEP] top-level counts opened by the extra scopes cost 10", () => {
+    expect(cost(`{ draftOrdersCount { count } discountNodesCount { count } }`)).toBe(20);
+  });
+  it("connections of plain strings cost 2 at any size (fixtures/probes.json, stringConnections)", () => {
+    expect(cost(`{ productTags(first: 250) { nodes } }`)).toBe(2);
+    expect(cost(`{ products(first: 5) { nodes { id } } productTags(first: 100) { nodes } }`)).toBe(7);
+  });
   it("[ADVERSARIAL] deprecated totalTipReceived is money (0)", () => {
     expect(cost(`{ order(id: "1") { totalTipReceived { amount } } }`)).toBe(1);
   });

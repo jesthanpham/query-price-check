@@ -196,7 +196,8 @@ export const MANUAL_COSTS: Readonly<Record<string, number>> = {
  * while the same names deeper down cost 1 (Collection.productsCount, Company.ordersCount).
  * Adversarial query a02 found three; a probe then measured all 13 readable root Count
  * fields (fixtures/probes.json, rootCounts): 12 cost 10, pendingOrdersCount costs the
- * normal 1. The 8 the app can't read (blogsCount, draftOrdersCount, ...) are unmeasured.
+ * normal 1. [SWEEP] After more read scopes, the sweep measured 5 more, all 10. Still
+ * unmeasured: the few the app can't read (e.g. blogsCount, giftCardsCount).
  */
 export const ROOT_FIELD_COSTS: Readonly<Record<string, number>> = {
   abandonedCheckoutsCount: 10,
@@ -204,6 +205,12 @@ export const ROOT_FIELD_COSTS: Readonly<Record<string, number>> = {
   collectionsCount: 10,
   companiesCount: 10,
   customersCount: 10,
+  // [SWEEP] Readable after 14 more read scopes were approved (fixtures/sweep-new-scopes.json).
+  discountCodesCount: 10,
+  discountNodesCount: 10,
+  draftOrdersCount: 10,
+  publicationsCount: 10,
+  publishedProductsCount: 10,
   eventsCount: 10,
   locationsCount: 10,
   ordersCount: 10,

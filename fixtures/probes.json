@@ -49,5 +49,34 @@
       "publicationsCount",
       "urlRedirectsCount"
     ]
+  },
+  "stringConnections": {
+    "note": "Connections of plain strings (StringConnection), probed 2026-11-27 after the scopes sweep; requestedQueryCost only.",
+    "probes": [
+      {
+        "query": "{ productTags(first: 1) { nodes } }",
+        "requestedQueryCost": 2
+      },
+      {
+        "query": "{ productTags(first: 10) { nodes } }",
+        "requestedQueryCost": 2
+      },
+      {
+        "query": "{ productTypes(first: 250) { nodes } }",
+        "requestedQueryCost": 2
+      },
+      {
+        "query": "{ productVendors(first: 50) { edges { node cursor } pageInfo { hasNextPage } } }",
+        "requestedQueryCost": 2
+      },
+      {
+        "query": "{ discountTags(first: 25) { nodes } }",
+        "requestedQueryCost": 2
+      },
+      {
+        "query": "{ products(first: 5) { nodes { id } } productTags(first: 100) { nodes } }",
+        "requestedQueryCost": 7
+      }
+    ]
   }
 }
