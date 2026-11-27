@@ -1,8 +1,9 @@
 # How Shopify prices a GraphQL query, and how this tool predicts it
 
-> **2026-11-27, Admin API 2026-10.** 385 queries measured on a practice store. Rules tuned on
-> 238 training queries, then scored once on two held-out sets: 59/59 exact on queries over
+> **2026-11-27, Admin API 2026-10.** 485 queries measured on a practice store. Rules tuned on
+> 238 training queries, then scored once on each held-out set: 59/59 exact on queries over
 > known fields, and 81/88 (92%, with `--schema`) on a fresh set of unseen fields and page sizes.
+> After a field sweep measured 1,509 fields' own costs: 100/100 on a third held-out set.
 
 ## The problem
 
@@ -149,6 +150,7 @@ Two quirks also turned up. Shopify reports a connection's `definedCost` as `null
 |---|---|---|
 | Holdout 1 (59 queries, known fields) | 59/59 | n/a |
 | Fresh holdout (88 queries, unseen fields and sizes) | 76/88 (86%) | 81/88 (92%) |
+| Fresh2 holdout (100 queries, after the field sweep) | 100/100 | 100/100 |
 
 Every fresh miss was a per-field cost that Shopify sets by hand (for example
 `productComponentsCount` costs 10). The page-size formula predicted all 11 new page sizes
@@ -165,10 +167,11 @@ schema, which is one reason `--schema` exists.
 
 ## What's still unknown
 
-- Whether `floor(2 ln size)` is Shopify's actual formula. It matches all 21 page sizes measured
-  (10 in training and 11 new ones in the fresh holdout), but no document confirms it.
-- Manual costs on fields that were never measured. The fresh holdout found three (e.g.
-  `productComponentsCount: 10`), so there are surely more.
+- Whether `floor(2 ln size)` is Shopify's actual formula. It matches all 32 page sizes measured
+  (10 in training, then 11 new ones in each of the two fresh holdouts), but no document confirms it.
+- Manual costs on fields that were never measured. A field sweep (`scripts/sweep.ts`) measured
+  1,509 fields and found 130 non-default costs. Deprecated fields, fields that need arguments,
+  and fields outside the app's scopes weren't swept.
 - How `last` is sized, since it can't be measured without a real `before` cursor.
 - Interfaces, unions, variables and `@skip`/`@include` were checked by a handful of probes,
   not by a large corpus.

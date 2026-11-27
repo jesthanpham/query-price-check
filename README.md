@@ -6,9 +6,10 @@ goes over a budget you set.
 
 > **Accuracy (Admin API 2026-10):** on a fresh holdout of 88 queries that used field names
 > and page sizes the rules had never seen, `qpc` predicted Shopify's exact cost for
-> **81/88 (92%)** with `--schema`, and **76/88 (86%)** without it. On a first holdout of 59
-> queries over already-seen fields, it was exact on all 59. Every set was scored once; see
-> [RESULTS.md](RESULTS.md).
+> **81/88 (92%)** with `--schema`, and **76/88 (86%)** without it. A field sweep then measured
+> the own cost of all 1,509 fields the app can read. On a new held-out set of 100 queries
+> over those fields, it was exact on **100/100** in both modes. Every set was scored once;
+> see [RESULTS.md](RESULTS.md).
 
 ## Why
 
@@ -116,11 +117,15 @@ full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md)
 | Training: 238 queries, rules tuned here | 238/238 | 238/238 |
 | Holdout 1: 59 queries, same fields as training | **59/59** | n/a (built later) |
 | **Fresh holdout: 88 queries, unseen fields and page sizes** | **76/88 (86%)**, MAE 2.1 | **81/88 (92%)**, MAE 1.5 |
+| **Fresh2 holdout: 100 queries, new page sizes, fields from the sweep** | **100/100**, MAE 0 | **100/100**, MAE 0 |
 
 Measured 2026-11-27 on Admin API 2026-10. Every fresh-holdout miss was a field with a manual
-cost Shopify sets (e.g. `productComponentsCount` costs 10). Those were added to the rules
-afterwards and labelled as such. Details, caveats and confidence intervals are in
-[RESULTS.md](RESULTS.md).
+cost Shopify sets (e.g. `productComponentsCount` costs 10). To find the rest, a field sweep
+(`npm run sweep`) measured the own cost of 1,509 fields on 199 types and found 130 that differ
+from the defaults. All are now in `src/rules.ts`. Fresh2 was generated after that and scored
+once. Its 100% means the combining rules are exact once each field's cost is known. Fields
+outside the sweep (deprecated, needing arguments, or needing other scopes) can still surprise
+it. Details, caveats and confidence intervals are in [RESULTS.md](RESULTS.md).
 
 ## Limitations
 

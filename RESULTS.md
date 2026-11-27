@@ -11,10 +11,22 @@ store `benzdevstore.myshopify.com` (dev store, Basic plan). Every held-out set w
 | Training set (238 queries, rules tuned here) | 238/238 | 238/238 |
 | **Holdout 1** (59 queries; same fields and page sizes as training) | **59/59 (100%)**, MAE 0 | n/a (built later) |
 | **Fresh holdout** (88 queries; new fields and new page sizes) | **76/88 (86.4%)**, MAE 2.07 | **81/88 (92.0%)**, MAE 1.48 |
+| **Fresh2 holdout** (100 queries; new page sizes, after the field sweep) | **100/100 (100%)**, MAE 0 | **100/100 (100%)**, MAE 0 |
+| *Fresh2 with the pre-sweep rules (`2066e99`), for comparison* | *81/100* | *92/100* |
 
-The most honest single number is the **fresh holdout**: **92% exact (81/88)
-with the schema, 86% (76/88) without**, on queries using fields and page sizes the rules
-had never seen. Holdout 1's 100% is real but easier, because it only reuses known fields.
+What each number means:
+
+- **Fresh (92% / 86%)** tests the rules on fields **nobody had measured**. It is still the
+  honest number for "how well does it predict a field it has never seen".
+- **Fresh2 (100% / 100%)** came after a **field sweep** measured the own cost of 1,509 fields
+  (every field the app can read on 199 types; see below). Fresh2's queries were new, with 11
+  new page sizes and costs up to 747, but every field in them had been swept. So it shows that
+  **once each field's own cost is measured, the rules for combining them (connections, page
+  sizes, nesting) made no mistakes on 100 new queries**. It doesn't show prediction of fields
+  outside the sweep.
+- The pre-sweep rules scored 81/100 and 92/100 on fresh2 (they had never seen it, so this is
+  also held-out). Only the sweep's table entries changed between the two, so the sweep closed
+  the whole gap.
 
 MAE is mean absolute error in points. "Exact" means the prediction equals Shopify's
 `requestedQueryCost`.
@@ -29,6 +41,9 @@ MAE is mean absolute error in points. "Exact" means the prediction equals Shopif
 | Dropped | 55 (48 train, 7 holdout). Shopify rejects `last` unless `before` is also given ("using last without before is not supported"). They were kept in the corpus as-is, not rewritten after measuring. |
 | Fresh holdout | 100 queries from a schema-driven generator (`scripts/generate-fresh.ts`, seed 20261128), committed in `6777731` before measuring. Page sizes 4, 7, 8, 12, 30, 40, 60, 75, 120, 150, 200 (none in the original corpus), and every query has at least one field name the original corpus never used. |
 | Fresh measured | 88 of 100. 10 needed `read_publications` (a scope the app doesn't have), 1 was access-denied, and 1 hit a connection capped at `first: 20`. |
+| Field sweep | `scripts/sweep.ts`: 198 read-only queries, one per type reachable (up to 3 levels) from the 8 roots the app can read (`products`, `productVariants`, `collections`, `customers`, `orders`, `locations`, `inventoryItems`, `shop`). **1,509 fields measured**, 274 skipped: 193 deprecated, 54 need arguments, 27 access-denied (missing scopes). Every result and every skip, with its reason, is in `fixtures/sweep.json`. |
+| Fresh2 holdout | 100 queries from the same generator (`--set fresh2`, seed 20261206), committed in `f04f55f` before measuring. Page sizes 6, 9, 14, 18, 35, 45, 70, 90, 110, 175, 225 (in no earlier set). 101 field names no earlier query used. It skipped the fields the sweep found access-denied (which fields are *readable*, not what they cost). |
+| Fresh2 measured | 100 of 100. |
 
 ## How each score was obtained
 
@@ -43,6 +58,27 @@ MAE is mean absolute error in points. "Exact" means the prediction equals Shopif
    it was built after that set had been scored.
 4. **Fresh holdout**: generated and committed (`6777731`), then measured, then scored once
    in both modes with no uncommitted changes: 76/88 schema-free, 81/88 schema-aware.
+5. **Field sweep** (`53ea37b`): measured 1,509 fields' own costs. **130 differ from the
+   defaults.** They were encoded in `7de6a59` (tagged `[SWEEP]` in `src/rules.ts`), and a test
+   checks every swept field against the rules. Training and fresh stayed at 100%.
+6. **Fresh2**: generated and committed (`f04f55f`), measured, then scored once (`69fa5b6`)
+   with no changes in between: 100/100 in both modes.
+
+### What the sweep found (130 non-default costs out of 1,509)
+
+| Finding | Fields | Encoded as |
+|---|---|---|
+| Money (`MoneyBag` 86, `MoneyV2` 21) costs 0, with no exceptions | 107 | type rule (already there) |
+| `Weight` (4), `InventoryItemMeasurement`, `LocationAddress` cost 0 | 6 | type rule (already there) |
+| `CurrencyFormats`, `ShopAddress`, `PricingValue`, `DeliveryBrandedPromise`, `DeliveryMethodAdditionalInformation` cost 0 | 5 | type rule (new; each seen on one field) |
+| `Count` fields cost 10 (`Channel.marketsCount`, `Channel.productsCount`, `Order.transactionsCount`, `Publication.includedProductsCount`, `Product.productComponentsCount`), 0 (3 fields), or the usual 1 (16) | 8 | per `Type.field` |
+| Scalars that cost 1: `InventoryLevel.canDeactivate`, `InventoryLevel.deactivationAlert` (new), `Location.hasUnfulfilledOrders` | 3 | per `Type.field` |
+| `Customer.defaultAddress` costs 0, while other `MailingAddress` fields cost 1 | 1 | per `Type.field` (already there) |
+
+There's no simpler pattern behind them: 145 object types with no `id` still cost the usual 1.
+Without a schema, a field *name* gets a cost only if every swept field with that name agreed.
+`productsCount` (10 on Channel, 1 on Collection) and `refundSet` are left out for that reason.
+`address` stays 0 (Location) even though `BusinessEntity.address` costs 1.
 
 ### What the fresh misses had in common
 
@@ -84,13 +120,18 @@ be quoted as accuracy. The held-out fresh numbers are the ones in the headline t
   same structure as a training query (only scalar fields differ). It shows the rules handle
   new combinations of known fields. The fresh holdout is the real test of generalization.
 - **Manual costs are where the misses are.** Shopify sets some per-field costs that can only
-  be learned by measuring them. The schema-aware mode covers whole types (money, measurement),
-  but a new one-off like `productComponentsCount: 10` will be missed until measured.
-- **Small samples**: 59 and 88 queries. A 95% confidence interval for 81/88 is roughly 84–97%;
-  for 59/59 it's roughly 94–100%.
-- **Costs measured were small**: up to 65 points on holdout 1 and up to 173 on the fresh set.
-  Nothing near the 1,000 limit was measured; the over-limit example in `examples/` is a
-  prediction.
+  be learned by measuring them. The sweep measured every field the app can read within 3
+  levels of its roots. Not covered: deprecated fields (193), fields that need arguments (54),
+  fields the app's scopes can't read (27), types only reachable deeper or through unions, and
+  root fields outside the 8 swept roots. A one-off cost on one of those will be missed.
+- **Fresh2 isn't a test of unmeasured fields.** Every non-connection field in it was in the
+  sweep (699 of 1,032 field uses; the rest are `nodes`/`edges`/`node`/`pageInfo`).
+- **Five type rules rest on one field each** (`CurrencyFormats`, `ShopAddress`, ...).
+- **Small samples**: 59, 88 and 100 queries. A 95% confidence interval for 81/88 is roughly
+  84–97%; for 59/59 it's roughly 94–100%; for 100/100 it's roughly 96–100%.
+- **Costs measured were mostly small**: up to 65 points on holdout 1, 173 on fresh, and 747
+  on fresh2 (11 fresh2 queries cost more than 173). Nothing over the 1,000 limit was measured;
+  the over-limit example in `examples/` is a prediction.
 - **`last` is untested**, since Shopify requires `before` with it.
 - **Variables, `@skip`/`@include` and interface fragments** were checked only by the four
   probes, not by the corpus.
@@ -98,8 +139,11 @@ be quoted as accuracy. The held-out fresh numbers are the ones in the headline t
 
 ## Honesty notes
 
-- The split (`22276d8`) and the fresh set (`6777731`) were both committed before any of their
-  queries were measured.
+- The split (`22276d8`), the fresh set (`6777731`) and the fresh2 set (`f04f55f`) were all
+  committed before any of their queries were measured.
+- The sweep measures fields in isolation and never opened a fresh2 query. Fresh2 was generated
+  after the sweep, so its generator could use the sweep's list of access-denied fields. That
+  list is about scopes, not costs.
 - Rules were tuned only with `npm run compare`, which refuses holdout 1, and allows the fresh
   set only after it had been scored, with a warning printed. `npm run measure` prints costs
   only for training queries.

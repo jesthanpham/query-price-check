@@ -2,7 +2,8 @@
 
 One line per change to `src/rules.ts`: what was seen, which fixtures showed it (by hash
 from `fixtures/measured/`), and the rule chosen. Only training-set fixtures may be cited,
-except for `[FRESH]` entries, which cite the fresh holdout after it was scored once.
+except for `[FRESH]` entries, which cite the fresh holdout after it was scored once, and
+`[SWEEP]` entries, which cite the field sweep (`fixtures/sweep.json`).
 
 ## Starting point (2026-11-27, before any measurement)
 
@@ -102,3 +103,36 @@ added, since both apply to a Product. `node { ...on Product {...} ...on Collecti
 the larger branch (**3**). `combineChildCosts` now expands each type condition to its concrete
 types (with a schema) and takes the max over concrete types. A probe also confirmed that
 Shopify applies variable defaults (`@include(if: $v)` with default false: 6).
+
+## Field sweep (commits 53ea37b, 7de6a59)
+
+Rather than finding manual costs one at a time, `scripts/sweep.ts` measured them
+systematically. Each object type reachable from the app's read-scope roots (up to 3 levels)
+got one query that selected **every** field of that type callable without arguments, each
+as cheaply as possible (`title`, `featuredMedia { __typename }`,
+`variants(first: 1) { nodes { __typename } }`). Shopify's breakdown then gives each field's
+own `definedCost`. When Shopify said "Access denied for X field", X was logged and dropped,
+and the query was retried. 198 queries covered 199 types: 1,509 fields measured, 274 skipped
+(193 deprecated, 54 need arguments, 27 access-denied).
+
+- **130 non-default costs.** 107 money fields (all `MoneyBag`/`MoneyV2`, all 0, no
+  exceptions), 6 more already-known free types, 5 new free types, 8 `Count` fields that cost
+  10 or 0, 3 scalars that cost 1, and `Customer.defaultAddress` (0).
+- **No connection was special.** Every swept connection had `definedCost` null and an item
+  (`nodes`) cost of 1, matching rules 1 and 2 above.
+- **No hidden pattern.** Id-less objects aren't free in general: 145 cost 1 and 118 cost 0.
+- **Encoding.** A type rule (`TYPE_COSTS`) only where every swept field of that type agreed;
+  otherwise `Type.field` (`TYPE_FIELD_COSTS`). In the schema-free name table, a name was added
+  only if every swept field with that name had the same cost. `productsCount` and `refundSet`
+  were left out (they collide across types). `tests/schema.test.ts` checks every one of the
+  1,509 swept fields against the rules, and `tests/rules.test.ts` checks every name against
+  the sweep.
+- Train and fresh stayed at 238/238 and 88/88 in both modes.
+
+## Fresh2 holdout (commits f04f55f → 69fa5b6), scored once
+
+100 new queries (seed 20261206), page sizes 6, 9, 14, 18, 35, 45, 70, 90, 110, 175, 225, and
+costs up to 747. **100/100 in both modes.** The pre-sweep rules (`2066e99`) would have scored
+81/100 schema-free and 92/100 schema-aware. The page-size formula now matches 32 distinct
+sizes. Every non-connection field in fresh2 had been swept, so this checks how the rules
+combine measured fields, not how they handle unmeasured ones.
