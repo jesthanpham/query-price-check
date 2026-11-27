@@ -1,0 +1,118 @@
+{
+  "file": "corpus/handwritten/03-products-with-variants.graphql",
+  "hash": "60f9adcfe96e534a",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:40.207Z",
+  "query": "query ProductsWithVariants {\n  products(first: 10) {\n    nodes {\n      id\n      title\n      variants(first: 10) {\n        nodes {\n          id\n          sku\n          price\n          inventoryQuantity\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 30,
+  "actualQueryCost": 18,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "price"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryQuantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 7,
+      "requestedChildrenCost": 6
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 30,
+      "requestedChildrenCost": 7
+    }
+  ]
+}

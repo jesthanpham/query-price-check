@@ -1,0 +1,85 @@
+{
+  "file": "corpus/handwritten/01-shop-basics.graphql",
+  "hash": "b600962c3f21acf9",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:39.818Z",
+  "query": "query ShopBasics {\n  shop {\n    name\n    email\n    myshopifyDomain\n    currencyCode\n    primaryDomain {\n      host\n      url\n    }\n  }\n}\n",
+  "requestedQueryCost": 2,
+  "actualQueryCost": 2,
+  "fields": [
+    {
+      "path": [
+        "shop",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop",
+        "email"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop",
+        "myshopifyDomain"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop",
+        "currencyCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop",
+        "primaryDomain",
+        "host"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop",
+        "primaryDomain",
+        "url"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop",
+        "primaryDomain"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

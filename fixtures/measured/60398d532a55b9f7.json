@@ -1,0 +1,59 @@
+{
+  "file": "corpus/handwritten/29-big-page.graphql",
+  "hash": "60398d532a55b9f7",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:44.406Z",
+  "query": "query BigPage {\n  products(first: 250) {\n    nodes {\n      id\n      handle\n      updatedAt\n    }\n  }\n}\n",
+  "requestedQueryCost": 13,
+  "actualQueryCost": 3,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "handle"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "updatedAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 13,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

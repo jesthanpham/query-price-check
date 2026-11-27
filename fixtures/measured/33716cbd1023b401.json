@@ -1,0 +1,144 @@
+{
+  "file": "corpus/handwritten/32-variant-metafields.graphql",
+  "hash": "33716cbd1023b401",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:45.030Z",
+  "query": "query VariantMetafields {\n  productVariants(first: 20) {\n    nodes {\n      id\n      metafields(first: 3) {\n        nodes {\n          key\n          value\n        }\n      }\n      inventoryItem {\n        inventoryLevels(first: 2) {\n          nodes {\n            location {\n              name\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 52,
+  "actualQueryCost": 47,
+  "fields": [
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "metafields",
+        "nodes",
+        "key"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "metafields",
+        "nodes",
+        "value"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "metafields",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "metafields"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem",
+        "inventoryLevels",
+        "nodes",
+        "location",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem",
+        "inventoryLevels",
+        "nodes",
+        "location"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem",
+        "inventoryLevels",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem",
+        "inventoryLevels"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 4,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 4
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 9
+    },
+    {
+      "path": [
+        "productVariants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 52,
+      "requestedChildrenCost": 10
+    }
+  ]
+}

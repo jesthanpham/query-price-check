@@ -1,0 +1,119 @@
+{
+  "file": "corpus/handwritten/12-collection-products.graphql",
+  "hash": "6746e682a57fc74e",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:41.750Z",
+  "query": "query CollectionProducts {\n  collections(first: 5) {\n    nodes {\n      id\n      title\n      products(first: 20) {\n        nodes {\n          id\n          title\n          featuredMedia {\n            alt\n          }\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 41,
+  "actualQueryCost": 13,
+  "fields": [
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "featuredMedia",
+        "alt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes",
+        "featuredMedia"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 12,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "collections",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 13,
+      "requestedChildrenCost": 12
+    },
+    {
+      "path": [
+        "collections"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 41,
+      "requestedChildrenCost": 13
+    }
+  ]
+}

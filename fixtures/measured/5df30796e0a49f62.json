@@ -1,0 +1,86 @@
+{
+  "file": "corpus/handwritten/20-aliases.graphql",
+  "hash": "5df30796e0a49f62",
+  "set": "holdout",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:56.909Z",
+  "query": "query Aliases {\n  active: products(first: 10, query: \"status:active\") {\n    nodes {\n      id\n      title\n    }\n  }\n  drafts: products(first: 10, query: \"status:draft\") {\n    nodes {\n      id\n      title\n    }\n  }\n}\n",
+  "requestedQueryCost": 12,
+  "actualQueryCost": 9,
+  "fields": [
+    {
+      "path": [
+        "active",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "active",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "active",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "active"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "drafts",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "drafts",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "drafts",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "drafts"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

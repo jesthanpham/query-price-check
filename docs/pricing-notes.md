@@ -22,6 +22,17 @@ from `fixtures/measured/`), and the rule chosen. Only training-set fixtures may 
 
 Docs page: <https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits> (read 2026-11-27).
 
+## Facts learned while measuring (2026-11-27, API 2026-10)
+
+- **`last` needs `before`.** Shopify rejects any connection with `last:` but no `before:`
+  ("using last without before is not supported"). 55 corpus queries were dropped for this.
+  The `last` rule is unchanged, but it can't be checked against a cursor-free query.
+- **`definedCost` can be `null`** in Shopify's debug breakdown, e.g. on the connection in
+  train fixture `481852b1de883958`. `parseCost` and `compareFields` now accept that and compare
+  only totals for those fields.
+- The `Shopify-GraphQL-Cost-Debug: 1` header works: all 297 measured responses had a
+  per-field breakdown.
+
 ## Changes
 
 _None yet. Add entries like:_

@@ -1,0 +1,187 @@
+{
+  "file": "corpus/handwritten/19-fragments.graphql",
+  "hash": "55f50741390f4ad5",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:43.290Z",
+  "query": "query WithFragments {\n  products(first: 10) {\n    nodes {\n      ...ProductSummary\n      variants(first: 5) {\n        nodes {\n          ...VariantSummary\n        }\n      }\n    }\n  }\n}\n\nfragment ProductSummary on Product {\n  id\n  title\n  handle\n  priceRangeV2 {\n    minVariantPrice {\n      amount\n    }\n  }\n}\n\nfragment VariantSummary on ProductVariant {\n  id\n  sku\n  price\n  inventoryItem {\n    id\n    tracked\n  }\n}\n",
+  "requestedQueryCost": 42,
+  "actualQueryCost": 30,
+  "fields": [
+    {
+      "path": [
+        "products",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "handle"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "priceRangeV2",
+        "minVariantPrice",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "priceRangeV2",
+        "minVariantPrice"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "priceRangeV2"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "price"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryItem",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryItem",
+        "tracked"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes",
+        "inventoryItem"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "products",
+        "nodes",
+        "variants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 8,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "products",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 10,
+      "requestedChildrenCost": 9
+    },
+    {
+      "path": [
+        "products"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 42,
+      "requestedChildrenCost": 10
+    }
+  ]
+}

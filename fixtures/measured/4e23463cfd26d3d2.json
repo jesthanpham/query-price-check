@@ -1,0 +1,124 @@
+{
+  "file": "corpus/handwritten/06-recent-orders.graphql",
+  "hash": "4e23463cfd26d3d2",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:40.838Z",
+  "query": "query RecentOrders {\n  orders(first: 25, reverse: true) {\n    nodes {\n      id\n      name\n      createdAt\n      displayFinancialStatus\n      displayFulfillmentStatus\n      totalPriceSet {\n        shopMoney {\n          amount\n          currencyCode\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 8,
+  "actualQueryCost": 8,
+  "fields": [
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "createdAt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "displayFinancialStatus"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "displayFulfillmentStatus"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "totalPriceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "totalPriceSet",
+        "shopMoney",
+        "currencyCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "totalPriceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes",
+        "totalPriceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 8,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

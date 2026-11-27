@@ -1,0 +1,184 @@
+{
+  "file": "corpus/handwritten/07-orders-with-line-items.graphql",
+  "hash": "1610d8db7b4634be",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:41.015Z",
+  "query": "query OrdersWithLineItems {\n  orders(first: 10) {\n    edges {\n      node {\n        id\n        name\n        lineItems(first: 20) {\n          edges {\n            node {\n              id\n              title\n              quantity\n              originalUnitPriceSet {\n                shopMoney {\n                  amount\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 34,
+  "actualQueryCost": 2,
+  "fields": [
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges",
+        "node",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges",
+        "node",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges",
+        "node",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges",
+        "node",
+        "originalUnitPriceSet",
+        "shopMoney",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges",
+        "node",
+        "originalUnitPriceSet",
+        "shopMoney"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges",
+        "node",
+        "originalUnitPriceSet"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node",
+        "lineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 7,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "orders",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 8,
+      "requestedChildrenCost": 7
+    },
+    {
+      "path": [
+        "orders",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 8,
+      "requestedChildrenCost": 8
+    },
+    {
+      "path": [
+        "orders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 34,
+      "requestedChildrenCost": 8
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "file": "corpus/handwritten/27-dashboard.graphql",
+  "hash": "173c0db4cfd42382",
+  "set": "holdout",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:57.647Z",
+  "query": "# A typical app dashboard: several small lists in one request.\nquery Dashboard {\n  shop {\n    name\n  }\n  recentOrders: orders(first: 5, reverse: true) {\n    nodes {\n      id\n      name\n    }\n  }\n  newCustomers: customers(first: 5, reverse: true) {\n    nodes {\n      id\n      displayName\n    }\n  }\n  lowStock: products(first: 5, query: \"inventory_total:<5\") {\n    nodes {\n      id\n      title\n      totalInventory\n    }\n  }\n}\n",
+  "requestedQueryCost": 16,
+  "actualQueryCost": 14,
+  "fields": [
+    {
+      "path": [
+        "shop",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "shop"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "recentOrders",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "recentOrders",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "recentOrders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "recentOrders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "newCustomers",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "newCustomers",
+        "nodes",
+        "displayName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "newCustomers",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "newCustomers"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "lowStock",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "lowStock",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "lowStock",
+        "nodes",
+        "totalInventory"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "lowStock",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "lowStock"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

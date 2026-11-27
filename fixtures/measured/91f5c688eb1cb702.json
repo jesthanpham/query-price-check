@@ -1,0 +1,157 @@
+{
+  "file": "corpus/handwritten/10-customer-with-orders.graphql",
+  "hash": "91f5c688eb1cb702",
+  "set": "holdout",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:56.725Z",
+  "query": "query CustomerWithOrders {\n  customer(id: \"gid://shopify/Customer/1\") {\n    id\n    displayName\n    defaultAddress {\n      city\n      country\n    }\n    orders(first: 10) {\n      nodes {\n        id\n        name\n        lineItems(first: 5) {\n          nodes {\n            title\n            quantity\n          }\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 27,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "customer",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "displayName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "defaultAddress",
+        "city"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "defaultAddress",
+        "country"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "defaultAddress"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "orders",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "orders",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "orders",
+        "nodes",
+        "lineItems",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customer",
+        "orders",
+        "nodes",
+        "lineItems"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "customer",
+        "orders",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 6,
+      "requestedChildrenCost": 5
+    },
+    {
+      "path": [
+        "customer",
+        "orders"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 26,
+      "requestedChildrenCost": 6
+    },
+    {
+      "path": [
+        "customer"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 27,
+      "requestedChildrenCost": 26
+    }
+  ]
+}

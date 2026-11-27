@@ -1,0 +1,57 @@
+{
+  "file": "corpus/handwritten/24-nodes-by-ids.graphql",
+  "hash": "ee74823f000de312",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:43.837Z",
+  "query": "query NodesByIds {\n  nodes(ids: [\"gid://shopify/Product/1\", \"gid://shopify/Product/2\", \"gid://shopify/Product/3\"]) {\n    id\n    ... on Product {\n      title\n      featuredMedia {\n        alt\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 2,
+  "actualQueryCost": 1,
+  "fields": [
+    {
+      "path": [
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "nodes",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "nodes",
+        "featuredMedia",
+        "alt"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "nodes",
+        "featuredMedia"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 2,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

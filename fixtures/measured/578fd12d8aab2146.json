@@ -1,0 +1,111 @@
+{
+  "file": "corpus/handwritten/09-customers.graphql",
+  "hash": "578fd12d8aab2146",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:41.366Z",
+  "query": "query Customers {\n  customers(first: 50) {\n    nodes {\n      id\n      displayName\n      firstName\n      lastName\n      numberOfOrders\n      amountSpent {\n        amount\n        currencyCode\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 9,
+  "actualQueryCost": 3,
+  "fields": [
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "displayName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "firstName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "lastName"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "numberOfOrders"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "amountSpent",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "amountSpent",
+        "currencyCode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes",
+        "amountSpent"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "customers"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 9,
+      "requestedChildrenCost": 1
+    }
+  ]
+}

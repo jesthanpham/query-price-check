@@ -1,0 +1,442 @@
+[
+  {
+    "file": "corpus/generated/q0002.graphql",
+    "hash": "d05334874f9c6c5b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0006.graphql",
+    "hash": "3aa7197fde307fd1",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0026.graphql",
+    "hash": "8c328c9b8dc56908",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0038.graphql",
+    "hash": "25504e31aa505a7b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0041.graphql",
+    "hash": "936bd96b66dddfea",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0043.graphql",
+    "hash": "0eb8e01a7f963508",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0060.graphql",
+    "hash": "0892049a535e6f20",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0065.graphql",
+    "hash": "1e4a9fa325350335",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0068.graphql",
+    "hash": "2c4f2bfd3d0e43b6",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0081.graphql",
+    "hash": "26450f79f1605013",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0086.graphql",
+    "hash": "fd0a8dcabe31bfdd",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0092.graphql",
+    "hash": "42d365d19119494a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0094.graphql",
+    "hash": "8554f0b2de74a94e",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0101.graphql",
+    "hash": "7b3372a175ddc99f",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0105.graphql",
+    "hash": "6ce29519bd448d19",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0114.graphql",
+    "hash": "2d5e14b0eeef7ba5",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0118.graphql",
+    "hash": "1ac8b968d07f8052",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0124.graphql",
+    "hash": "255a44ff2e2ce6d3",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0125.graphql",
+    "hash": "fd7013fa4a2b2a33",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0130.graphql",
+    "hash": "2dae1696a52adbcc",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0154.graphql",
+    "hash": "800a645669bfc093",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0168.graphql",
+    "hash": "709b669b36aa5465",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0174.graphql",
+    "hash": "c288c011a94a3e7c",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0176.graphql",
+    "hash": "22cb9a551edcb867",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0182.graphql",
+    "hash": "fffb4ac8fd894a5f",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0184.graphql",
+    "hash": "d3796b67e24b99e3",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0186.graphql",
+    "hash": "97ef8578a5deda3a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0192.graphql",
+    "hash": "029f0f6206eacede",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0194.graphql",
+    "hash": "6c392808c8eb84c3",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0202.graphql",
+    "hash": "99042f47cf1e2194",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0204.graphql",
+    "hash": "48d84ca69216d7e4",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0219.graphql",
+    "hash": "064e5e97440bff6b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0229.graphql",
+    "hash": "6ee20f15dc5f5e83",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0232.graphql",
+    "hash": "7965cc65a029917a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0236.graphql",
+    "hash": "a39aee8d77a0eb1b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0240.graphql",
+    "hash": "ee75c9e441a384d5",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0241.graphql",
+    "hash": "acc3eb8a17060f41",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0247.graphql",
+    "hash": "f154334dc7aa7463",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0248.graphql",
+    "hash": "5ef9a66e0cbbdfcd",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0265.graphql",
+    "hash": "0b3cd364582a1cb8",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0278.graphql",
+    "hash": "76c1ee098d98a496",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0288.graphql",
+    "hash": "1dab759ba57fd402",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0297.graphql",
+    "hash": "b0fac8280759d282",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0308.graphql",
+    "hash": "3181d1353ef7a2b8",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0309.graphql",
+    "hash": "cfea32e76628a176",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0310.graphql",
+    "hash": "fd58095fce407f24",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0317.graphql",
+    "hash": "4234d85703a1f603",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/handwritten/22-last-nested.graphql",
+    "hash": "3220da44fc7927ea",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0099.graphql",
+    "hash": "bc11dc1bfe50864e",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0175.graphql",
+    "hash": "c35ffa975f7d7fb3",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0187.graphql",
+    "hash": "d302bd9da52bd19e",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0234.graphql",
+    "hash": "6545bfd7878a5d18",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0252.graphql",
+    "hash": "e9311f27acd02080",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/generated/q0267.graphql",
+    "hash": "be3cd7e55866e155",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  },
+  {
+    "file": "corpus/handwritten/21-last-instead-of-first.graphql",
+    "hash": "a8e424a7e404fbd3",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "using last without before is not supported"
+    ]
+  }
+]

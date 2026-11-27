@@ -1,0 +1,135 @@
+{
+  "file": "corpus/handwritten/25-product-variants-root.graphql",
+  "hash": "c82f19786c337e06",
+  "set": "holdout",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:57.429Z",
+  "query": "query ProductVariants {\n  productVariants(first: 50) {\n    nodes {\n      id\n      sku\n      barcode\n      product {\n        id\n        title\n      }\n      inventoryItem {\n        id\n        unitCost {\n          amount\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 23,
+  "actualQueryCost": 13,
+  "fields": [
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "barcode"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "product",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "product",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "product"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem",
+        "unitCost",
+        "amount"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem",
+        "unitCost"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes",
+        "inventoryItem"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "productVariants",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "productVariants"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 23,
+      "requestedChildrenCost": 3
+    }
+  ]
+}

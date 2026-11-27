@@ -1,0 +1,130 @@
+{
+  "file": "corpus/handwritten/30-collection-metafields-and-seo.graphql",
+  "hash": "ee81b0c13fef8cda",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:44.661Z",
+  "query": "query CollectionMetafields {\n  collections(first: 10) {\n    nodes {\n      id\n      seo {\n        title\n        description\n      }\n      metafields(first: 5) {\n        edges {\n          node {\n            key\n            value\n          }\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 30,
+  "actualQueryCost": 8,
+  "fields": [
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "seo",
+        "title"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "seo",
+        "description"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "seo"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "metafields",
+        "edges",
+        "node",
+        "key"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "metafields",
+        "edges",
+        "node",
+        "value"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "metafields",
+        "edges",
+        "node"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "metafields",
+        "edges"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "collections",
+        "nodes",
+        "metafields"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 5,
+      "requestedChildrenCost": 1
+    },
+    {
+      "path": [
+        "collections",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 7,
+      "requestedChildrenCost": 6
+    },
+    {
+      "path": [
+        "collections"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 30,
+      "requestedChildrenCost": 7
+    }
+  ]
+}

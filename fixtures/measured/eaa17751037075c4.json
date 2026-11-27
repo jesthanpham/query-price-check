@@ -1,0 +1,158 @@
+{
+  "file": "corpus/handwritten/13-inventory-levels.graphql",
+  "hash": "eaa17751037075c4",
+  "set": "train",
+  "apiVersion": "2026-10",
+  "measuredAt": "2026-11-27T16:31:42.040Z",
+  "query": "query InventoryLevels {\n  locations(first: 5) {\n    nodes {\n      id\n      name\n      inventoryLevels(first: 50) {\n        nodes {\n          id\n          quantities(names: [\"available\", \"on_hand\"]) {\n            name\n            quantity\n          }\n          item {\n            id\n            sku\n          }\n        }\n      }\n    }\n  }\n}\n",
+  "requestedQueryCost": 74,
+  "actualQueryCost": 12,
+  "fields": [
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "quantities",
+        "name"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "quantities",
+        "quantity"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "quantities"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "item",
+        "id"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "item",
+        "sku"
+      ],
+      "definedCost": 0,
+      "requestedTotalCost": 0,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes",
+        "item"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 1,
+      "requestedChildrenCost": 0
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 3,
+      "requestedChildrenCost": 2
+    },
+    {
+      "path": [
+        "locations",
+        "nodes",
+        "inventoryLevels"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 23,
+      "requestedChildrenCost": 3
+    },
+    {
+      "path": [
+        "locations",
+        "nodes"
+      ],
+      "definedCost": 1,
+      "requestedTotalCost": 24,
+      "requestedChildrenCost": 23
+    },
+    {
+      "path": [
+        "locations"
+      ],
+      "definedCost": null,
+      "requestedTotalCost": 74,
+      "requestedChildrenCost": 24
+    }
+  ]
+}
