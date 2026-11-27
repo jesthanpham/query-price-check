@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Inventory__GetLocations.graphql
+{ locations(first: 20, includeLegacy: true) { pageInfo { hasNextPage endCursor } nodes { legacyResourceId isActive isPrimary name fulfillmentService { id callbackUrl }}}}

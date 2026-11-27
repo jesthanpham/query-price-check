@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Fulfillments__GetNextOpenFulfillmentOrderLines.graphql
+{fulfillmentOrder(id: "gid://shopify/FulfillmentOrder/1") {lineItems(first: 25) {pageInfo {hasNextPage} edges {cursor node {id totalQuantity remainingQuantity lineItem {id product {legacyResourceId} variant {legacyResourceId}}}}}}}

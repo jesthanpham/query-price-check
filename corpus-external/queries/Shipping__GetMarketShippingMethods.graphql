@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Shipping__GetMarketShippingMethods.graphql
+{ markets(first: 25) { pageInfo { hasNextPage } edges { cursor node { delivery { shipping { isEnabled optionDefinitions(first: 50, active: true) { edges { node { isActive ... on DeliveryFlatRateOptionDefinition { name } ... on DeliveryValueBasedOptionDefinition { name } ... on DeliveryWeightBasedOptionDefinition { name } } } } } } } } } }

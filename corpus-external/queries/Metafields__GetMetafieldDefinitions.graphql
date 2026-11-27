@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Metafields__GetMetafieldDefinitions.graphql
+{ metafieldDefinitions(ownerType: PRODUCT, first: 50) { edges { node { namespace key type { name } } } } }

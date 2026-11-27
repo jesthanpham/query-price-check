@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Payments__GetDisputeById.graphql
+{ shopifyPaymentsAccount { disputes(first: 1, query: "id:1") { nodes { amount { amount currencyCode } reasonDetails { networkReasonCode reason } order { id } evidenceDueBy evidenceSentOn finalizedOn id status type } } } }

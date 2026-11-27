@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetProductById.graphql
+{product(id: "gid://shopify/Product/1") {createdAt updatedAt hasOnlyDefaultVariant description(truncateAt: 250) descriptionHtml onlineStorePreviewUrl onlineStoreUrl productType status tags title vendor seo{description, title} metafields(first: 50) {edges {node {id namespace type legacyResourceId key value}}}}}

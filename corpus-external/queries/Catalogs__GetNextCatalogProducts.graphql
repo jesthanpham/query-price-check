@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Catalogs__GetNextCatalogProducts.graphql
+{catalog(id: "gid://shopify/Catalog/1"){ id priceList { currency } publication { id products(first: 250) { edges { cursor node { id }} pageInfo { hasNextPage }}}}}

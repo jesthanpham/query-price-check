@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Fulfillments__GetFulfillmentOrderIds.graphql
+{order (id: "gid://shopify/Order/1") { fulfillmentOrders (first: 250) { pageInfo { endCursor hasNextPage } nodes { id }}}}

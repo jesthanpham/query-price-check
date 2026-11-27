@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Shipping__GetDeliveryMethods.graphql
+{ deliveryProfile(id: "gid://shopify/DeliveryProfile/1") { profileLocationGroups(locationGroupId: "gid://shopify/DeliveryLocationGroup/1") { locationGroupZones(first: 20) { pageInfo { hasNextPage } edges { cursor node { methodDefinitions(first: 50) { edges { node { active name } } } } } } } } }

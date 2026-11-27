@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Shipping__GetDeliveryProfiles.graphql
+{ deliveryProfiles(first: 50) { pageInfo { hasNextPage } edges { cursor node { id } } } }

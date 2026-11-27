@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Catalogs__GetCatalogMarkets.graphql
+{ catalog (id: "gid://shopify/Catalog/1") { id title ... on MarketCatalog { markets(first: 5) { pageInfo { hasNextPage } edges { cursor node { id name }}}}}}

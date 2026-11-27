@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Inventory__GetLocation.graphql
+{ location(id: "gid://shopify/Location/1") { fulfillmentService { id callbackUrl } } }

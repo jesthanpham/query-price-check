@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetProductOptions.graphql
+{product(id: "gid://shopify/Product/1") {id title options {id name}}}

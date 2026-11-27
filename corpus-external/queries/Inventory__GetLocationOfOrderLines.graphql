@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Inventory__GetLocationOfOrderLines.graphql
+{order(id: "gid://shopify/Order/1"){lineItems(first: 50){edges{node{id fulfillmentService{location{legacyResourceId}}}}}}}

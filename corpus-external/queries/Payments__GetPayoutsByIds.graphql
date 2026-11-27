@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Payments__GetPayoutsByIds.graphql
+{ shopifyPaymentsAccount { payouts(first: 200, query: "id:1") { nodes { id status } } } }

@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetVariantImage.graphql
+{ productVariant(id: "gid://shopify/ProductVariant/1") { media(first:1) { edges {node { id }}}}}

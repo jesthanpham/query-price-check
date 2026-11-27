@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Catalogs__GetMarketCatalogs.graphql
+{ catalogs (first:25, type: MARKET, query: "status:ACTIVE"){ pageInfo{ hasNextPage } edges { cursor node { id title priceList { currency }}}}}

@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__FindVariantByBarcode.graphql
+{productVariants(query: "barcode:1", first: 1) { edges { node { legacyResourceId product { legacyResourceId }}}}}

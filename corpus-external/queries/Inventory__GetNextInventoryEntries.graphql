@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Inventory__GetNextInventoryEntries.graphql
+{location(id:"gid://shopify/Location/1"){inventoryLevels(first:100){pageInfo{hasNextPage} edges{cursor node{id quantities(names: "available") {quantity} item{id variant{id product{id}}}}}}}}

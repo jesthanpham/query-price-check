@@ -1,0 +1,580 @@
+{
+  "seed": "external: github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT)",
+  "holdoutFraction": 1,
+  "createdAt": "2026-11-27T20:57:02.568Z",
+  "counts": {
+    "external": 114
+  },
+  "queries": [
+    {
+      "file": "corpus-external/queries/Base__GetApiKey.graphql",
+      "hash": "c628fb78fb7d70fc",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Base__GetNextSalesChannels.graphql",
+      "hash": "72bffbdd5c5dd813",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Base__GetNextStaffMembers.graphql",
+      "hash": "8b6e8dffdb7a3058",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Base__GetSalesChannels.graphql",
+      "hash": "72bffbdd5c5dd813",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Base__GetStaffMembers.graphql",
+      "hash": "8b6e8dffdb7a3058",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Base__GetTranslResource.graphql",
+      "hash": "6c6e6dc2370834e3",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Base__ShopLocales.graphql",
+      "hash": "0ac721fb68cb899a",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/BulkOperations__GetBulkOperation.graphql",
+      "hash": "b2029d9a634d6408",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogMarkets.graphql",
+      "hash": "0dcd5b0f5f649b08",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogPrices.graphql",
+      "hash": "b397d4ebfbfaa3eb",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogProducts.graphql",
+      "hash": "24caf67530bb20ee",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetCatalogs.graphql",
+      "hash": "6598805d9fa10d0a",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetMarketCatalogs.graphql",
+      "hash": "236bb73cf3165a25",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetNextCatalogMarkets.graphql",
+      "hash": "0dcd5b0f5f649b08",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetNextCatalogPrices.graphql",
+      "hash": "b397d4ebfbfaa3eb",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetNextCatalogProducts.graphql",
+      "hash": "24caf67530bb20ee",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetNextCatalogs.graphql",
+      "hash": "6598805d9fa10d0a",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Catalogs__GetNextMarketCatalogs.graphql",
+      "hash": "236bb73cf3165a25",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetCompany.graphql",
+      "hash": "e2f9c68ac7f6d440",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetCompanyIds.graphql",
+      "hash": "c11f2593ce60cfe4",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetCompanyLocation.graphql",
+      "hash": "ae32ca2a1d51bc94",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetCompanyLocations.graphql",
+      "hash": "55906358b5c99a8c",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetNextCompanyIds.graphql",
+      "hash": "c11f2593ce60cfe4",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Companies__GetNextCompanyLocations.graphql",
+      "hash": "f2ef333d34bc4790",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Customers__FindCustomerIdByEMail.graphql",
+      "hash": "281ae6fa01db21cd",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Customers__FindCustomerIdByPhone.graphql",
+      "hash": "075f05da520969df",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Customers__GetAllCustomerIds.graphql",
+      "hash": "27cf7ffa1a17a4e6",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Customers__GetCustomer.graphql",
+      "hash": "6be6781aec284e4f",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Customers__GetCustomerIds.graphql",
+      "hash": "59dadb2c1565439b",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Customers__GetNextAllCustomerIds.graphql",
+      "hash": "27cf7ffa1a17a4e6",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Customers__GetNextCustomerIds.graphql",
+      "hash": "59dadb2c1565439b",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetAssignedFulfillmentOrders.graphql",
+      "hash": "d5c627f11e6c995c",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetFulfillmentOrderIds.graphql",
+      "hash": "dfe345deac03741d",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetFulfillmentOrdersFromOrder.graphql",
+      "hash": "ed520f2698cac98c",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetNextAssignedFulfillmentOrders.graphql",
+      "hash": "d5c627f11e6c995c",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetNextFulfillmentOrderIds.graphql",
+      "hash": "dfe345deac03741d",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetNextFulfillmentOrdersFromOrder.graphql",
+      "hash": "ed520f2698cac98c",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetNextOpenFulfillmentOrderLines.graphql",
+      "hash": "7d69528228fb6dfd",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__GetOpenFulfillmentOrderLines.graphql",
+      "hash": "7d69528228fb6dfd",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Fulfillments__HasFulfillmentService.graphql",
+      "hash": "687799bde08721e2",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetInventoryEntries.graphql",
+      "hash": "3ef101fb8147319f",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetLocation.graphql",
+      "hash": "da7709ad1eed26f0",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetLocationGroups.graphql",
+      "hash": "d87a0aad3ee99902",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetLocationOfOrderLines.graphql",
+      "hash": "8761189ea564aaa1",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetLocations.graphql",
+      "hash": "e2273d2b25b311c2",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetNextInventoryEntries.graphql",
+      "hash": "3ef101fb8147319f",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Inventory__GetNextLocations.graphql",
+      "hash": "e2273d2b25b311c2",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Metafields__CompanyMetafieldIds.graphql",
+      "hash": "a095087ceee2336c",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Metafields__CustomerMetafieldIds.graphql",
+      "hash": "83c9a3270343ae14",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Metafields__GetMetafieldDefinitions.graphql",
+      "hash": "5d434a132907b516",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Metafields__ProductMetafieldIds.graphql",
+      "hash": "b4266196bf843694",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Metafields__VariantMetafieldIds.graphql",
+      "hash": "bc97005ca39f172e",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOpenOrdersToImport.graphql",
+      "hash": "cc14b3871765eacd",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOrderExchangeLineItems.graphql",
+      "hash": "042f4a790d625bdb",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOrderFulfillmentLines.graphql",
+      "hash": "4d22cb912e597510",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOrderLines.graphql",
+      "hash": "ceb3bc5181903e1b",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetNextOrdersToImport.graphql",
+      "hash": "cf0c5a7ef2371cda",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetOpenOrdersToImport.graphql",
+      "hash": "34f259cf10bcd185",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetOrderExchangeLineItems.graphql",
+      "hash": "042f4a790d625bdb",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetOrderFulfillment.graphql",
+      "hash": "6ab18e48312b8b1f",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetOrderLines.graphql",
+      "hash": "ceb3bc5181903e1b",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__GetOrdersToImport.graphql",
+      "hash": "cf0c5a7ef2371cda",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Orders__OrderRisks.graphql",
+      "hash": "37d06baf6ed79397",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetDisputeById.graphql",
+      "hash": "2a3516ab9a24edd6",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetDisputes.graphql",
+      "hash": "3f5f07325875f7eb",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetNextDisputes.graphql",
+      "hash": "3f5f07325875f7eb",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetNextPaymentTransactions.graphql",
+      "hash": "a433ecdaf8e922f2",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetNextPayouts.graphql",
+      "hash": "57bd536a9343db67",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetOrderTransactions.graphql",
+      "hash": "3587bb47f0610e15",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetPaymTransByIds.graphql",
+      "hash": "2f00aadf2e48b7e4",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetPaymentTerms.graphql",
+      "hash": "099fa4799fefd206",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetPaymentTransactions.graphql",
+      "hash": "a433ecdaf8e922f2",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetPayouts.graphql",
+      "hash": "57bd536a9343db67",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Payments__GetPayoutsByIds.graphql",
+      "hash": "1cadb49bf60fdf6a",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__FindVariantByBarcode.graphql",
+      "hash": "4d73bf117d88cbe4",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__FindVariantBySKU.graphql",
+      "hash": "cba995c97fb4f8a9",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetCustomProductCollections.graphql",
+      "hash": "fe3a90f71723cba8",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetNextCustomProductCollections.graphql",
+      "hash": "fe3a90f71723cba8",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetNextProductIds.graphql",
+      "hash": "7bc1050bd155c000",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetNextProductImages.graphql",
+      "hash": "4bde5e2fb625aa21",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetNextProductVariantIds.graphql",
+      "hash": "0c21ec2febc923cf",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetNextProductVariantImages.graphql",
+      "hash": "8bbf45304ed97338",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductById.graphql",
+      "hash": "5910e19c2e894e6d",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductIds.graphql",
+      "hash": "443b557f7dd20d24",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductImage.graphql",
+      "hash": "a1432baf39d8c1d7",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductImages.graphql",
+      "hash": "4bde5e2fb625aa21",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductOptions.graphql",
+      "hash": "d47b9b79ef91cd37",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductVariantIds.graphql",
+      "hash": "ad8ad7d15c129ba5",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetProductVariantImages.graphql",
+      "hash": "f54a792b54cde8c6",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetVariantById.graphql",
+      "hash": "f8919593b052cf99",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Products__GetVariantImage.graphql",
+      "hash": "8444c0ff0917cd14",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetNextRefundExchangeLines.graphql",
+      "hash": "260552c6c28e0fbf",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetNextRefundLines.graphql",
+      "hash": "5a816498389eae9d",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetNextRefundShippingLines.graphql",
+      "hash": "66317ec35c19db0e",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetRefundExchangeLines.graphql",
+      "hash": "260552c6c28e0fbf",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetRefundHeader.graphql",
+      "hash": "302957c7bd199e69",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetRefundLines.graphql",
+      "hash": "5a816498389eae9d",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Refunds__GetRefundShippingLines.graphql",
+      "hash": "66317ec35c19db0e",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Returns__GetNextReturnLines.graphql",
+      "hash": "b2a45cc601fcd183",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Returns__GetNextReverseFulfillmentOrderLines.graphql",
+      "hash": "40ae5d39b8adeeed",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Returns__GetNextReverseFulfillmentOrders.graphql",
+      "hash": "85b7db3d90b6d8e7",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Returns__GetReturnHeader.graphql",
+      "hash": "96f3968f6fdf9ca1",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Returns__GetReturnLines.graphql",
+      "hash": "b2a45cc601fcd183",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Returns__GetReverseFulfillmentOrderLines.graphql",
+      "hash": "695e5d585b4649b4",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Returns__GetReverseFulfillmentOrders.graphql",
+      "hash": "85b7db3d90b6d8e7",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetDeliveryMethods.graphql",
+      "hash": "c6ba55aea2c90c88",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetDeliveryProfiles.graphql",
+      "hash": "3e44ad23e1084938",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetMarketShippingMethods.graphql",
+      "hash": "de4a3a3dcccd0c65",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetNextDeliveryMethods.graphql",
+      "hash": "c6ba55aea2c90c88",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetNextDeliveryProfiles.graphql",
+      "hash": "3e44ad23e1084938",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetNextMarketShippingMethods.graphql",
+      "hash": "de4a3a3dcccd0c65",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetNextShipmentLines.graphql",
+      "hash": "3b0782143c153c71",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetShipToCountries.graphql",
+      "hash": "bbf74dcd89e8b692",
+      "set": "external"
+    },
+    {
+      "file": "corpus-external/queries/Shipping__GetShipmentLines.graphql",
+      "hash": "3b0782143c153c71",
+      "set": "external"
+    }
+  ]
+}

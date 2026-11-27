@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Companies__GetCompanyIds.graphql
+{companies(first:200, query: "updated_at:>'1'"){pageInfo{hasNextPage} edges{cursor node{id updatedAt}}}}

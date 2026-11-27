@@ -49,8 +49,10 @@ export function loadCorpus(root = "corpus"): CorpusQuery[] {
  * adversarial: 30 HANDWRITTEN queries aimed at the tool's likely blind spots (fields that
  * need arguments, deprecated fields, fragments, deep nesting, near-limit costs), written
  * after fresh2 was scored (corpus-adversarial/split.json).
+ * external: real queries written by OTHER people, imported unchanged except for filling in
+ * placeholders (scripts/import-external.ts, corpus-external/split.json).
  */
-export type SetName = "train" | "holdout" | "fresh" | "fresh2" | "adversarial";
+export type SetName = "train" | "holdout" | "fresh" | "fresh2" | "adversarial" | "external";
 
 /** Changing this seed reshuffles every query, so it is fixed for the life of the project. */
 export const SPLIT_SEED = "qpc-split-v1";
@@ -78,12 +80,14 @@ export const SPLIT_PATH = "corpus/split.json";
 export const FRESH_SPLIT_PATH = "corpus-fresh/split.json";
 export const FRESH2_SPLIT_PATH = "corpus-fresh2/split.json";
 export const ADVERSARIAL_SPLIT_PATH = "corpus-adversarial/split.json";
+export const EXTERNAL_SPLIT_PATH = "corpus-external/split.json";
 
 /** Which split file lists a given set. */
 export function splitPathFor(set: SetName): string {
   if (set === "fresh") return FRESH_SPLIT_PATH;
   if (set === "fresh2") return FRESH2_SPLIT_PATH;
   if (set === "adversarial") return ADVERSARIAL_SPLIT_PATH;
+  if (set === "external") return EXTERNAL_SPLIT_PATH;
   return SPLIT_PATH;
 }
 

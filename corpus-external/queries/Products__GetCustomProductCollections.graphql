@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetCustomProductCollections.graphql
+{collections(first:25, query:"collection_type:custom") { pageInfo{hasNextPage} edges{ cursor node{ id title } } } }

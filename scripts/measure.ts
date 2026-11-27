@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { config as loadDotenv } from "dotenv";
 import { buildClientSchema, getIntrospectionQuery, parse, validate, type GraphQLSchema } from "graphql";
-import { ADVERSARIAL_SPLIT_PATH, FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadSet, type CorpusQuery, type SetName } from "../src/corpus.ts";
+import { ADVERSARIAL_SPLIT_PATH, EXTERNAL_SPLIT_PATH, FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadSet, type CorpusQuery, type SetName } from "../src/corpus.ts";
 import type { MeasuredFixture } from "../src/compare.ts";
 import { estimateQuery } from "../src/estimate.ts";
 import { ShopifyClient, loadConfig, type Config } from "../src/shopify.ts";
@@ -52,6 +52,8 @@ async function main(): Promise<void> {
     ...(existsSync(FRESH2_SPLIT_PATH) ? loadSet("fresh2").map((q) => ({ ...q, set: "fresh2" as const })) : []),
     // Handwritten queries aimed at blind spots (corpus-adversarial/).
     ...(existsSync(ADVERSARIAL_SPLIT_PATH) ? loadSet("adversarial").map((q) => ({ ...q, set: "adversarial" as const })) : []),
+    // Real queries written by other people (corpus-external/).
+    ...(existsSync(EXTERNAL_SPLIT_PATH) ? loadSet("external").map((q) => ({ ...q, set: "external" as const })) : []),
   ];
   if (process.argv.includes("--schema-only")) {
     reportInvalid(schema, queries);

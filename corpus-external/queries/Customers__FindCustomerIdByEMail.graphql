@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Customers__FindCustomerIdByEMail.graphql
+{customers(first: 1, query:"email:1") {edges {node {id defaultEmailAddress { emailAddress }}}}}

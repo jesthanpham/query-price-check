@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Products__GetProductImage.graphql
+{ product(id: "gid://shopify/Product/1") { media(query: "id:1", first:1) { edges {node { id }}}}}

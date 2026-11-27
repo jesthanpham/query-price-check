@@ -1,0 +1,2 @@
+# From github.com/microsoft/BCApps@bb766ea2dfc4 src/Apps/W1/Shopify/App/.resources/graphql (MIT): Metafields__ProductMetafieldIds.graphql
+{product(id: "gid://shopify/Product/1") { metafields(first: 50) {edges{node{legacyResourceId updatedAt}}}}}
