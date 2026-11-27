@@ -955,5 +955,152 @@
         }
       ]
     }
+  },
+  {
+    "set": "args",
+    "scoredAt": "2026-11-27T21:12:25.878Z",
+    "gitCommit": "8e1152a",
+    "uncommittedChanges": false,
+    "rulesSha256": "6e9d5eef351960ae6f835572ae4220ebc8dda583e5b7318a47b08b516ce7e9f0",
+    "estimatorSha256": "37658f2dfba269c573f2d14ff3fb2d1cbd2a5c8463a9ff891bdc6beeb61ddbf5",
+    "measured": 94,
+    "score": {
+      "count": 94,
+      "exactMatches": 94,
+      "exactPct": 100,
+      "within1Pct": 100,
+      "meanAbsoluteError": 0,
+      "worst": [
+        {
+          "id": "corpus-args/queries/f001.graphql",
+          "predicted": 12,
+          "actual": 12,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f002.graphql",
+          "predicted": 14,
+          "actual": 14,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f003.graphql",
+          "predicted": 57,
+          "actual": 57,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f005.graphql",
+          "predicted": 177,
+          "actual": 177,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f006.graphql",
+          "predicted": 26,
+          "actual": 26,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f007.graphql",
+          "predicted": 14,
+          "actual": 14,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f008.graphql",
+          "predicted": 26,
+          "actual": 26,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f009.graphql",
+          "predicted": 29,
+          "actual": 29,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f010.graphql",
+          "predicted": 34,
+          "actual": 34,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f011.graphql",
+          "predicted": 122,
+          "actual": 122,
+          "error": 0
+        }
+      ]
+    },
+    "schemaAwareScore": {
+      "count": 94,
+      "exactMatches": 94,
+      "exactPct": 100,
+      "within1Pct": 100,
+      "meanAbsoluteError": 0,
+      "worst": [
+        {
+          "id": "corpus-args/queries/f001.graphql",
+          "predicted": 12,
+          "actual": 12,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f002.graphql",
+          "predicted": 14,
+          "actual": 14,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f003.graphql",
+          "predicted": 57,
+          "actual": 57,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f005.graphql",
+          "predicted": 177,
+          "actual": 177,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f006.graphql",
+          "predicted": 26,
+          "actual": 26,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f007.graphql",
+          "predicted": 14,
+          "actual": 14,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f008.graphql",
+          "predicted": 26,
+          "actual": 26,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f009.graphql",
+          "predicted": 29,
+          "actual": 29,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f010.graphql",
+          "predicted": 34,
+          "actual": 34,
+          "error": 0
+        },
+        {
+          "id": "corpus-args/queries/f011.graphql",
+          "predicted": 122,
+          "actual": 122,
+          "error": 0
+        }
+      ]
+    }
   }
 ]

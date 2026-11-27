@@ -927,5 +927,134 @@
     "errors": [
       "first and last cannot be used together"
     ]
+  },
+  {
+    "file": "corpus-args/queries/f004.graphql",
+    "hash": "26476ff596edd666",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1."
+    ]
+  },
+  {
+    "file": "corpus-args/queries/f038.graphql",
+    "hash": "4b4e6219fdec2a3b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1."
+    ]
+  },
+  {
+    "file": "corpus-args/queries/f051.graphql",
+    "hash": "b1da63e20e30d056",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1."
+    ]
+  },
+  {
+    "file": "corpus-args/queries/f052.graphql",
+    "hash": "2946400d56c3704a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1."
+    ]
+  },
+  {
+    "file": "corpus-args/queries/f071.graphql",
+    "hash": "a786e4affef96a85",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1."
+    ]
+  },
+  {
+    "file": "corpus-args/queries/f074.graphql",
+    "hash": "fe32d1735b288242",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1.",
+      "Could not find the order edit for id: 1."
+    ]
   }
 ]
