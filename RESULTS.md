@@ -14,6 +14,7 @@ store `benzdevstore.myshopify.com` (dev store, Basic plan). Every held-out set w
 | **Fresh2 holdout** (100 queries; new page sizes, after the field sweep) | **100/100 (100%)**, MAE 0 | **100/100 (100%)**, MAE 0 |
 | *Fresh2 with the pre-sweep rules (`2066e99`), for comparison* | *81/100* | *92/100* |
 | **Adversarial** (30 handwritten queries aimed at blind spots) | **26/30 (86.7%)**, MAE 1.23 | **29/30 (96.7%)**, MAE 0.90 |
+| **External** (82 real queries from Microsoft's Shopify connector, written by other people) | **79/82 (96.3%)**, MAE 0.23 | **82/82 (100%)**, MAE 0 |
 
 What each number means:
 
@@ -64,6 +65,24 @@ MAE is mean absolute error in points. "Exact" means the prediction equals Shopif
    checks every swept field against the rules. Training and fresh stayed at 100%.
 6. **Fresh2**: generated and committed (`f04f55f`), measured, then scored once (`69fa5b6`)
    with no changes in between: 100/100 in both modes.
+
+### External set (commits 9742ece → 04e7a69), scored once
+
+The strongest test: queries **nobody on this project wrote**. Microsoft's Business Central
+Shopify connector ([microsoft/BCApps](https://github.com/microsoft/BCApps),
+`src/Apps/W1/Shopify/App/.resources/graphql/`, MIT) ships 149 Admin API queries it runs in
+production. `scripts/import-external.ts` dropped 32 mutations and 3 queries invalid for 2026-10.
+It removed pagination cursors and filled `{{placeholders}}` with fixed values. A first import
+used `1` for every string placeholder, which Shopify rejected for dates and some IDs. That was
+corrected in `135669e` before any cost was looked at. 115 queries were committed, and **82 could
+be measured**. The other 33 need scopes this app doesn't have (payments, returns, publications,
+markets, ...), or use an ID format the filler doesn't produce. Two files hold the same query
+once the cursor is removed.
+
+Scored once with no rule changes: **82/82 schema-aware, 79/82 schema-free.** Both schema-free
+misses are money fields that only a type can identify: `PriceListPrice.compareAtPrice`
+(a `MoneyV2` here, a scalar on variants) and `CashRoundingAdjustment.refundSet` (a known name
+clash). The "money is free" type rule got both right.
 
 ### Adversarial set (commits 87be02f → 02e2e28), scored once
 

@@ -118,6 +118,8 @@ full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md)
 | Holdout 1: 59 queries, same fields as training | **59/59** | n/a (built later) |
 | **Fresh holdout: 88 queries, unseen fields and page sizes** | **76/88 (86%)**, MAE 2.1 | **81/88 (92%)**, MAE 1.5 |
 | **Fresh2 holdout: 100 queries, new page sizes, fields from the sweep** | **100/100**, MAE 0 | **100/100**, MAE 0 |
+| Adversarial: 30 handwritten queries aimed at blind spots | 26/30 (87%) | 29/30 (97%) |
+| **External: 82 real queries from Microsoft's Shopify connector** | **79/82 (96%)** | **82/82 (100%)** |
 
 Measured 2026-11-27 on Admin API 2026-10. Every fresh-holdout miss was a field with a manual
 cost Shopify sets (e.g. `productComponentsCount` costs 10). To find the rest, a field sweep
