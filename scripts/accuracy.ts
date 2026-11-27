@@ -2,6 +2,7 @@
 //
 //   npm run accuracy                  the original holdout (corpus/split.json)
 //   npm run accuracy -- --set fresh   the fresh holdout of unseen fields and page sizes
+//   npm run accuracy -- --set fresh2  the second fresh holdout, made after the field sweep
 //
 // Each run scores two ways: schema-free (the default CLI) and schema-aware (--schema),
 // if fixtures/schema.json exists. A set that was already scored is refused unless you
@@ -28,8 +29,8 @@ const ESTIMATOR_FILES = ["src/parse.ts", "src/classify.ts", "src/rules.ts", "src
 const args = process.argv.slice(2);
 const setIndex = args.indexOf("--set");
 const set = (setIndex >= 0 ? args[setIndex + 1] : "holdout") as SetName;
-if (set !== "holdout" && set !== "fresh") {
-  console.error(`accuracy only scores held-out sets ("holdout" or "fresh"), got "${set}".`);
+if (set !== "holdout" && set !== "fresh" && set !== "fresh2") {
+  console.error(`accuracy only scores held-out sets ("holdout", "fresh" or "fresh2"), got "${set}".`);
   process.exit(1);
 }
 

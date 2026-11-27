@@ -43,8 +43,11 @@ export function loadCorpus(root = "corpus"): CorpusQuery[] {
  * train/holdout: the original corpus (corpus/split.json).
  * fresh: a second, later holdout of queries deliberately using field names and page sizes
  * that never appear in the original corpus (corpus-fresh/split.json). Never used for tuning.
+ * fresh2: a third holdout, made after the field sweep (scripts/sweep.ts) and the fresh set
+ * were both used for tuning, preferring fields and page sizes none of the earlier sets used
+ * (corpus-fresh2/split.json).
  */
-export type SetName = "train" | "holdout" | "fresh";
+export type SetName = "train" | "holdout" | "fresh" | "fresh2";
 
 /** Changing this seed reshuffles every query, so it is fixed for the life of the project. */
 export const SPLIT_SEED = "qpc-split-v1";
@@ -70,10 +73,13 @@ export interface SplitFile {
 
 export const SPLIT_PATH = "corpus/split.json";
 export const FRESH_SPLIT_PATH = "corpus-fresh/split.json";
+export const FRESH2_SPLIT_PATH = "corpus-fresh2/split.json";
 
 /** Which split file lists a given set. */
 export function splitPathFor(set: SetName): string {
-  return set === "fresh" ? FRESH_SPLIT_PATH : SPLIT_PATH;
+  if (set === "fresh") return FRESH_SPLIT_PATH;
+  if (set === "fresh2") return FRESH2_SPLIT_PATH;
+  return SPLIT_PATH;
 }
 
 /** Reads corpus/split.json and returns the queries in one set, with their text. */

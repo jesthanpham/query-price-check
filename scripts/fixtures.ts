@@ -1,4 +1,4 @@
-// Reads the measured fixtures for one set (train or holdout). Shared by compare and accuracy.
+// Reads the measured fixtures for one set (train, holdout, fresh or fresh2). Shared by compare and accuracy.
 
 import { existsSync, readFileSync } from "node:fs";
 import { loadSet, type SetName } from "../src/corpus.ts";

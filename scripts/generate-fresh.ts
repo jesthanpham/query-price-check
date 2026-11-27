@@ -1,15 +1,16 @@
 // Generates the FRESH holdout: queries built to test what the first holdout couldn't, namely
 // field names and page sizes that never appear anywhere in the original corpus.
 //
-//   npm run generate:fresh
+//   npm run generate:fresh                  the fresh set (corpus-fresh/, already fixed)
+//   npm run generate:fresh -- --set fresh2  the second fresh set (corpus-fresh2/)
 //
 // Unlike scripts/generate.ts (a hand-written field catalogue), this walks the real Admin API
 // schema saved by `npm run measure` (fixtures/schema.json), so it can reach any field.
 // Every query is checked against the schema here, before anything is sent to Shopify.
-// Writes corpus-fresh/queries/*.graphql and corpus-fresh/split.json (every query in set
-// "fresh"). Commit both BEFORE measuring, like the original split.
+// Writes <dir>/queries/*.graphql and <dir>/split.json (every query in the one set). Commit
+// both BEFORE measuring, like the original split.
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
   getNamedType,
   getNullableType,
@@ -24,19 +25,42 @@ import {
   type GraphQLField,
   type GraphQLSchema,
 } from "graphql";
-import { FRESH_SPLIT_PATH, loadCorpus, queryHash, type SplitFile } from "../src/corpus.ts";
+import { FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadCorpus, queryHash, type SplitFile } from "../src/corpus.ts";
 import { estimateQuery } from "../src/estimate.ts";
 import { parseQuery, type FieldNode } from "../src/parse.ts";
 import { MAX_QUERY_COST } from "../src/rules.ts";
 import { loadSchema } from "../src/schema.ts";
 import { makeRng, type Rng } from "./rng.ts";
 
-const SEED = 20261128;
 const COUNT = 100;
-const OUT_DIR = "corpus-fresh/queries";
 
-/** Page sizes the original corpus never used (checked below against the corpus). */
-const FRESH_PAGE_SIZES = [4, 7, 8, 12, 30, 40, 60, 75, 120, 150, 200];
+/**
+ * One entry per fresh set. `fresh` must stay exactly as it was (it is committed and scored),
+ * so its settings never change. Each later set gets a new seed and folder, page sizes no
+ * earlier set used, and treats every earlier corpus as "seen" vocabulary.
+ */
+const SETS = {
+  fresh: {
+    seed: 20261128,
+    outDir: "corpus-fresh/queries",
+    splitPath: FRESH_SPLIT_PATH,
+    earlierCorpora: ["corpus"],
+    pageSizes: [4, 7, 8, 12, 30, 40, 60, 75, 120, 150, 200],
+  },
+  fresh2: {
+    seed: 20261206,
+    outDir: "corpus-fresh2/queries",
+    splitPath: FRESH2_SPLIT_PATH,
+    earlierCorpora: ["corpus", "corpus-fresh"],
+    pageSizes: [6, 9, 14, 18, 35, 45, 70, 90, 110, 175, 225],
+  },
+} as const;
+type FreshSet = keyof typeof SETS;
+
+const setArg = process.argv.includes("--set") ? process.argv[process.argv.indexOf("--set") + 1] : "fresh";
+if (!(setArg! in SETS)) throw new Error(`Unknown fresh set "${setArg}"; expected one of ${Object.keys(SETS)}.`);
+const SET = setArg as FreshSet;
+const { seed: SEED, outDir: OUT_DIR, splitPath: SPLIT_OUT, earlierCorpora, pageSizes: FRESH_PAGE_SIZES } = SETS[SET];
 
 /**
  * Root connections to start from: the same resources the app has read scopes for
@@ -61,12 +85,27 @@ const SKIP_FIELDS = new Set([
   "scheduledChangesCount", "scheduledChanges", "localizationExtensions", "localizedFields",
 ]);
 
+/**
+ * For fresh2 onwards: Type.field pairs the field sweep (fixtures/sweep.json) found the app
+ * can't read ("Access denied"), so queries aren't wasted on them. This uses only which
+ * fields are READABLE, not what they cost. `fresh` was made before the sweep, so it skips
+ * nothing extra (that keeps it reproducible).
+ */
+const DENIED: Set<string> =
+  SET === "fresh" || !existsSync("fixtures/sweep.json")
+    ? new Set()
+    : new Set(
+        (JSON.parse(readFileSync("fixtures/sweep.json", "utf8")).skipped as { field: string; reason: string }[])
+          .filter((s) => s.reason.includes("Access denied"))
+          .map((s) => s.field),
+      );
+
 interface Vocabulary {
   names: Set<string>;
   sizes: Set<number>;
 }
 
-/** Every field name and page size used anywhere in the original corpus (train + holdout). */
+/** Every field name and page size used anywhere in the earlier corpora. */
 function originalVocabulary(): Vocabulary {
   const names = new Set<string>();
   const sizes = new Set<number>();
@@ -77,7 +116,7 @@ function originalVocabulary(): Vocabulary {
       walk(f.children);
     }
   };
-  for (const q of loadCorpus()) for (const op of parseQuery(q.text)) walk(op.fields);
+  for (const root of earlierCorpora) for (const q of loadCorpus(root)) for (const op of parseQuery(q.text)) walk(op.fields);
   return { names, sizes };
 }
 
@@ -105,7 +144,7 @@ class FreshBuilder {
     const type = this.schema.getType(typeName);
     if (!isObjectType(type) && !isInterfaceType(type)) return "{ __typename }";
     const all = Object.values(type.getFields()).filter(
-      (f) => !SKIP_FIELDS.has(f.name) && !f.deprecationReason && callableBare(f),
+      (f) => !SKIP_FIELDS.has(f.name) && !DENIED.has(`${typeName}.${f.name}`) && !f.deprecationReason && callableBare(f),
     );
     const leaves = all.filter((f) => {
       const named = getNamedType(f.type);
@@ -155,8 +194,8 @@ class FreshBuilder {
 }
 
 function main(): void {
-  if (existsSync(FRESH_SPLIT_PATH) && !process.argv.includes("--force")) {
-    console.error(`${FRESH_SPLIT_PATH} exists; the fresh set is fixed. Use --force only before measuring it.`);
+  if (existsSync(SPLIT_OUT) && !process.argv.includes("--force")) {
+    console.error(`${SPLIT_OUT} exists; the ${SET} set is fixed. Use --force only before measuring it.`);
     process.exit(1);
   }
   const schema = loadSchema("fixtures/schema.json");
@@ -201,15 +240,15 @@ function main(): void {
     seed: `generate-fresh-${SEED}`,
     holdoutFraction: 1,
     createdAt: new Date().toISOString(),
-    counts: { fresh: queries.length },
+    counts: { [SET]: queries.length },
     queries: queries.map((text, i) => {
       const file = `${OUT_DIR}/f${String(i + 1).padStart(3, "0")}.graphql`;
       writeFileSync(file, `# Generated by scripts/generate-fresh.ts (seed ${SEED}). Do not edit.\n${text}`);
-      return { file, hash: queryHash(text), set: "fresh" as const };
+      return { file, hash: queryHash(text), set: SET };
     }),
   };
-  writeFileSync(FRESH_SPLIT_PATH, JSON.stringify(split, null, 2) + "\n");
-  console.log(`Wrote ${queries.length} fresh queries to ${OUT_DIR}/ (rejected ${rejected} candidates).`);
+  writeFileSync(SPLIT_OUT, JSON.stringify(split, null, 2) + "\n");
+  console.log(`Wrote ${queries.length} ${SET} queries to ${OUT_DIR}/ (rejected ${rejected} candidates).`);
 }
 
 main();

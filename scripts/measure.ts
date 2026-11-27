@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { config as loadDotenv } from "dotenv";
 import { buildClientSchema, getIntrospectionQuery, parse, validate, type GraphQLSchema } from "graphql";
-import { FRESH_SPLIT_PATH, loadSet, type CorpusQuery, type SetName } from "../src/corpus.ts";
+import { FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadSet, type CorpusQuery, type SetName } from "../src/corpus.ts";
 import type { MeasuredFixture } from "../src/compare.ts";
 import { estimateQuery } from "../src/estimate.ts";
 import { ShopifyClient, loadConfig, type Config } from "../src/shopify.ts";
@@ -48,6 +48,8 @@ async function main(): Promise<void> {
     ...loadSet("holdout").map((q) => ({ ...q, set: "holdout" as const })),
     // The fresh holdout, if it has been generated (scripts/generate-fresh.ts).
     ...(existsSync(FRESH_SPLIT_PATH) ? loadSet("fresh").map((q) => ({ ...q, set: "fresh" as const })) : []),
+    // The second fresh holdout, made after the field sweep (scripts/generate-fresh.ts --set fresh2).
+    ...(existsSync(FRESH2_SPLIT_PATH) ? loadSet("fresh2").map((q) => ({ ...q, set: "fresh2" as const })) : []),
   ];
   if (process.argv.includes("--schema-only")) {
     reportInvalid(schema, queries);
