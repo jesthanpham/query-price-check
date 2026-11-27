@@ -19855,6 +19855,18 @@
       "returnType": "AppInstallation",
       "definedCost": 1
     },
+    "QueryRoot.automaticDiscount": {
+      "kind": "object",
+      "returnType": "DiscountAutomatic",
+      "definedCost": 1,
+      "note": "measured with a data error: Invalid id: gid://shopify/DiscountAutomaticNode/1"
+    },
+    "QueryRoot.automaticDiscountSavedSearches": {
+      "kind": "connection",
+      "returnType": "SavedSearchConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
     "QueryRoot.availableCarrierServices": {
       "kind": "object",
       "returnType": "DeliveryCarrierServiceAndLocations",
@@ -19939,12 +19951,23 @@
       "definedCost": null,
       "nodesCost": 1
     },
+    "QueryRoot.codeDiscountSavedSearches": {
+      "kind": "connection",
+      "returnType": "SavedSearchConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
     "QueryRoot.collection": {
       "kind": "object",
       "returnType": "Collection",
       "definedCost": 1
     },
     "QueryRoot.collectionByHandle": {
+      "kind": "object",
+      "returnType": "Collection",
+      "definedCost": 1
+    },
+    "QueryRoot.collectionByIdentifier": {
       "kind": "object",
       "returnType": "Collection",
       "definedCost": 1
@@ -20050,6 +20073,11 @@
       "returnType": "Customer",
       "definedCost": 1
     },
+    "QueryRoot.customerByIdentifier": {
+      "kind": "object",
+      "returnType": "Customer",
+      "definedCost": 1
+    },
     "QueryRoot.customerPaymentMethod": {
       "kind": "object",
       "returnType": "CustomerPaymentMethod",
@@ -20072,6 +20100,25 @@
       "returnType": "Count",
       "definedCost": 10
     },
+    "QueryRoot.customerSegmentMembers": {
+      "kind": "connection",
+      "returnType": "CustomerSegmentMemberConnection",
+      "definedCost": null,
+      "nodesCost": 1,
+      "note": "measured with a data error: You must provide one of segmentId, queryId, or query."
+    },
+    "QueryRoot.customerSegmentMembership": {
+      "kind": "object",
+      "returnType": "SegmentMembershipResponse",
+      "definedCost": 1,
+      "note": "measured with a data error: Customer does not exist."
+    },
+    "QueryRoot.customerSegmentMembersQuery": {
+      "kind": "object",
+      "returnType": "CustomerSegmentMembersQuery",
+      "definedCost": 1,
+      "note": "measured with a data error: Something went wrong"
+    },
     "QueryRoot.deletionEvents": {
       "kind": "connection",
       "returnType": "DeletionEventConnection",
@@ -20081,6 +20128,11 @@
     "QueryRoot.domain": {
       "kind": "object",
       "returnType": "Domain",
+      "definedCost": 1
+    },
+    "QueryRoot.event": {
+      "kind": "object",
+      "returnType": "Event",
       "definedCost": 1
     },
     "QueryRoot.events": {
@@ -20115,6 +20167,12 @@
       "definedCost": null,
       "nodesCost": 1
     },
+    "QueryRoot.inventoryLevel": {
+      "kind": "object",
+      "returnType": "InventoryLevel",
+      "definedCost": 1,
+      "note": "measured with a data error: Invalid id: gid://shopify/InventoryLevel/1"
+    },
     "QueryRoot.inventoryProperties": {
       "kind": "object",
       "returnType": "InventoryProperties",
@@ -20126,6 +20184,11 @@
       "definedCost": 1
     },
     "QueryRoot.location": {
+      "kind": "object",
+      "returnType": "Location",
+      "definedCost": 1
+    },
+    "QueryRoot.locationByIdentifier": {
       "kind": "object",
       "returnType": "Location",
       "definedCost": 1
@@ -20151,6 +20214,17 @@
       "kind": "object",
       "returnType": "Count",
       "definedCost": 10
+    },
+    "QueryRoot.marketLocalizableResource": {
+      "kind": "object",
+      "returnType": "MarketLocalizableResource",
+      "definedCost": 1
+    },
+    "QueryRoot.marketLocalizableResourcesByIds": {
+      "kind": "connection",
+      "returnType": "MarketLocalizableResourceConnection",
+      "definedCost": null,
+      "nodesCost": 1
     },
     "QueryRoot.metafieldDefinitions": {
       "kind": "connection",
@@ -20195,6 +20269,11 @@
       "definedCost": null,
       "nodesCost": 1
     },
+    "QueryRoot.node": {
+      "kind": "object",
+      "returnType": "Node",
+      "definedCost": 1
+    },
     "QueryRoot.nodes": {
       "kind": "object",
       "returnType": "Node",
@@ -20215,6 +20294,11 @@
       "returnType": "OrderAttributionDefinitionConnection",
       "definedCost": null,
       "nodesCost": 1
+    },
+    "QueryRoot.orderByIdentifier": {
+      "kind": "object",
+      "returnType": "Order",
+      "definedCost": 1
     },
     "QueryRoot.orderPaymentStatus": {
       "kind": "object",
@@ -20274,9 +20358,19 @@
       "returnType": "Product",
       "definedCost": 1
     },
+    "QueryRoot.productByIdentifier": {
+      "kind": "object",
+      "returnType": "Product",
+      "definedCost": 1
+    },
     "QueryRoot.productDuplicateJob": {
       "kind": "object",
       "returnType": "ProductDuplicateJob",
+      "definedCost": 1
+    },
+    "QueryRoot.productOperation": {
+      "kind": "object",
+      "returnType": "ProductOperation",
       "definedCost": 1
     },
     "QueryRoot.products": {
@@ -20297,6 +20391,11 @@
       "definedCost": 10
     },
     "QueryRoot.productVariant": {
+      "kind": "object",
+      "returnType": "ProductVariant",
+      "definedCost": 1
+    },
+    "QueryRoot.productVariantByIdentifier": {
       "kind": "object",
       "returnType": "ProductVariant",
       "definedCost": 1
@@ -20332,6 +20431,12 @@
       "returnType": "CalculatedRequestedOrderEdit",
       "definedCost": 1
     },
+    "QueryRoot.segment": {
+      "kind": "object",
+      "returnType": "Segment",
+      "definedCost": 1,
+      "note": "measured with a data error: Segment does not exist"
+    },
     "QueryRoot.segmentFilters": {
       "kind": "connection",
       "returnType": "SegmentFilterConnection",
@@ -20360,6 +20465,13 @@
       "kind": "object",
       "returnType": "Count",
       "definedCost": 10
+    },
+    "QueryRoot.segmentValueSuggestions": {
+      "kind": "connection",
+      "returnType": "SegmentValueConnection",
+      "definedCost": null,
+      "nodesCost": 1,
+      "note": "measured with a data error: You must provide filterQueryName."
     },
     "QueryRoot.sellingPlanGroup": {
       "kind": "object",
@@ -20420,6 +20532,13 @@
       "returnType": "StoreCreditConfiguration",
       "definedCost": 1
     },
+    "QueryRoot.subscriptionBillingCycles": {
+      "kind": "connection",
+      "returnType": "SubscriptionBillingCycleConnection",
+      "definedCost": null,
+      "nodesCost": 1,
+      "note": "measured with a data error: subscriptionBillingCycles requires exactly one of billing_cycles_date_range_selector, billing_cycles_index_range_selector"
+    },
     "QueryRoot.taxonomy": {
       "kind": "object",
       "returnType": "Taxonomy",
@@ -20428,6 +20547,17 @@
     "QueryRoot.tenderTransactions": {
       "kind": "connection",
       "returnType": "TenderTransactionConnection",
+      "definedCost": null,
+      "nodesCost": 1
+    },
+    "QueryRoot.translatableResource": {
+      "kind": "object",
+      "returnType": "TranslatableResource",
+      "definedCost": 1
+    },
+    "QueryRoot.translatableResourcesByIds": {
+      "kind": "connection",
+      "returnType": "TranslatableResourceConnection",
       "definedCost": null,
       "nodesCost": 1
     },
@@ -27570,10 +27700,6 @@
       "reason": "Access denied for appDiscountTypesNodes field."
     },
     {
-      "field": "QueryRoot.appInstallations",
-      "reason": "access denied"
-    },
-    {
       "field": "QueryRoot.article",
       "reason": "Access denied for article field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
@@ -27600,14 +27726,6 @@
     {
       "field": "QueryRoot.automaticDiscountNodes",
       "reason": "Access denied for automaticDiscountNodes field. Required access: Apps must have `read_discounts` access scope."
-    },
-    {
-      "field": "QueryRoot.automaticDiscount",
-      "reason": "Invalid id: gid://shopify/DiscountAutomatic/1"
-    },
-    {
-      "field": "QueryRoot.automaticDiscountSavedSearches",
-      "reason": "access denied"
     },
     {
       "field": "QueryRoot.automaticDiscounts",
@@ -27694,14 +27812,6 @@
       "reason": "Access denied for codeDiscountNodes field. Required access: Apps must have `read_discounts` access scope."
     },
     {
-      "field": "QueryRoot.codeDiscountSavedSearches",
-      "reason": "access denied"
-    },
-    {
-      "field": "QueryRoot.collectionByIdentifier",
-      "reason": "Shopify error: OneOf Input Object 'CollectionIdentifierInput' must specify exactly one key."
-    },
-    {
       "field": "QueryRoot.comment",
       "reason": "Access denied for comment field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
@@ -27722,28 +27832,8 @@
       "reason": "Access denied for nodes field. Required access: `read_content` access scope or `read_online_store_pages` access scope."
     },
     {
-      "field": "QueryRoot.customerByIdentifier",
-      "reason": "Shopify error: OneOf Input Object 'CustomerIdentifierInput' must specify exactly one key."
-    },
-    {
       "field": "QueryRoot.customerMergeJobStatus",
       "reason": "Access denied for customerMergeJobStatus field. Required access: `read_customer_merge` access scope."
-    },
-    {
-      "field": "QueryRoot.customerMergePreview",
-      "reason": "Invalid id: gid://shopify/CustomerOne/1"
-    },
-    {
-      "field": "QueryRoot.customerSegmentMembers",
-      "reason": "You must provide one of segmentId, queryId, or query."
-    },
-    {
-      "field": "QueryRoot.customerSegmentMembersQuery",
-      "reason": "Something went wrong"
-    },
-    {
-      "field": "QueryRoot.customerSegmentMembership",
-      "reason": "Customer does not exist."
     },
     {
       "field": "QueryRoot.deliveryCustomization",
@@ -27906,18 +27996,6 @@
       "reason": "Access denied for inventoryTransfers field. Required access: `read_inventory_transfers` access scope. Also: The user must have permission to view products."
     },
     {
-      "field": "QueryRoot.event",
-      "reason": "Invalid id: gid://shopify/Event/1"
-    },
-    {
-      "field": "QueryRoot.inventoryLevel",
-      "reason": "Invalid id: gid://shopify/InventoryLevel/1"
-    },
-    {
-      "field": "QueryRoot.locationByIdentifier",
-      "reason": "Shopify error: OneOf Input Object 'LocationIdentifierInput' must specify exactly one key."
-    },
-    {
       "field": "QueryRoot.manualHoldsFulfillmentOrders",
       "reason": "Access denied for manualHoldsFulfillmentOrders field."
     },
@@ -27930,16 +28008,8 @@
       "reason": "Access denied for marketByGeography field. Required access: The user must have markets API access."
     },
     {
-      "field": "QueryRoot.marketLocalizableResource",
-      "reason": "Invalid id: gid://shopify/Resource/1"
-    },
-    {
       "field": "QueryRoot.marketLocalizableResources",
       "reason": "Access denied for marketLocalizableResources field. Required access: `read_translations` access scope."
-    },
-    {
-      "field": "QueryRoot.marketLocalizableResourcesByIds",
-      "reason": "Invalid id: gid://shopify/Resource/1"
     },
     {
       "field": "QueryRoot.marketRelationships",
@@ -27994,14 +28064,6 @@
       "reason": "Access denied for mobilePlatformApplications field. Required access: `read_mobile_platform_applications` access scope. Please contact Shopify Support to enable this scope for your app.\n"
     },
     {
-      "field": "QueryRoot.node",
-      "reason": "Invalid id: gid://shopify/Node/1"
-    },
-    {
-      "field": "QueryRoot.orderByIdentifier",
-      "reason": "Shopify error: OneOf Input Object 'OrderIdentifierInput' must specify exactly one key."
-    },
-    {
       "field": "QueryRoot.orderEditSession",
       "reason": "Access denied for orderEditSession field. Required access: `read_order_edits` access scope."
     },
@@ -28042,40 +28104,12 @@
       "reason": "Access denied for privacySettings field. Required access: `read_privacy_settings` access scope."
     },
     {
-      "field": "QueryRoot.productByIdentifier",
-      "reason": "Shopify error: OneOf Input Object 'ProductIdentifierInput' must specify exactly one key."
-    },
-    {
       "field": "QueryRoot.productFeed",
       "reason": "Access denied for productFeed field. Required access: `read_product_listings` access scope."
     },
     {
       "field": "QueryRoot.productFeeds",
       "reason": "Access denied for productFeeds field. Required access: `read_product_listings` access scope."
-    },
-    {
-      "field": "QueryRoot.productOperation",
-      "reason": "Invalid id: gid://shopify/ProductOperation/1"
-    },
-    {
-      "field": "QueryRoot.productResourceFeedback",
-      "reason": "Invalid id: gid://shopify/ProductResourceFeedback/1"
-    },
-    {
-      "field": "QueryRoot.productTags",
-      "reason": "first or last must be provided"
-    },
-    {
-      "field": "QueryRoot.productTypes",
-      "reason": "first or last must be provided"
-    },
-    {
-      "field": "QueryRoot.productVariantByIdentifier",
-      "reason": "Shopify error: OneOf Input Object 'ProductVariantIdentifierInput' must specify exactly one key."
-    },
-    {
-      "field": "QueryRoot.productVendors",
-      "reason": "first or last must be provided"
     },
     {
       "field": "QueryRoot.publications",
@@ -28142,14 +28176,6 @@
       "reason": "Access denied for scriptTags field."
     },
     {
-      "field": "QueryRoot.segment",
-      "reason": "Segment does not exist"
-    },
-    {
-      "field": "QueryRoot.segmentValueSuggestions",
-      "reason": "You must provide filterQueryName."
-    },
-    {
       "field": "QueryRoot.serverPixel",
       "reason": "Access denied for serverPixel field. Required access: `read_pixels` access scope. Also: The app must have the read_server_pixels access scope."
     },
@@ -28190,14 +28216,6 @@
       "reason": "Access denied for subscriptionBillingCycleBulkResults field."
     },
     {
-      "field": "QueryRoot.subscriptionBillingCycle",
-      "reason": "Invalid id: gid://shopify/Contract/1"
-    },
-    {
-      "field": "QueryRoot.subscriptionBillingCycles",
-      "reason": "Invalid id: gid://shopify/Contract/1"
-    },
-    {
       "field": "QueryRoot.subscriptionContract",
       "reason": "Access denied for subscriptionContract field. Required access: the `read_own_subscription_contracts` or `write_own_subscription_contracts` scope."
     },
@@ -28224,14 +28242,6 @@
     {
       "field": "QueryRoot.translatableResources",
       "reason": "Access denied for translatableResources field. Required access: `read_translations` access scope."
-    },
-    {
-      "field": "QueryRoot.translatableResource",
-      "reason": "Invalid id: gid://shopify/Resource/1"
-    },
-    {
-      "field": "QueryRoot.translatableResourcesByIds",
-      "reason": "Invalid id: gid://shopify/Resource/1"
     },
     {
       "field": "QueryRoot.urlRedirect",
@@ -28288,6 +28298,34 @@
     {
       "field": "Company.draftOrders",
       "reason": "Access denied for draftOrders field."
+    },
+    {
+      "field": "QueryRoot.appInstallations",
+      "reason": "access denied"
+    },
+    {
+      "field": "QueryRoot.customerMergePreview",
+      "reason": "Access denied for customerMergePreview field. Required access: `read_customer_merge` access scope."
+    },
+    {
+      "field": "QueryRoot.productResourceFeedback",
+      "reason": "Access denied for productResourceFeedback field. Required access: `read_resource_feedbacks` access scope. Also: App must be configured to use the Storefront API or as a Sales Channel."
+    },
+    {
+      "field": "QueryRoot.productTags",
+      "reason": "no cost in breakdown"
+    },
+    {
+      "field": "QueryRoot.productTypes",
+      "reason": "no cost in breakdown"
+    },
+    {
+      "field": "QueryRoot.productVendors",
+      "reason": "no cost in breakdown"
+    },
+    {
+      "field": "QueryRoot.subscriptionBillingCycle",
+      "reason": "Access denied for subscriptionBillingCycle field. Required access: the `read_own_subscription_contracts` or `write_own_subscription_contracts` scope."
     }
   ]
 }

@@ -22,23 +22,9 @@
 
 import { writeFileSync } from "node:fs";
 import { config as loadDotenv } from "dotenv";
-import {
-  getNamedType,
-  isInputObjectType,
-  getNullableType,
-  isEnumType,
-  isInterfaceType,
-  isListType,
-  isNonNullType,
-  isObjectType,
-  isScalarType,
-  isUnionType,
-  parse,
-  validate,
-  type GraphQLField,
-  type GraphQLInputType,
-} from "graphql";
+import { getNamedType, isInterfaceType, isObjectType, isUnionType, parse, validate } from "graphql";
 import { loadSchema } from "../src/schema.ts";
+import { argsFor, connectionItem, kindOf, nest, render, type Field, type Kind } from "./placeholders.ts";
 import { ShopifyClient, loadConfig } from "../src/shopify.ts";
 
 const OUT_PATH = "fixtures/sweep.json";
@@ -48,8 +34,6 @@ const MAX_QUERIES = 3000;
 const schema = loadSchema("fixtures/schema.json");
 const dryRun = process.argv.includes("--dry-run");
 
-type Field = GraphQLField<unknown, unknown>;
-type Kind = "scalar" | "object" | "connection";
 
 /** One step on the way from the root to the type being swept, e.g. products(first: 1) { nodes { ... */
 interface Step {
@@ -73,90 +57,6 @@ interface Measured {
 const costs: Record<string, Measured> = {};
 const skipped: { field: string; reason: string }[] = [];
 let queriesSent = 0;
-
-function kindOf(field: Field): Kind {
-  const named = getNamedType(field.type);
-  if (isScalarType(named) || isEnumType(named)) return "scalar";
-  if (!named.name.endsWith("Connection")) return "object";
-  // A few "...Connection" types list plain strings, with no items to select: price them as objects.
-  const nodes = (named as { getFields(): Record<string, Field> }).getFields().nodes;
-  const plain = nodes && (isScalarType(getNamedType(nodes.type)) || isEnumType(getNamedType(nodes.type)));
-  return plain ? "object" : "connection";
-}
-
-/** For a connection field: the path to one item and the item's type name. */
-function connectionItem(field: Field): { itemPath: string[]; itemType: string } {
-  const fields = (getNamedType(field.type) as { getFields(): Record<string, Field> }).getFields();
-  if (fields.nodes) return { itemPath: ["nodes"], itemType: getNamedType(fields.nodes.type).name };
-  const edgeFields = (getNamedType(fields.edges!.type) as { getFields(): Record<string, Field> }).getFields();
-  return { itemPath: ["edges", "node"], itemType: getNamedType(edgeFields.node!.type).name };
-}
-
-/** `a { b { inner } }` for path ["a", "b"]. */
-const nest = (path: string[], inner: string) => path.reduceRight((body, name) => `${name} { ${body} }`, inner);
-
-const takesFirst = (field: Field) => field.args.some((a) => a.name === "first");
-
-/** "inventoryItemId" -> "InventoryItem": the type an ID argument most likely points at. */
-function idType(argName: string, field: Field): string {
-  const stem = argName.replace(/Ids?$/, "");
-  if (stem !== "" && stem !== argName) return stem[0]!.toUpperCase() + stem.slice(1);
-  return getNamedType(field.type).name.replace(/Connection$/, "");
-}
-
-/** A placeholder value for a required argument, as GraphQL text, or undefined if we can't make one. */
-function exampleValue(type: GraphQLInputType, argName: string, field: Field, depth = 0): string | undefined {
-  const t = getNullableType(type);
-  if (isListType(t)) {
-    const item = exampleValue(t.ofType, argName, field, depth);
-    return item === undefined ? undefined : `[${item}]`;
-  }
-  if (isEnumType(t)) return t.getValues()[0]?.name;
-  if (isInputObjectType(t)) {
-    if (depth > 3) return undefined;
-    const parts: string[] = [];
-    for (const f of Object.values(t.getFields())) {
-      if (!isNonNullType(f.type) || f.defaultValue !== undefined) continue;
-      const v = exampleValue(f.type, f.name, field, depth + 1);
-      if (v === undefined) return undefined;
-      parts.push(`${f.name}: ${v}`);
-    }
-    return `{ ${parts.join(", ")} }`;
-  }
-  switch (t.name) {
-    case "ID": return `"gid://shopify/${idType(argName, field)}/1"`;
-    case "Int": return "1";
-    case "Float": return "1.0";
-    case "Boolean": return "false";
-    case "DateTime": return `"2026-01-01T00:00:00Z"`;
-    case "Date": return `"2026-01-01"`;
-    case "URL": return `"https://example.com"`;
-    default: return `"1"`; // String, Decimal, Money, JSON, ... all accept a string
-  }
-}
-
-/** Argument text for a field: placeholders for required args, `first: 1` for lists. Undefined if impossible. */
-function argsFor(field: Field): string | undefined {
-  const parts: string[] = [];
-  for (const a of field.args) {
-    if (!isNonNullType(a.type) || a.defaultValue !== undefined) continue;
-    const v = exampleValue(a.type, a.name, field);
-    if (v === undefined) return undefined;
-    parts.push(`${a.name}: ${v}`);
-  }
-  const listy = kindOf(field) === "connection" || isListType(getNullableType(field.type));
-  if (takesFirst(field) && listy && !parts.some((p) => p.startsWith("first:"))) parts.push("first: 1");
-  return parts.length > 0 ? `(${parts.join(", ")})` : "";
-}
-
-/** The cheapest way to select a field (see the header comment). */
-function render(field: Field): string {
-  const kind = kindOf(field);
-  const args = argsFor(field) ?? "";
-  if (kind === "scalar") return `${field.name}${args}`;
-  if (kind === "connection") return `${field.name}${args} { ${nest(connectionItem(field).itemPath, "__typename")} }`;
-  return `${field.name}${args} { __typename }`;
-}
 
 /** Wraps `inner` in the steps that lead to the swept type. Returns the query and the path prefix. */
 function wrap(steps: Step[], inner: string): { query: string; prefix: string[] } {
