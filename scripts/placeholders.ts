@@ -110,15 +110,30 @@ export function exampleValue(type: GraphQLInputType, argName: string, field: Fie
   }
 }
 
-/** Argument text for a field: placeholders for required args, `first: 1` for lists. Undefined if impossible. */
-export function argsFor(field: Field): string | undefined {
+/** Realistic values for arguments Shopify checks when the query runs, by argument name. */
+const NAMED_VALUES: Record<string, string> = {
+  names: `["available"]`, // InventoryLevel.quantities
+  namespace: `"custom"`,
+  key: `"care_guide"`,
+  keys: `["custom.care_guide"]`,
+};
+
+/** `name: value` for every required argument, or undefined if one can't be filled. */
+export function requiredArgParts(field: Field): string[] | undefined {
   const parts: string[] = [];
   for (const a of field.args) {
     if (!isNonNullType(a.type) || a.defaultValue !== undefined) continue;
-    const v = exampleValue(a.type, a.name, field);
+    const v = NAMED_VALUES[a.name] ?? exampleValue(a.type, a.name, field);
     if (v === undefined) return undefined;
     parts.push(`${a.name}: ${v}`);
   }
+  return parts;
+}
+
+/** Argument text for a field: placeholders for required args, `first: 1` for lists. Undefined if impossible. */
+export function argsFor(field: Field): string | undefined {
+  const parts = requiredArgParts(field);
+  if (parts === undefined) return undefined;
   // Lists and every "...Connection" (even ones of plain strings, like productTags) need a size.
   const listy = getNamedType(field.type).name.endsWith("Connection") || isListType(getNullableType(field.type));
   if (takesFirst(field) && listy && !parts.some((p) => p.startsWith("first:"))) parts.push("first: 1");

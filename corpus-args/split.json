@@ -1,0 +1,510 @@
+{
+  "seed": "generate-fresh-20261208",
+  "holdoutFraction": 1,
+  "createdAt": "2026-11-27T21:11:59.251Z",
+  "counts": {
+    "args": 100
+  },
+  "queries": [
+    {
+      "file": "corpus-args/queries/f001.graphql",
+      "hash": "cbc88a102eb4b77e",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f002.graphql",
+      "hash": "0b0a72ac2b9b995e",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f003.graphql",
+      "hash": "a9ecc4826a567858",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f004.graphql",
+      "hash": "26476ff596edd666",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f005.graphql",
+      "hash": "914a5329a5bce69a",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f006.graphql",
+      "hash": "74cc029261955c5b",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f007.graphql",
+      "hash": "cc9396a9dd1efe86",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f008.graphql",
+      "hash": "9e8efa25ca591672",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f009.graphql",
+      "hash": "b2918bd64ac3f3dd",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f010.graphql",
+      "hash": "14f91aabe2f5a05a",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f011.graphql",
+      "hash": "9cae0cec98bc33c6",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f012.graphql",
+      "hash": "7be1a15236ac7cb5",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f013.graphql",
+      "hash": "a708ac1de7fe781d",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f014.graphql",
+      "hash": "a15654be67f19ffa",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f015.graphql",
+      "hash": "eb7953e38e82f124",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f016.graphql",
+      "hash": "10065d75dc2df4d9",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f017.graphql",
+      "hash": "ebe5da0afd122ad0",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f018.graphql",
+      "hash": "8a4aef59e01b881f",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f019.graphql",
+      "hash": "85417855a220dca7",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f020.graphql",
+      "hash": "e1f2d8b1c38c39df",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f021.graphql",
+      "hash": "f44132825723c982",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f022.graphql",
+      "hash": "16a3e19255f44858",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f023.graphql",
+      "hash": "9b7ab15d96b82a15",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f024.graphql",
+      "hash": "344f0d95c0e41fe1",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f025.graphql",
+      "hash": "d61432ea59d6db02",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f026.graphql",
+      "hash": "ea13ee5f497b5165",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f027.graphql",
+      "hash": "06b35f981ba2386b",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f028.graphql",
+      "hash": "c3e606c0cf9f8dd6",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f029.graphql",
+      "hash": "4f81cad964ea5d1d",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f030.graphql",
+      "hash": "f6925069ca6af516",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f031.graphql",
+      "hash": "484372c5433696b4",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f032.graphql",
+      "hash": "062f2102c10f3b98",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f033.graphql",
+      "hash": "c6a77eb1351ecb0c",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f034.graphql",
+      "hash": "17794ddaffeb9a13",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f035.graphql",
+      "hash": "83c44a57318c5c99",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f036.graphql",
+      "hash": "08138d626db7b092",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f037.graphql",
+      "hash": "18c9eb946bcc3579",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f038.graphql",
+      "hash": "4b4e6219fdec2a3b",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f039.graphql",
+      "hash": "27f22d7fa9a0978a",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f040.graphql",
+      "hash": "7bf5795024c82420",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f041.graphql",
+      "hash": "7d9562329fe0e9ac",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f042.graphql",
+      "hash": "63e2f17e753f03a5",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f043.graphql",
+      "hash": "3e1adc3a66869ca5",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f044.graphql",
+      "hash": "fd8e5a795e2a7ba4",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f045.graphql",
+      "hash": "476bbe175031806e",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f046.graphql",
+      "hash": "9363ca84cf524f87",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f047.graphql",
+      "hash": "dac31eacba0f407d",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f048.graphql",
+      "hash": "d3f201e1475953e4",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f049.graphql",
+      "hash": "97a2cf0878140e13",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f050.graphql",
+      "hash": "af10e4f8c8dadfc0",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f051.graphql",
+      "hash": "b1da63e20e30d056",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f052.graphql",
+      "hash": "2946400d56c3704a",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f053.graphql",
+      "hash": "dbcfff3c61ec15a6",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f054.graphql",
+      "hash": "24c9dcaadf611da5",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f055.graphql",
+      "hash": "6f9aaa06646aac5a",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f056.graphql",
+      "hash": "effc88cb85667915",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f057.graphql",
+      "hash": "508456aa21b58576",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f058.graphql",
+      "hash": "95963503b4796ae9",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f059.graphql",
+      "hash": "a287b49f1e4f8efc",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f060.graphql",
+      "hash": "a08aab8c65686192",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f061.graphql",
+      "hash": "67d10329a7bd1778",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f062.graphql",
+      "hash": "64938fab6c6acd55",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f063.graphql",
+      "hash": "e236d8f959f61a78",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f064.graphql",
+      "hash": "99b208134f61733b",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f065.graphql",
+      "hash": "edd38cc2db015162",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f066.graphql",
+      "hash": "6f3b59a9853999fe",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f067.graphql",
+      "hash": "ed396fb3a924a32b",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f068.graphql",
+      "hash": "7eea4a09178ac92f",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f069.graphql",
+      "hash": "cedc6ccd65d242a9",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f070.graphql",
+      "hash": "db4ee787d53b5762",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f071.graphql",
+      "hash": "a786e4affef96a85",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f072.graphql",
+      "hash": "2eb1d4c0123fe0b9",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f073.graphql",
+      "hash": "ceefdc13565d9b9f",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f074.graphql",
+      "hash": "fe32d1735b288242",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f075.graphql",
+      "hash": "6d23168a0e976a2b",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f076.graphql",
+      "hash": "f30481ea410d4376",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f077.graphql",
+      "hash": "e114aee734934817",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f078.graphql",
+      "hash": "0ef2d2b3d3de6359",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f079.graphql",
+      "hash": "8108403804525b1d",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f080.graphql",
+      "hash": "7f3ea8da54c64e7c",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f081.graphql",
+      "hash": "6c991af554a9fab1",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f082.graphql",
+      "hash": "ea34e80e4025e803",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f083.graphql",
+      "hash": "939e51c227ee0c9f",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f084.graphql",
+      "hash": "31504c46b6fe90f7",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f085.graphql",
+      "hash": "f76d2ccda7e16e49",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f086.graphql",
+      "hash": "162af0ec0824d1fe",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f087.graphql",
+      "hash": "ebd1882368912293",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f088.graphql",
+      "hash": "69c70cfde5943e7f",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f089.graphql",
+      "hash": "a4da79e1c31a1791",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f090.graphql",
+      "hash": "08f0ad6bb27b5ac5",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f091.graphql",
+      "hash": "2f6300cfaa334c38",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f092.graphql",
+      "hash": "f84462a36ef8d134",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f093.graphql",
+      "hash": "897b2db7ffd25832",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f094.graphql",
+      "hash": "7a8e0872eda85fc7",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f095.graphql",
+      "hash": "48aa7d811f737f67",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f096.graphql",
+      "hash": "11edaf2b0055cb1f",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f097.graphql",
+      "hash": "1f0d3ee6f1da718c",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f098.graphql",
+      "hash": "70b171e1173adc1f",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f099.graphql",
+      "hash": "6ea9bc278a84a1f4",
+      "set": "args"
+    },
+    {
+      "file": "corpus-args/queries/f100.graphql",
+      "hash": "87762f4f6316c270",
+      "set": "args"
+    }
+  ]
+}

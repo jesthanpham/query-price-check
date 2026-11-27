@@ -25,7 +25,8 @@ import {
   type GraphQLField,
   type GraphQLSchema,
 } from "graphql";
-import { FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadCorpus, queryHash, type SplitFile } from "../src/corpus.ts";
+import { requiredArgParts } from "./placeholders.ts";
+import { ARGS_SPLIT_PATH, FRESH2_SPLIT_PATH, FRESH_SPLIT_PATH, loadCorpus, queryHash, type SplitFile } from "../src/corpus.ts";
 import { estimateQuery } from "../src/estimate.ts";
 import { parseQuery, type FieldNode } from "../src/parse.ts";
 import { MAX_QUERY_COST } from "../src/rules.ts";
@@ -54,6 +55,15 @@ const SETS = {
     earlierCorpora: ["corpus", "corpus-fresh"],
     pageSizes: [6, 9, 14, 18, 35, 45, 70, 90, 110, 175, 225],
   },
+  // Fields that NEED arguments (skipped by the first two sets), filled by
+  // scripts/placeholders.ts. Every query must use at least one.
+  args: {
+    seed: 20261208,
+    outDir: "corpus-args/queries",
+    splitPath: ARGS_SPLIT_PATH,
+    earlierCorpora: ["corpus", "corpus-fresh", "corpus-fresh2"],
+    pageSizes: [11, 13, 22, 28, 33, 55, 80, 130, 190, 240],
+  },
 } as const;
 type FreshSet = keyof typeof SETS;
 
@@ -61,6 +71,8 @@ const setArg = process.argv.includes("--set") ? process.argv[process.argv.indexO
 if (!(setArg! in SETS)) throw new Error(`Unknown fresh set "${setArg}"; expected one of ${Object.keys(SETS)}.`);
 const SET = setArg as FreshSet;
 const { seed: SEED, outDir: OUT_DIR, splitPath: SPLIT_OUT, earlierCorpora, pageSizes: FRESH_PAGE_SIZES } = SETS[SET];
+/** In args mode, fields with required arguments are allowed and preferred. */
+const ARGS_MODE = SET === "args";
 
 /**
  * Root connections to start from: the same resources the app has read scopes for
@@ -100,6 +112,9 @@ const DENIED: Set<string> =
           .map((s) => s.field),
       );
 
+/** `(a: 1, b: 2)`, or nothing when there are no arguments. */
+const argText = (parts: string[]) => (parts.length > 0 ? `(${parts.join(", ")})` : "");
+
 interface Vocabulary {
   names: Set<string>;
   sizes: Set<number>;
@@ -134,6 +149,10 @@ class FreshBuilder {
 
   /** Prefer a field the original corpus never used; sometimes take a known one for realism. */
   private pickFields(fields: GraphQLField<unknown, unknown>[], count: number) {
+    if (ARGS_MODE) {
+      const needArgs = fields.filter((f) => requiredArgParts(f)!.length > 0);
+      return this.rng.some(needArgs.length > 0 && this.rng.chance(0.7) ? needArgs : fields, count);
+    }
     const unseen = fields.filter((f) => !this.vocab.names.has(f.name));
     const pool = unseen.length > 0 && this.rng.chance(0.8) ? unseen : fields;
     return this.rng.some(pool, count);
@@ -144,7 +163,7 @@ class FreshBuilder {
     const type = this.schema.getType(typeName);
     if (!isObjectType(type) && !isInterfaceType(type)) return "{ __typename }";
     const all = Object.values(type.getFields()).filter(
-      (f) => !SKIP_FIELDS.has(f.name) && !DENIED.has(`${typeName}.${f.name}`) && !f.deprecationReason && callableBare(f),
+      (f) => !SKIP_FIELDS.has(f.name) && !DENIED.has(`${typeName}.${f.name}`) && !f.deprecationReason && (ARGS_MODE ? requiredArgParts(f) !== undefined : callableBare(f)),
     );
     const leaves = all.filter((f) => {
       const named = getNamedType(f.type);
@@ -156,7 +175,7 @@ class FreshBuilder {
     });
 
     const inner = indent + "  ";
-    const lines = this.pickFields(leaves, this.rng.int(1, 3)).map((f) => `${inner}${f.name}`);
+    const lines = this.pickFields(leaves, this.rng.int(1, 3)).map((f) => `${inner}${f.name}${argText(this.required(f))}`);
     if (levelsLeft > 0 && nested.length > 0) {
       for (const f of this.pickFields(nested, this.rng.int(1, 2))) {
         lines.push(this.nestedField(f, levelsLeft - 1, inner));
@@ -170,16 +189,26 @@ class FreshBuilder {
     const named = getNamedType(field.type).name;
     if (named.endsWith("Connection")) {
       const itemType = named.slice(0, -"Connection".length);
-      return this.connection(field.name, itemType, levelsLeft, indent);
+      return this.connection(field.name, itemType, levelsLeft, indent, this.required(field));
     }
     // A plain list that accepts `first` gets one, to test lists with fresh sizes too.
     const takesFirst = field.args.some((a) => a.name === "first");
     const isList = isListType(getNullableType(field.type));
-    const args = isList && takesFirst ? `(first: ${this.rng.pick(FRESH_PAGE_SIZES)})` : "";
-    return `${indent}${field.name}${args} ${this.selection(named, levelsLeft, indent)}`;
+    const parts = [...this.required(field), ...(isList && takesFirst ? [`first: ${this.rng.pick(FRESH_PAGE_SIZES)}`] : [])];
+    return `${indent}${field.name}${argText(parts)} ${this.selection(named, levelsLeft, indent)}`;
   }
 
-  connection(field: string, itemType: string, levelsLeft: number, indent: string): string {
+  /** True once this query uses a field with required arguments (args mode needs one). */
+  usedArgs = false;
+
+  /** Placeholder values for a field's required arguments (none outside args mode). */
+  required(field: GraphQLField<unknown, unknown>): string[] {
+    const parts = requiredArgParts(field) ?? [];
+    if (parts.length > 0) this.usedArgs = true;
+    return parts;
+  }
+
+  connection(field: string, itemType: string, levelsLeft: number, indent: string, extraArgs: string[] = []): string {
     const size = this.rng.pick(FRESH_PAGE_SIZES);
     const inner = indent + "  ";
     const lines: string[] = [];
@@ -189,7 +218,7 @@ class FreshBuilder {
     } else {
       lines.push(`${inner}nodes ${this.selection(itemType, levelsLeft, inner)}`);
     }
-    return `${indent}${field}(first: ${size}) {\n${lines.join("\n")}\n${indent}}`;
+    return `${indent}${field}(${[...extraArgs, `first: ${size}`].join(", ")}) {\n${lines.join("\n")}\n${indent}}`;
   }
 }
 
@@ -225,7 +254,9 @@ function main(): void {
     const names = new Set<string>();
     const walk = (fs: FieldNode[]) => fs.forEach((f) => (names.add(f.name), walk(f.children)));
     walk(parseQuery(text)[0]!.fields);
-    const hasUnseen = [...names].some((n) => !vocab.names.has(n));
+    // fresh/fresh2: at least one field name no earlier set used; args: at least one field
+    // that needs arguments.
+    const hasUnseen = ARGS_MODE ? builder.usedArgs : [...names].some((n) => !vocab.names.has(n));
     const key = text.replace(/query Fresh\d+/, "query Q");
     if (invalid || cost > MAX_QUERY_COST || !hasUnseen || seen.has(key)) {
       rejected++;
