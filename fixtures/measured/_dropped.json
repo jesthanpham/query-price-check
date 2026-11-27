@@ -438,5 +438,190 @@
     "errors": [
       "using last without before is not supported"
     ]
+  },
+  {
+    "file": "corpus-fresh/queries/f002.graphql",
+    "hash": "dca83cccb85c42a9",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f011.graphql",
+    "hash": "c32919ef51559480",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f028.graphql",
+    "hash": "52353a783547bb0e",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f032.graphql",
+    "hash": "e23b97b8e6db0839",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n",
+      "first cannot exceed 20. To query larger amounts of data with fewer limits, bulk operations should be used instead.\nSee https://shopify.dev/api/usage/bulk-operations/queries for usage details.\n"
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f043.graphql",
+    "hash": "744b3875eb2a852b",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f046.graphql",
+    "hash": "374311ccc3a16e8c",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field.",
+      "Access denied for deliveryProfile field."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f052.graphql",
+    "hash": "743e820f67acdb4e",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f060.graphql",
+    "hash": "778b341b50e7436c",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f070.graphql",
+    "hash": "7a386868502dc7b8",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f073.graphql",
+    "hash": "f8764801c60b10df",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f079.graphql",
+    "hash": "c5854fed5d92a6b1",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
+  },
+  {
+    "file": "corpus-fresh/queries/f093.graphql",
+    "hash": "bc510c161f851f1a",
+    "reason": "Shopify returned errors",
+    "errors": [
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope.",
+      "Access denied for resourcePublicationsCount field. Required access: `read_publications` access scope."
+    ]
   }
 ]
