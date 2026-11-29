@@ -2,7 +2,7 @@
 # in the repository is predicted to cost more than the budget.
 #
 # Copy this file to .github/workflows/query-cost.yml in YOUR app's repository.
-# It runs the checker straight from GitHub with npx; nothing to install.
+# It runs the checker from its GitHub release with npx; nothing to install.
 
 name: Query cost budget
 
@@ -22,7 +22,6 @@ jobs:
           node-version: 24
 
       # Exits with code 1 (failing the job) if any query is over 300 points
-      # or over Shopify's hard 1,000-point limit. Pin a commit you trust
-      # (github:jesthanpham/query-price-check#<commit>) instead of the moving default branch.
+      # or over Shopify's hard 1,000-point limit. The URL pins release v0.1.0.
       - name: Check query costs
-        run: npx --yes github:jesthanpham/query-price-check check "app/graphql/**/*.graphql" --max 300
+        run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.1.0/query-price-check-0.1.0.tgz check "app/graphql/**/*.graphql" --max 300

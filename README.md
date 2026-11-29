@@ -12,7 +12,8 @@ goes over a budget you set.
 
 ## Try it in 30 seconds
 
-Needs Node 24+. No clone, no API key, no network calls to Shopify.
+Needs Node 24+. No clone, no API key, no network calls to Shopify. The tool is a 43 kB
+package attached to the [v0.1.0 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.1.0).
 
 ```bash
 cat > q.graphql <<'EOF'
@@ -23,7 +24,8 @@ query {
 }
 EOF
 
-npx github:jesthanpham/query-price-check estimate q.graphql
+QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.1.0/query-price-check-0.1.0.tgz
+npx --yes $QPC estimate q.graphql
 ```
 
 ```
@@ -39,7 +41,7 @@ q.graphql: 51 points
 Then try the CI check, which exits with code 1 when a query is over budget:
 
 ```bash
-npx github:jesthanpham/query-price-check check q.graphql --max 50
+npx --yes $QPC check q.graphql --max 50
 ```
 
 ```
@@ -68,9 +70,9 @@ npm install
 npm test
 ```
 
-The examples below run the TypeScript source with `npm run qpc`. The `npx` command above runs
+The examples below run the TypeScript source with `npm run qpc`. The release package runs
 `bin/qpc.mjs`, a single-file build of the same CLI; rebuild it with `npm run build` after
-changing `src/` (CI fails if it is out of date).
+changing `src/` (CI fails if it is out of date), and `npm pack` builds the release package.
 
 ## Usage
 
@@ -130,7 +132,7 @@ Failures print the warnings that explain such guesses.
 One step, no install:
 
 ```yaml
-- run: npx --yes github:jesthanpham/query-price-check check "app/graphql/**/*.graphql" --max 300
+- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.1.0/query-price-check-0.1.0.tgz check "app/graphql/**/*.graphql" --max 300
 ```
 
 The full workflow is in [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml):
@@ -203,7 +205,7 @@ the app can't read (they need other scopes) are unmeasured and can still surpris
 | `src/parse.ts`, `classify.ts`, `rules.ts`, `estimate.ts` | The offline estimator |
 | `src/schema.ts` | Optional schema lookups for `--schema` |
 | `src/cli.ts` | `qpc estimate` / `qpc check` |
-| `bin/qpc.mjs` | Single-file build of the CLI that `npx` runs (`npm run build`) |
+| `bin/qpc.mjs` | Single-file build of the CLI, the only code in the release package (`npm run build`) |
 | `src/shopify.ts` | The only code that touches the network (used only for measuring) |
 | `src/corpus.ts`, `src/compare.ts` | Corpus hashing, train/holdout split, scoring |
 | `scripts/` | `generate`, `split`, `measure`, `compare`, `accuracy`, `generate-fresh` |

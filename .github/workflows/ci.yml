@@ -15,7 +15,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # bin/qpc.mjs is what `npx github:jesthanpham/query-price-check` runs, so it must match src/.
+      # bin/qpc.mjs is the only code in the release package, so it must match src/.
       - name: Check the bundled CLI is up to date
         run: |
           npm run --silent build
