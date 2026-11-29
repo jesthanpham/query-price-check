@@ -4,12 +4,48 @@ Predicts what a **Shopify Admin GraphQL query will cost** against your rate limi
 *before* you send it, shows which fields cost the most, and fails a CI check when a query
 goes over a budget you set.
 
-> **Accuracy (Admin API 2026-10):** on a fresh holdout of 88 queries that used field names
-> and page sizes the rules had never seen, `qpc` predicted Shopify's exact cost for
-> **81/88 (92%)** with `--schema`, and **76/88 (86%)** without it. A field sweep then measured
-> the own cost of all 1,509 fields the app can read. On a new held-out set of 100 queries
-> over those fields, it was exact on **100/100** in both modes. Every set was scored once;
-> see [RESULTS.md](RESULTS.md).
+> **Accuracy (Admin API 2026-10):** on 82 real production queries from Microsoft's
+> open-source Shopify connector, `qpc` predicted Shopify's exact cost for **82/82** with
+> `--schema` and **79/82** without it. Across six held-out sets (fresh, adversarial, external,
+> last, args and scopes: 361 queries, each committed before measuring and scored once) it was exact on **353/361 (98%)** with `--schema` and
+> **342/361 (95%)** without. See [Accuracy](#accuracy) and [RESULTS.md](RESULTS.md).
+
+## Try it in 30 seconds
+
+Needs Node 24+. No clone, no API key, no network calls to Shopify.
+
+```bash
+cat > q.graphql <<'EOF'
+query {
+  products(first: 50) {
+    edges { node { title variants(first: 10) { edges { node { price } } } } }
+  }
+}
+EOF
+
+npx github:jesthanpham/query-price-check estimate q.graphql
+```
+
+```
+q.graphql: 51 points
+  most expensive fields (inside a connection, the cost of one item):
+     51  products
+      7  products.edges.node
+      7  products.edges
+      6  products.edges.node.variants
+      1  products.edges.node.variants.edges.node
+```
+
+Then try the CI check, which exits with code 1 when a query is over budget:
+
+```bash
+npx github:jesthanpham/query-price-check check q.graphql --max 50
+```
+
+```
+FAIL q.graphql: 51 points, over budget of 50
+1 query checked, 1 over budget (max 50).
+```
 
 ## Why
 
@@ -22,15 +58,19 @@ predicts the cost offline.
 That means you find out a query is too expensive after it ships. `qpc` estimates the cost
 from the `.graphql` file alone, with no network and no API key, so it can run in CI.
 
-## Install
+## Develop
 
 Needs Node 24+.
 
 ```bash
-git clone <this repo> && cd query-price-check
+git clone https://github.com/jesthanpham/query-price-check && cd query-price-check
 npm install
 npm test
 ```
+
+The examples below run the TypeScript source with `npm run qpc`. The `npx` command above runs
+`bin/qpc.mjs`, a single-file build of the same CLI; rebuild it with `npm run build` after
+changing `src/` (CI fails if it is out of date).
 
 ## Usage
 
@@ -87,8 +127,14 @@ Failures print the warnings that explain such guesses.
 
 ### In GitHub Actions
 
-See [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml): it
-runs `qpc check` on every pull request that touches a `.graphql` file.
+One step, no install:
+
+```yaml
+- run: npx --yes github:jesthanpham/query-price-check check "app/graphql/**/*.graphql" --max 300
+```
+
+The full workflow is in [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml):
+it runs `qpc check` on every pull request that touches a `.graphql` file.
 
 ## How the estimate works
 
@@ -120,11 +166,14 @@ full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md)
 | **Fresh2 holdout: 100 queries, new page sizes, fields from the sweep** | **100/100**, MAE 0 | **100/100**, MAE 0 |
 | Adversarial: 30 handwritten queries aimed at blind spots | 26/30 (87%) | 29/30 (97%) |
 | **External: 82 real queries from Microsoft's Shopify connector** | **79/82 (96%)** | **82/82 (100%)** |
+| Last: 31 queries paged with `last: N, before:` | 31/31 | 31/31 |
+| Args: 94 queries using fields that need arguments | 94/94 | 94/94 |
+| Scopes: 36 queries on roots opened by 14 extra read scopes | 36/36 | 36/36 |
 
 Measured 2026-11-27 on Admin API 2026-10. Every fresh-holdout miss was a field with a manual
 cost Shopify sets (e.g. `productComponentsCount` costs 10). To find the rest, a field sweep
-(`npm run sweep`) measured the own cost of every field the app can read: 5,432 fields on 852
-types. Every non-default cost it found is now in `src/rules.ts`. Fresh2 was generated after that and scored
+(`npm run sweep`) measured the own cost of every field the app can read: 5,563 fields on 866
+types (after a re-sweep with 14 more read scopes). Every non-default cost it found is now in `src/rules.ts`. Fresh2 was generated after that and scored
 once. Its 100% means the combining rules are exact once each field's cost is known. Fields
 the app can't read (they need other scopes) are unmeasured and can still surprise it. Details, caveats and confidence intervals are in [RESULTS.md](RESULTS.md).
 
@@ -141,7 +190,7 @@ the app can't read (they need other scopes) are unmeasured and can still surpris
   costs 1 instead of 0); one-off costs like the 10 can be under-estimated in either mode.
 - **Without `--schema`, interface fragments are guessed.** Fragments on an interface and on a
   type that implements it are priced as alternatives (too low) with a warning.
-- **`last` is untested:** Shopify 2026-10 rejects `last` without `before`.
+- **`last` without `before` is untested:** Shopify 2026-10 rejects it.
 - **Lightly tested against Shopify:** variables, `@skip`/`@include` and interface fragments
   were checked by four probe queries (`fixtures/probes.json`), not by the corpus.
 - It predicts `requestedQueryCost` (what Shopify reserves before running the query), not
@@ -154,6 +203,7 @@ the app can't read (they need other scopes) are unmeasured and can still surpris
 | `src/parse.ts`, `classify.ts`, `rules.ts`, `estimate.ts` | The offline estimator |
 | `src/schema.ts` | Optional schema lookups for `--schema` |
 | `src/cli.ts` | `qpc estimate` / `qpc check` |
+| `bin/qpc.mjs` | Single-file build of the CLI that `npx` runs (`npm run build`) |
 | `src/shopify.ts` | The only code that touches the network (used only for measuring) |
 | `src/corpus.ts`, `src/compare.ts` | Corpus hashing, train/holdout split, scoring |
 | `scripts/` | `generate`, `split`, `measure`, `compare`, `accuracy`, `generate-fresh` |

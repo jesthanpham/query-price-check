@@ -1,0 +1,28 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # bin/qpc.mjs is what `npx github:jesthanpham/query-price-check` runs, so it must match src/.
+      - name: Check the bundled CLI is up to date
+        run: |
+          npm run --silent build
+          git diff --exit-code bin/qpc.mjs
+      - name: Smoke-test the bundled CLI
+        run: |
+          node bin/qpc.mjs estimate examples/queries/shop-info.graphql
+          if node bin/qpc.mjs check examples/queries/too-expensive.graphql; then
+            echo "expected check to fail on an over-limit query"; exit 1
+          fi

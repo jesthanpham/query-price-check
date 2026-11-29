@@ -14,19 +14,25 @@
     "compare": "tsx scripts/compare.ts",
     "accuracy": "tsx scripts/accuracy.ts",
     "generate:fresh": "tsx scripts/generate-fresh.ts",
-    "sweep": "tsx scripts/sweep.ts"
+    "sweep": "tsx scripts/sweep.ts",
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=bin/qpc.mjs --banner:js='#!/usr/bin/env node' --log-level=warning && node -e \"require('fs').chmodSync('bin/qpc.mjs', 0o755)\""
   },
   "engines": {
     "node": ">=24"
   },
-  "dependencies": {
-    "dotenv": "^18.0.10",
-    "graphql": "^17.1.0"
-  },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "esbuild": "0.28.2",
+    "graphql": "^17.1.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "bin": {
+    "qpc": "bin/qpc.mjs"
+  },
+  "files": [
+    "bin/"
+  ]
 }

@@ -7,9 +7,9 @@
 // `runCli` takes the arguments and output functions as parameters so tests can call it
 // directly, without spawning a shell.
 
-import { globSync, readFileSync, statSync } from "node:fs";
+import { globSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import type { GraphQLSchema } from "graphql";
 import type { FragmentDefinitionNode } from "graphql";
@@ -232,8 +232,18 @@ function check(results: FileResult[], budget: number, json: boolean, io: Output)
   return failures.length > 0 ? 1 : 0;
 }
 
-// Run only when executed directly (`tsx src/cli.ts ...`), not when imported by tests.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Run only when executed directly (`tsx src/cli.ts ...`, or the bundled `qpc` bin, which npm
+// may call through a symlink), not when imported by tests.
+function isMain(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   process.exitCode = runCli(process.argv.slice(2), {
     out: (line) => console.log(line),
     err: (line) => console.error(line),
