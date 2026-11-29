@@ -32,16 +32,20 @@ import pkg from "../package.json" with { type: "json" };
 import { estimateQuery, type Estimate } from "./estimate.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
 import { loadSchema } from "./schema.ts";
-import { isCodeFile, isGraphqlFile, snippetsIn } from "./sources.ts";
+import { isCodeFile, isGraphqlFile, snippetsIn, type Snippet } from "./sources.ts";
 
 export interface Output {
   out: (line: string) => void;
   err: (line: string) => void;
+  /** Reads standard input, for `-`. Injected so tests don't need a real stdin. */
+  readStdin?: () => string;
 }
 
 const USAGE = `Usage:
   qpc estimate <files, folders or globs...> [--json] [--schema <schema.json>]
   qpc check <files, folders or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc estimate --query '{ products(first: 50) { nodes { title } } }'
+  qpc estimate -            (reads a query from standard input)
   qpc --version
 
 Predicts the requested cost of Shopify Admin GraphQL queries. Reads .graphql/.gql files and
@@ -83,6 +87,7 @@ export function runCli(argv: string[], io: Output): number {
         json: { type: "boolean", default: false },
         max: { type: "string" },
         schema: { type: "string" },
+        query: { type: "string", short: "q", multiple: true },
         help: { type: "boolean", short: "h", default: false },
         version: { type: "boolean", short: "v", default: false },
       },
@@ -130,14 +135,33 @@ export function runCli(argv: string[], io: Output): number {
     }
   }
 
+  // Queries typed on the command line (--query) or piped in (-), next to any files.
+  const typed: Snippet[] = (parsed.values.query ?? []).map((text) => ({ label: "--query", text, hadPlaceholders: false }));
+  if (patterns.includes("-")) {
+    let text: string;
+    try {
+      text = (io.readStdin ?? (() => readFileSync(0, "utf8")))();
+    } catch (e) {
+      io.err(`Could not read standard input: ${(e as Error).message}`);
+      return 2;
+    }
+    typed.push({ label: "stdin", text, hadPlaceholders: false });
+  }
+
+  const empty = typed.find((t) => t.text.trim() === "");
+  if (empty) {
+    io.err(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
+    return 2;
+  }
+
   let files: string[];
   try {
-    files = expandPatterns(patterns);
+    files = expandPatterns(patterns.filter((p) => p !== "-"));
   } catch (e) {
     io.err((e as Error).message);
     return 2;
   }
-  if (files.length === 0) {
+  if (files.length === 0 && typed.length === 0) {
     io.err(USAGE);
     return 2;
   }
@@ -146,24 +170,23 @@ export function runCli(argv: string[], io: Output): number {
   const errors: string[] = [];
   const notes: string[] = [];
   const docs: { label: string; document: DocumentNode }[] = [];
+  const snippets: Snippet[] = [...typed];
   for (const file of files) {
-    let text: string;
     try {
-      text = readFileSync(file, "utf8");
+      snippets.push(...snippetsIn(file, readFileSync(file, "utf8")));
     } catch (e) {
       errors.push(`${file}: ${(e as Error).message}`);
-      continue;
     }
-    for (const snippet of snippetsIn(file, text)) {
-      try {
-        docs.push({ label: snippet.label, document: parse(snippet.text) });
-      } catch (e) {
-        const message = (e as Error).message;
-        // ${...} can stand for anything (a page size, a field list); without it the text may
-        // not parse. That's a limit of reading source code, not an error in the user's query.
-        if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
-        else errors.push(`${snippet.label}: ${message}`);
-      }
+  }
+  for (const snippet of snippets) {
+    try {
+      docs.push({ label: snippet.label, document: parse(snippet.text) });
+    } catch (e) {
+      const message = (e as Error).message;
+      // ${...} can stand for anything (a page size, a field list); without it the text may
+      // not parse. That's a limit of reading source code, not an error in the user's query.
+      if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+      else errors.push(`${snippet.label}: ${message}`);
     }
   }
 
@@ -214,7 +237,11 @@ export function runCli(argv: string[], io: Output): number {
   }
 
   if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
-    io.err(`No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.`);
+    io.err(
+      files.length > 0
+        ? `No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.`
+        : "No GraphQL query found in the input.",
+    );
     return 2;
   }
 

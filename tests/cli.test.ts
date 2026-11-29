@@ -6,9 +6,14 @@ import { describe, expect, it } from "vitest";
 import { expandPatterns, runCli } from "../src/cli.ts";
 
 function run(...argv: string[]) {
+  return runWithStdin(undefined, ...argv);
+}
+
+function runWithStdin(stdin: string | undefined, ...argv: string[]) {
   const out: string[] = [];
   const err: string[] = [];
-  const code = runCli(argv, { out: (l) => out.push(l), err: (l) => err.push(l) });
+  const io = { out: (l: string) => out.push(l), err: (l: string) => err.push(l), readStdin: () => stdin ?? "" };
+  const code = runCli(argv, io);
   return { code, out: out.join("\n"), err: err.join("\n") };
 }
 
@@ -302,5 +307,61 @@ describe("real-app fixes (v0.2.0)", () => {
     const r = run("--version");
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+});
+
+describe("your own query, typed or piped (v0.2.1)", () => {
+  it("estimate --query prices a query given on the command line", () => {
+    const r = run("estimate", "--query", medium);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("--query (Medium): 6 points");
+  });
+
+  it("check --query fails when the typed query is over budget", () => {
+    const r = run("check", "--query", medium, "--max", "5");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("FAIL --query (Medium): 6 points, over budget of 5");
+  });
+
+  it("-q works as a short form, and several queries can be given", () => {
+    const r = run("estimate", "-q", cheap, "-q", medium);
+    expect(r.out).toContain("(Cheap): 1 point");
+    expect(r.out).toContain("(Medium): 6 points");
+  });
+
+  it("an anonymous typed query is labelled --query", () => {
+    expect(run("estimate", "--query", "{ shop { name } }").out).toContain("--query: 1 point");
+  });
+
+  it("a typo in a typed query is a syntax error with exit 2", () => {
+    const r = run("estimate", "--query", "{ shop { name }");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("--query: Syntax Error");
+  });
+
+  it("a typed query can use a fragment from a file", () => {
+    const f = tempQueries({ "frag.graphql": `fragment P on Product { title featuredImage { url } }` });
+    const r = run("estimate", f["frag.graphql"]!, "--query", `query Q { product(id: "1") { ...P } }`);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("(Q): 2 points");
+  });
+
+  it("- reads a query from standard input", () => {
+    const r = runWithStdin(medium, "estimate", "-");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("stdin (Medium): 6 points");
+  });
+
+  it("empty standard input is an error, not a silent pass", () => {
+    const r = runWithStdin("  \n", "check", "-");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("Standard input is empty");
+    expect(run("estimate", "--query", "").err).toContain("--query is empty");
+  });
+
+  it("a typed mutation is skipped, like one in a file", () => {
+    const r = run("check", "--query", "mutation M { x { id } }");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("Skipped 1 mutation");
   });
 });

@@ -9380,7 +9380,7 @@ function buildClientSchema(introspection, options) {
 // package.json
 var package_default = {
   name: "query-price-check",
-  version: "0.2.0",
+  version: "0.2.1",
   description: "Predict a Shopify Admin GraphQL query's cost before you send it, and fail CI when a query goes over budget.",
   type: "module",
   private: true,
@@ -10036,6 +10036,8 @@ function templateStrings(source) {
 var USAGE = `Usage:
   qpc estimate <files, folders or globs...> [--json] [--schema <schema.json>]
   qpc check <files, folders or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc estimate --query '{ products(first: 50) { nodes { title } } }'
+  qpc estimate -            (reads a query from standard input)
   qpc --version
 
 Predicts the requested cost of Shopify Admin GraphQL queries. Reads .graphql/.gql files and
@@ -10059,6 +10061,7 @@ function runCli(argv, io) {
         json: { type: "boolean", default: false },
         max: { type: "string" },
         schema: { type: "string" },
+        query: { type: "string", short: "q", multiple: true },
         help: { type: "boolean", short: "h", default: false },
         version: { type: "boolean", short: "v", default: false }
       }
@@ -10105,36 +10108,51 @@ ${USAGE}`);
       return 2;
     }
   }
+  const typed = (parsed.values.query ?? []).map((text) => ({ label: "--query", text, hadPlaceholders: false }));
+  if (patterns.includes("-")) {
+    let text;
+    try {
+      text = (io.readStdin ?? (() => readFileSync2(0, "utf8")))();
+    } catch (e) {
+      io.err(`Could not read standard input: ${e.message}`);
+      return 2;
+    }
+    typed.push({ label: "stdin", text, hadPlaceholders: false });
+  }
+  const empty = typed.find((t) => t.text.trim() === "");
+  if (empty) {
+    io.err(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
+    return 2;
+  }
   let files;
   try {
-    files = expandPatterns(patterns);
+    files = expandPatterns(patterns.filter((p) => p !== "-"));
   } catch (e) {
     io.err(e.message);
     return 2;
   }
-  if (files.length === 0) {
+  if (files.length === 0 && typed.length === 0) {
     io.err(USAGE);
     return 2;
   }
   const errors = [];
   const notes = [];
   const docs = [];
+  const snippets = [...typed];
   for (const file of files) {
-    let text;
     try {
-      text = readFileSync2(file, "utf8");
+      snippets.push(...snippetsIn(file, readFileSync2(file, "utf8")));
     } catch (e) {
       errors.push(`${file}: ${e.message}`);
-      continue;
     }
-    for (const snippet of snippetsIn(file, text)) {
-      try {
-        docs.push({ label: snippet.label, document: parse(snippet.text) });
-      } catch (e) {
-        const message = e.message;
-        if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
-        else errors.push(`${snippet.label}: ${message}`);
-      }
+  }
+  for (const snippet of snippets) {
+    try {
+      docs.push({ label: snippet.label, document: parse(snippet.text) });
+    } catch (e) {
+      const message = e.message;
+      if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+      else errors.push(`${snippet.label}: ${message}`);
     }
   }
   const sharedFragments = /* @__PURE__ */ new Map();
@@ -10177,7 +10195,9 @@ ${USAGE}`);
     }
   }
   if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
-    io.err(`No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.`);
+    io.err(
+      files.length > 0 ? `No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.` : "No GraphQL query found in the input."
+    );
     return 2;
   }
   const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, budget, parsed.values.json, io);

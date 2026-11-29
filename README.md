@@ -13,45 +13,44 @@ goes over a budget you set. It reads `.graphql` files and queries written inline
 
 ## Try it in 30 seconds
 
-Needs Node 24+. No clone, no API key, no network calls to Shopify. The tool is a 43 kB
-package attached to the [v0.2.0 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.0).
+Needs Node 24+. No clone, no API key, no network calls to Shopify. The tool is a small
+package attached to the [v0.2.1 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.1).
+
+**1. Price any query.** Put your own Admin API query between the single quotes:
 
 ```bash
-cat > q.graphql <<'EOF'
-query {
-  products(first: 50) {
-    edges { node { title variants(first: 10) { edges { node { price } } } } }
-  }
-}
-EOF
+QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.1/query-price-check-0.2.1.tgz
 
-QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.0/query-price-check-0.2.0.tgz
-npx --yes $QPC estimate q.graphql
+npx --yes $QPC estimate --query '{ products(first: 50) { nodes { title variants(first: 10) { nodes { price } } } } }'
 ```
 
 ```
-q.graphql: 51 points
+--query: 51 points
   most expensive fields (inside a connection, the cost of one item):
      51  products
-      7  products.edges.node
-      7  products.edges
-      6  products.edges.node.variants
-      1  products.edges.node.variants.edges.node
+      7  products.nodes
+      6  products.nodes.variants
+      1  products.nodes.variants.nodes
 ```
 
-Then try the CI check, which exits with code 1 when a query is over budget:
+Try changing `first: 50` to `first: 250`, or add a field, and run it again.
+
+**2. Check it against a budget**, the way CI would. It exits with code 1 when the query is over:
 
 ```bash
-npx --yes $QPC check q.graphql --max 50
+npx --yes $QPC check --max 50 --query '{ products(first: 50) { nodes { title variants(first: 10) { nodes { price } } } } }'
 ```
 
 ```
-FAIL q.graphql: 51 points, over budget of 50
+FAIL --query: 51 points, over budget of 50
 1 query checked, 1 over budget (max 50).
 ```
 
-Then point it at your own app. A folder is searched for `.graphql`/`.gql` files and inline
-queries in JS/TS, skipping `node_modules` and build output:
+**3. Longer queries:** save one to a file and pass the file (`npx --yes $QPC estimate my-query.graphql`),
+or pipe it in with `-` (on macOS, copy a query and run `pbpaste | npx --yes $QPC estimate -`).
+
+**4. Your whole app.** A folder is searched for `.graphql`/`.gql` files and inline queries
+in JS/TS, skipping `node_modules` and build output:
 
 ```bash
 npx --yes $QPC check app --max 300
@@ -89,6 +88,9 @@ In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](#try-it-in-30-
 
 ### What it reads
 
+- **A query you type or pipe in**: `qpc estimate --query '{ shop { name } }'` (or `-q`,
+  repeatable), or `qpc estimate -` to read standard input. They can use fragments from files
+  passed in the same command.
 - **Files, folders and globs**: `qpc check app`, `qpc check "app/**/*.{graphql,ts,tsx}"`.
   Folders are searched recursively, skipping `node_modules`, `build`, `dist`, `coverage` and
   dot-folders. A path or glob that matches nothing is an error, so a typo can't skip files.
@@ -125,7 +127,7 @@ in the same shape as Shopify's own debug output.
 ### More accurate: `--schema`
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.0/fixtures/schema.json
+curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.1/fixtures/schema.json
 qpc estimate app --schema schema.json
 ```
 
@@ -163,7 +165,7 @@ Failures print the warnings that explain such guesses.
 One step, no install:
 
 ```yaml
-- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.0/query-price-check-0.2.0.tgz check app --max 300
+- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.1/query-price-check-0.2.1.tgz check app --max 300
 ```
 
 The full workflow is in [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml):

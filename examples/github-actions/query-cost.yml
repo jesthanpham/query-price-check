@@ -21,6 +21,6 @@ jobs:
 
       # Checks .graphql files and inline #graphql / gql queries under app/; mutations are skipped.
       # Exits with code 1 (failing the job) if any query is over 300 points
-      # or over Shopify's hard 1,000-point limit. The URL pins release v0.2.0.
+      # or over Shopify's hard 1,000-point limit. The URL pins release v0.2.1.
       - name: Check query costs
-        run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.0/query-price-check-0.2.0.tgz check app --max 300
+        run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.1/query-price-check-0.2.1.tgz check app --max 300
