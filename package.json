@@ -1,6 +1,6 @@
 {
   "name": "query-price-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Predict a Shopify Admin GraphQL query's cost before you send it, and fail CI when a query goes over budget.",
   "type": "module",
   "private": true,

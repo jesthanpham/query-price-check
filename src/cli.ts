@@ -1,22 +1,38 @@
 // The `qpc` command line tool.
 //
-//   qpc estimate <files or globs...> [--json] [--schema <schema.json>]
-//   qpc check    <files or globs...> [--max <points>] [--json] [--schema <schema.json>]
+//   qpc estimate <files, folders or globs...> [--json] [--schema <schema.json>]
+//   qpc check    <files, folders or globs...> [--max <points>] [--json] [--schema <schema.json>]
+//
+// Reads .graphql/.gql files and queries written inline in JS/TS (`#graphql` or gql`...`).
+// Mutations and subscriptions are skipped and listed: only queries are priced.
 //
 // Exit codes: 0 = fine, 1 = a query is over budget (check only), 2 = usage or input error.
 // `runCli` takes the arguments and output functions as parameters so tests can call it
 // directly, without spawning a shell.
 
 import { globSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import type { GraphQLSchema } from "graphql";
-import type { FragmentDefinitionNode } from "graphql";
+import {
+  FieldsOnCorrectTypeRule,
+  Kind,
+  KnownArgumentNamesRule,
+  KnownTypeNamesRule,
+  parse,
+  print,
+  validate,
+  type DefinitionNode,
+  type DocumentNode,
+  type FragmentDefinitionNode,
+  type GraphQLSchema,
+  type OperationDefinitionNode,
+} from "graphql";
+import pkg from "../package.json" with { type: "json" };
 import { estimateQuery, type Estimate } from "./estimate.ts";
-import { fragmentsIn } from "./parse.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
 import { loadSchema } from "./schema.ts";
+import { isCodeFile, isGraphqlFile, snippetsIn } from "./sources.ts";
 
 export interface Output {
   out: (line: string) => void;
@@ -24,22 +40,38 @@ export interface Output {
 }
 
 const USAGE = `Usage:
-  qpc estimate <files or globs...> [--json] [--schema <schema.json>]
-  qpc check <files or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc estimate <files, folders or globs...> [--json] [--schema <schema.json>]
+  qpc check <files, folders or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc --version
 
-Predicts the requested cost of Shopify Admin GraphQL queries in .graphql files.
+Predicts the requested cost of Shopify Admin GraphQL queries. Reads .graphql/.gql files and
+queries written inline in JS/TS files (template strings starting with #graphql, or tagged
+gql/graphql). Mutations and subscriptions are skipped; only queries are priced. Folders are
+searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
---schema uses a saved Admin API schema (e.g. fixtures/schema.json) for type-aware pricing.`;
+--schema uses an Admin API introspection JSON for type-aware pricing, and reports fields,
+arguments and types that don't exist in it.`;
 
 /** How many of the most expensive fields `estimate` lists per query. */
 const TOP_N = 5;
 
+interface Skipped {
+  query: string;
+  operation: string;
+}
+
 interface FileResult {
+  /** The file, or `file:line` for a query written inline in JS/TS. */
   file: string;
   estimates: Estimate[];
+  /** Mutations/subscriptions found next to the queries; present only when there are some. */
+  skipped?: Skipped[];
 }
+
+/** Folders never searched when a folder is passed (globs are taken as written). */
+const SKIPPED_FOLDERS = new Set(["node_modules", "build", "dist", "coverage"]);
 
 export function runCli(argv: string[], io: Output): number {
   let parsed;
@@ -52,6 +84,7 @@ export function runCli(argv: string[], io: Output): number {
         max: { type: "string" },
         schema: { type: "string" },
         help: { type: "boolean", short: "h", default: false },
+        version: { type: "boolean", short: "v", default: false },
       },
     });
   } catch (e) {
@@ -62,6 +95,10 @@ export function runCli(argv: string[], io: Output): number {
   const [command, ...patterns] = parsed.positionals;
   if (parsed.values.help) {
     io.out(USAGE);
+    return 0;
+  }
+  if (parsed.values.version) {
+    io.out(pkg.version);
     return 0;
   }
   if (!command) {
@@ -101,61 +138,135 @@ export function runCli(argv: string[], io: Output): number {
     return 2;
   }
   if (files.length === 0) {
-    io.err("No .graphql files matched.");
+    io.err(USAGE);
     return 2;
   }
 
-  // Read every file first, so a fragment defined in one file can be used in another.
-  const sources = new Map<string, string>();
-  const sharedFragments: Map<string, FragmentDefinitionNode> = new Map();
+  // Parse every document first, so a fragment defined in one file can be used in another.
+  const errors: string[] = [];
+  const notes: string[] = [];
+  const docs: { label: string; document: DocumentNode }[] = [];
   for (const file of files) {
+    let text: string;
     try {
-      const text = readFileSync(file, "utf8");
-      sources.set(file, text);
-      for (const [name, def] of fragmentsIn(text)) sharedFragments.set(name, def);
+      text = readFileSync(file, "utf8");
     } catch (e) {
-      io.err(`${file}: ${(e as Error).message}`);
-      return 2;
+      errors.push(`${file}: ${(e as Error).message}`);
+      continue;
+    }
+    for (const snippet of snippetsIn(file, text)) {
+      try {
+        docs.push({ label: snippet.label, document: parse(snippet.text) });
+      } catch (e) {
+        const message = (e as Error).message;
+        // ${...} can stand for anything (a page size, a field list); without it the text may
+        // not parse. That's a limit of reading source code, not an error in the user's query.
+        if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+        else errors.push(`${snippet.label}: ${message}`);
+      }
+    }
+  }
+
+  const sharedFragments = new Map<string, FragmentDefinitionNode>();
+  for (const { document } of docs) {
+    for (const def of document.definitions) {
+      if (def.kind === Kind.FRAGMENT_DEFINITION) sharedFragments.set(def.name.value, def);
     }
   }
 
   const results: FileResult[] = [];
-  for (const [file, text] of sources) {
+  let queryCount = 0;
+  for (const { label: where, document } of docs) {
+    const operations = document.definitions.filter(
+      (d): d is OperationDefinitionNode => d.kind === Kind.OPERATION_DEFINITION,
+    );
+    const queries = operations.filter((op) => op.operation === "query");
+    const skipped = operations
+      .filter((op) => op.operation !== "query")
+      .map((op) => ({ query: op.name ? `${where} (${op.name.value})` : where, operation: op.operation }));
+    if (queries.length === 0) {
+      if (skipped.length > 0) results.push({ file: where, estimates: [], skipped });
+      continue; // a fragment-only file has nothing to price on its own
+    }
+    queryCount += queries.length;
+    const ownFragments = document.definitions.filter((d) => d.kind === Kind.FRAGMENT_DEFINITION);
+
+    if (schema) {
+      const problems = schemaProblems(schema, queries, ownFragments, sharedFragments);
+      if (problems.length > 0) {
+        for (const p of problems) errors.push(`${where}: ${p}`);
+        continue;
+      }
+    }
+
     try {
+      const text = print({ kind: Kind.DOCUMENT, definitions: [...queries, ...ownFragments] });
       // `check` prices variables at their worst case (see ParseOptions.useDefaults).
       const estimates = estimateQuery(text, {
         schema,
         sharedFragments,
         useVariableDefaults: command === "estimate",
       });
-      // A file with only fragments has nothing to price on its own.
-      if (estimates.length > 0) results.push({ file, estimates });
+      results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
     } catch (e) {
-      io.err(`${file}: ${(e as Error).message}`);
-      return 2;
+      errors.push(`${where}: ${(e as Error).message}`);
     }
   }
 
-  return command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, budget, parsed.values.json, io);
+  if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
+    io.err(`No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.`);
+    return 2;
+  }
+
+  const code =
+    command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, budget, parsed.values.json, io);
+  for (const n of notes) io.err(`note: ${n}`);
+  for (const e of errors) io.err(e);
+  return errors.length > 0 ? 2 : code;
 }
 
 /**
- * Turns file names, directories and globs into a sorted list of .graphql files.
- * Throws if a glob or folder matches nothing: in CI a typo in a path should fail loudly,
- * not silently check fewer files.
+ * With a schema, reports fields, arguments and types the query uses that don't exist, so a
+ * typo fails loudly instead of being priced as if it were real.
+ */
+function schemaProblems(
+  schema: GraphQLSchema,
+  queries: OperationDefinitionNode[],
+  ownFragments: DefinitionNode[],
+  sharedFragments: Map<string, FragmentDefinitionNode>,
+): string[] {
+  const own = new Set(ownFragments.map((f) => (f as FragmentDefinitionNode).name.value));
+  const others = [...sharedFragments.values()].filter((f) => !own.has(f.name.value));
+  const document: DocumentNode = { kind: Kind.DOCUMENT, definitions: [...queries, ...ownFragments, ...others] };
+  return validate(schema, document, [FieldsOnCorrectTypeRule, KnownArgumentNamesRule, KnownTypeNamesRule]).map(
+    (e) => `${e.message} (not in the --schema)`,
+  );
+}
+
+/**
+ * Turns file names, folders and globs into a sorted list of files that can hold queries:
+ * .graphql/.gql, and JS/TS files (searched for inline queries). Folders skip node_modules,
+ * build output and dot-folders. Throws if a glob or folder matches nothing: in CI a typo in a
+ * path should fail loudly, not silently check fewer files.
  */
 export function expandPatterns(patterns: string[]): string[] {
   const files = new Set<string>();
+  const canHoldQueries = (f: string) => (isGraphqlFile(f) || isCodeFile(f)) && !isDirectory(f);
   for (const pattern of patterns) {
     let matches: string[];
     if (/[*?[{]/.test(pattern)) {
-      matches = globSync(pattern).filter((f) => f.endsWith(".graphql") && !isDirectory(f));
+      matches = globSync(pattern).filter((f) => canHoldQueries(f) && !f.split(/[\\/]/).includes("node_modules"));
     } else if (isDirectory(pattern)) {
-      matches = globSync(join(pattern, "**/*.graphql"));
+      matches = globSync(join(pattern, "**/*"), {
+        exclude: (entry) => {
+          const name = basename(String(entry));
+          return SKIPPED_FOLDERS.has(name) || (name.startsWith(".") && name.length > 1);
+        },
+      }).filter(canHoldQueries);
     } else {
       matches = [pattern]; // a missing file is reported when we try to read it
     }
-    if (matches.length === 0) throw new Error(`No .graphql files matched "${pattern}".`);
+    if (matches.length === 0) throw new Error(`No .graphql, .gql or JS/TS files matched "${pattern}".`);
     for (const f of matches) files.add(f);
   }
   return [...files].sort();
@@ -179,9 +290,10 @@ function printEstimates(results: FileResult[], json: boolean, io: Output): numbe
     io.out(JSON.stringify(results, null, 2));
     return 0;
   }
-  for (const { file, estimates } of results) {
+  for (const { file, estimates, skipped } of results) {
+    for (const s of skipped ?? []) io.out(`${s.query}: skipped (${s.operation}; qpc prices queries only)`);
     for (const est of estimates) {
-      io.out(`${label(file, est)}: ${est.total} points`);
+      io.out(`${label(file, est)}: ${points(est.total)}`);
       io.out(`  most expensive fields (inside a connection, the cost of one item):`);
       const top = [...est.fields]
         .filter((f) => f.requestedTotalCost > 0)
@@ -218,18 +330,31 @@ function check(results: FileResult[], budget: number, json: boolean, io: Output)
     }
   }
 
+  const skipped = results.flatMap((r) => r.skipped ?? []);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures }, null, 2));
+    io.out(JSON.stringify({ budget, checked: count, failures, skipped }, null, 2));
   } else {
     for (const f of failures) {
-      io.err(`FAIL ${f.query}: ${f.total} points, ${f.reason}`);
+      io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
       // Warnings explain guesses (e.g. a page size assumed to be 250) that may cause the failure.
       for (const w of f.warnings) io.err(`  warning: ${w}`);
     }
-    const summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
+    let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
+    if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
     (failures.length > 0 ? io.err : io.out)(summary);
   }
   return failures.length > 0 ? 1 : 0;
+}
+
+function points(n: number): string {
+  return `${n} point${n === 1 ? "" : "s"}`;
+}
+
+/** "2 mutations", or "1 mutation and 1 subscription". */
+function describeSkipped(skipped: Skipped[]): string {
+  const counts = new Map<string, number>();
+  for (const s of skipped) counts.set(s.operation, (counts.get(s.operation) ?? 0) + 1);
+  return [...counts].map(([op, n]) => `${n} ${op}${n === 1 ? "" : "s"}`).join(" and ");
 }
 
 // Run only when executed directly (`tsx src/cli.ts ...`, or the bundled `qpc` bin, which npm

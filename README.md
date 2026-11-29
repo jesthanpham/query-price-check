@@ -2,7 +2,8 @@
 
 Predicts what a **Shopify Admin GraphQL query will cost** against your rate limit
 *before* you send it, shows which fields cost the most, and fails a CI check when a query
-goes over a budget you set.
+goes over a budget you set. It reads `.graphql` files and queries written inline in JS/TS
+(`#graphql` or `gql` template strings, as in Shopify's app template).
 
 > **Accuracy (Admin API 2026-10):** on 82 real production queries from Microsoft's
 > open-source Shopify connector, `qpc` predicted Shopify's exact cost for **82/82** with
@@ -13,7 +14,7 @@ goes over a budget you set.
 ## Try it in 30 seconds
 
 Needs Node 24+. No clone, no API key, no network calls to Shopify. The tool is a 43 kB
-package attached to the [v0.1.0 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.1.0).
+package attached to the [v0.2.0 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.0).
 
 ```bash
 cat > q.graphql <<'EOF'
@@ -24,7 +25,7 @@ query {
 }
 EOF
 
-QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.1.0/query-price-check-0.1.0.tgz
+QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.0/query-price-check-0.2.0.tgz
 npx --yes $QPC estimate q.graphql
 ```
 
@@ -49,6 +50,13 @@ FAIL q.graphql: 51 points, over budget of 50
 1 query checked, 1 over budget (max 50).
 ```
 
+Then point it at your own app. A folder is searched for `.graphql`/`.gql` files and inline
+queries in JS/TS, skipping `node_modules` and build output:
+
+```bash
+npx --yes $QPC check app --max 300
+```
+
 ## Why
 
 Shopify's Admin GraphQL API rate-limits apps by **query cost** in points, not by request
@@ -70,16 +78,34 @@ npm install
 npm test
 ```
 
-The examples below run the TypeScript source with `npm run qpc`. The release package runs
+Inside a clone, `npm run --silent qpc -- <args>` runs the TypeScript source. The release package runs
 `bin/qpc.mjs`, a single-file build of the same CLI; rebuild it with `npm run build` after
 changing `src/` (CI fails if it is out of date), and `npm pack` builds the release package.
 
 ## Usage
 
+In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](#try-it-in-30-seconds)), or
+`npm run --silent qpc --` inside a clone. The `examples/` files are in this repo.
+
+### What it reads
+
+- **Files, folders and globs**: `qpc check app`, `qpc check "app/**/*.{graphql,ts,tsx}"`.
+  Folders are searched recursively, skipping `node_modules`, `build`, `dist`, `coverage` and
+  dot-folders. A path or glob that matches nothing is an error, so a typo can't skip files.
+- **`.graphql` and `.gql` files.**
+- **Queries inline in JS/TS** (`.ts .tsx .js .jsx .mjs .cjs .mts .cts`): template strings that
+  start with the `#graphql` marker, or are tagged `gql`/`graphql`. Results point at
+  `file:line`. `${...}` placeholders are dropped, which is right for interpolated fragments
+  (the fragment's own template string is read too). A query that only makes sense with a
+  `${...}` value, like `first: ${n}`, is skipped with a note.
+- **Fragments** can be defined in one file and used in another.
+- **Mutations and subscriptions are skipped and listed**, never priced or sent; `check` says
+  how many it skipped.
+
 ### Estimate
 
 ```bash
-npm run --silent qpc -- estimate examples/queries/products-with-variants.graphql
+qpc estimate examples/queries/products-with-variants.graphql
 ```
 
 ```
@@ -99,18 +125,23 @@ in the same shape as Shopify's own debug output.
 ### More accurate: `--schema`
 
 ```bash
-npm run qpc -- estimate examples/queries --schema fixtures/schema.json
+curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.0/fixtures/schema.json
+qpc estimate app --schema schema.json
 ```
 
-With the Admin API schema (saved by `npm run measure`; a 2026-10 copy is in `fixtures/`),
+`schema.json` is the Admin API 2026-10 introspection (6.6 MB). Any Admin API introspection
+result works (`{ "data": { "__schema": ... } }` or `{ "__schema": ... }`), so you can use one
+for the API version your app targets. With the schema,
 `qpc` knows each field's real type instead of guessing from the query's shape. It then
 prices whole types (every money value is free), handles interface fragments exactly, and is
 more accurate on fields that were never measured (92% vs 86% on the fresh holdout).
+It also reports fields, arguments and types that don't exist in the schema (exit code 2), so
+a typo like `prodcts` fails instead of being priced.
 
 ### Check (for CI)
 
 ```bash
-npm run --silent qpc -- check examples/queries --max 50
+qpc check examples/queries --max 50
 ```
 
 ```
@@ -120,8 +151,8 @@ FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points,
 ```
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
-1,000-point limit, `2` usage or input error (including a path or glob that matches nothing,
-so a typo can't silently skip files). `--max` defaults to 1,000.
+1,000-point limit, `2` usage or input error (a path or glob that matches nothing, files with
+no queries at all, a syntax error, or a field the `--schema` doesn't have). `--max` defaults to 1,000.
 
 `check` is deliberately pessimistic about variables: it ignores declared defaults, so a
 variable page size counts as 250 and `@include`/`@skip` on a variable counts as included.
@@ -132,11 +163,11 @@ Failures print the warnings that explain such guesses.
 One step, no install:
 
 ```yaml
-- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.1.0/query-price-check-0.1.0.tgz check "app/graphql/**/*.graphql" --max 300
+- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.0/query-price-check-0.2.0.tgz check app --max 300
 ```
 
 The full workflow is in [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml):
-it runs `qpc check` on every pull request that touches a `.graphql` file.
+it runs `qpc check` on every pull request.
 
 ## How the estimate works
 
@@ -181,9 +212,11 @@ the app can't read (they need other scopes) are unmeasured and can still surpris
 
 ## Limitations
 
-- **Queries only.** Mutations and subscriptions are refused, never priced or sent.
+- **Queries only.** Mutations and subscriptions are skipped and listed, never priced or sent.
 - **Admin API only.** Not the Storefront API or Functions.
-- **`.graphql` files only.** It doesn't find queries embedded in JS/TS source.
+- **Inline queries are found by convention.** In JS/TS, only template strings marked
+  `#graphql` or tagged `gql`/`graphql` are read; queries built with string concatenation or
+  stored in plain strings are not found.
 - **Results are per API version.** Shopify can change costs between versions; measurements
   record the version they came from.
 - **Manual costs must be measured.** Shopify sets some per-field costs (0 for money, 10 for
@@ -205,6 +238,7 @@ the app can't read (they need other scopes) are unmeasured and can still surpris
 | `src/parse.ts`, `classify.ts`, `rules.ts`, `estimate.ts` | The offline estimator |
 | `src/schema.ts` | Optional schema lookups for `--schema` |
 | `src/cli.ts` | `qpc estimate` / `qpc check` |
+| `src/sources.ts` | Finds queries in `.graphql`/`.gql` files and inline in JS/TS |
 | `bin/qpc.mjs` | Single-file build of the CLI, the only code in the release package (`npm run build`) |
 | `src/shopify.ts` | The only code that touches the network (used only for measuring) |
 | `src/corpus.ts`, `src/compare.ts` | Corpus hashing, train/holdout split, scoring |

@@ -154,7 +154,7 @@ class Walker {
         // `...ProductFields` - look the fragment up and add its fields in place.
         const name = sel.name.value;
         const fragment = this.fragments.get(name);
-        if (!fragment) throw new Error(`Unknown fragment "${name}".`);
+        if (!fragment) throw new Error(`Unknown fragment "${name}". If it is defined in another file, pass that file or its folder too.`);
         if (seen.includes(name)) throw new Error(`Fragment "${name}" includes itself.`);
         out.push(
           ...this.collect(fragment.selectionSet, parentPath, fragment.typeCondition.name.value, [

@@ -7,18 +7,9 @@ var __export = (target, all) => {
 
 // src/cli.ts
 import { globSync, readFileSync as readFileSync2, realpathSync, statSync } from "node:fs";
-import { join as join2 } from "node:path";
+import { basename, join as join2 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-
-// src/classify.ts
-var CONNECTION_CHILDREN = /* @__PURE__ */ new Set(["edges", "nodes", "pageInfo"]);
-function classify(field, returnType) {
-  if (!field.hasSelectionSet) return "scalar";
-  if (returnType !== void 0) return returnType.endsWith("Connection") ? "connection" : "object";
-  if (field.children.some((c) => CONNECTION_CHILDREN.has(c.name))) return "connection";
-  return "object";
-}
 
 // node_modules/graphql/jsutils/inspect.mjs
 var MAX_ARRAY_LENGTH = 10;
@@ -106,6 +97,18 @@ function prodInstanceOf(value, symbol) {
   return value?.__kind === symbol;
 }
 var instanceOf = prodInstanceOf;
+
+// node_modules/graphql/jsutils/toError.mjs
+function toError(thrownValue) {
+  return thrownValue instanceof Error ? thrownValue : new NonErrorThrown(thrownValue);
+}
+var NonErrorThrown = class extends Error {
+  constructor(thrownValue) {
+    super("Unexpected error value: " + inspect(thrownValue));
+    this.name = "NonErrorThrown";
+    this.thrownValue = thrownValue;
+  }
+};
 
 // node_modules/graphql/jsutils/isObjectLike.mjs
 function isObjectLike(value) {
@@ -301,6 +304,20 @@ function undefinedIfEmpty(array) {
   return array === void 0 || array.length === 0 ? void 0 : array;
 }
 
+// node_modules/graphql/error/ensureGraphQLError.mjs
+function ensureGraphQLError(rawError) {
+  if (rawError instanceof GraphQLError) {
+    return rawError;
+  }
+  const originalError = toError(rawError);
+  return new GraphQLError(originalError.message, { originalError });
+}
+
+// node_modules/graphql/jsutils/capitalize.mjs
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
+
 // node_modules/graphql/jsutils/invariant.mjs
 function invariant(condition, message) {
   if (!condition) {
@@ -311,6 +328,9 @@ function invariant(condition, message) {
 // node_modules/graphql/jsutils/formatList.mjs
 function orList(items) {
   return formatList("or", items);
+}
+function andList(items) {
+  return formatList("and", items);
 }
 function formatList(conjunction, items) {
   if (!(items.length !== 0))
@@ -347,6 +367,14 @@ function mapValue(map, fn) {
     result[key] = fn(map[key], key);
   }
   return result;
+}
+
+// node_modules/graphql/jsutils/printPathArray.mjs
+function printPathArray(path) {
+  if (path.length === 0) {
+    return "";
+  }
+  return ` at ${path.map((key) => typeof key === "number" ? `[${key}]` : `.${key}`).join("")}`;
 }
 
 // node_modules/graphql/language/ast.mjs
@@ -488,6 +516,10 @@ var QueryDocumentKeys = {
   DirectiveArgumentCoordinate: ["name", "argumentName"]
 };
 var kindValues = new Set(Object.keys(QueryDocumentKeys));
+function isNode(maybeNode) {
+  const maybeKind = maybeNode?.kind;
+  return typeof maybeKind === "string" && kindValues.has(maybeKind);
+}
 var OperationTypeNode = {
   QUERY: "query",
   MUTATION: "mutation",
@@ -1437,6 +1469,9 @@ function assertObjectType(type) {
 }
 var fieldSymbol = /* @__PURE__ */ Symbol("Field");
 var argumentSymbol = /* @__PURE__ */ Symbol("Argument");
+function isArgument(arg) {
+  return instanceOf(arg, argumentSymbol, GraphQLArgument);
+}
 var interfaceSymbol = /* @__PURE__ */ Symbol("Interface");
 function isInterfaceType(type) {
   return instanceOf(type, interfaceSymbol, GraphQLInterfaceType);
@@ -1484,6 +1519,9 @@ function assertLeafType(type) {
   }
   return type;
 }
+function isCompositeType(type) {
+  return isObjectType(type) || isInterfaceType(type) || isUnionType(type);
+}
 function isAbstractType(type) {
   return isInterfaceType(type) || isUnionType(type);
 }
@@ -1528,6 +1566,14 @@ function assertNullableType(type) {
     throw new Error(`Expected ${inspect(type)} to be a GraphQL nullable type.`);
   }
   return type;
+}
+function getNullableType(type) {
+  if (type) {
+    return isNonNullType(type) ? type.ofType : type;
+  }
+}
+function isNamedType(type) {
+  return isScalarType(type) || isObjectType(type) || isInterfaceType(type) || isUnionType(type) || isEnumType(type) || isInputObjectType(type);
 }
 function getNamedType(type) {
   if (type) {
@@ -1722,6 +1768,9 @@ var GraphQLArgument = class {
     return this.toString();
   }
 };
+function isRequiredArgument(arg) {
+  return isNonNullType(arg.type) && arg.default === void 0 && arg.defaultValue === void 0;
+}
 var GraphQLInterfaceType = class {
   constructor(config) {
     this.__kind = interfaceSymbol;
@@ -2018,6 +2067,73 @@ function isRequiredInputField(field) {
   return isNonNullType(field.type) && field.defaultValue === void 0 && field.default === void 0;
 }
 
+// node_modules/graphql/utilities/typeComparators.mjs
+function isEqualType(typeA, typeB) {
+  if (typeA === typeB) {
+    return true;
+  }
+  if (isNonNullType(typeA) && isNonNullType(typeB)) {
+    return isEqualType(typeA.ofType, typeB.ofType);
+  }
+  if (isListType(typeA) && isListType(typeB)) {
+    return isEqualType(typeA.ofType, typeB.ofType);
+  }
+  return false;
+}
+function isTypeSubTypeOf(schema, maybeSubType, superType) {
+  if (maybeSubType === superType) {
+    return true;
+  }
+  if (isNonNullType(superType)) {
+    if (isNonNullType(maybeSubType)) {
+      return isTypeSubTypeOf(schema, maybeSubType.ofType, superType.ofType);
+    }
+    return false;
+  }
+  if (isNonNullType(maybeSubType)) {
+    return isTypeSubTypeOf(schema, maybeSubType.ofType, superType);
+  }
+  if (isListType(superType)) {
+    if (isListType(maybeSubType)) {
+      return isTypeSubTypeOf(schema, maybeSubType.ofType, superType.ofType);
+    }
+    return false;
+  }
+  if (isListType(maybeSubType)) {
+    return false;
+  }
+  return isAbstractType(superType) && (isInterfaceType(maybeSubType) || isObjectType(maybeSubType)) && schema.isSubType(superType, maybeSubType);
+}
+function doTypesOverlap(schema, typeA, typeB) {
+  if (typeA === typeB) {
+    return true;
+  }
+  if (isAbstractType(typeA)) {
+    if (isAbstractType(typeB)) {
+      return schema.getPossibleTypes(typeA).some((type) => schema.isSubType(typeB, type));
+    }
+    return schema.isSubType(typeA, typeB);
+  }
+  if (isAbstractType(typeB)) {
+    return schema.isSubType(typeB, typeA);
+  }
+  return false;
+}
+
+// node_modules/graphql/jsutils/Path.mjs
+function addPath(prev, key, typename) {
+  return { prev, key, typename };
+}
+function pathToArray(path) {
+  const flattened = [];
+  let curr = path;
+  while (curr) {
+    flattened.push(curr.key);
+    curr = curr.prev;
+  }
+  return flattened.reverse();
+}
+
 // node_modules/graphql/utilities/valueToLiteral.mjs
 function valueToLiteral(value, type) {
   if (isNonNullType(type)) {
@@ -2124,6 +2240,300 @@ function defaultScalarValueToLiteral(value) {
     }
   }
   throw new TypeError(`Cannot convert value to AST: ${inspect(value)}.`);
+}
+
+// node_modules/graphql/utilities/replaceVariables.mjs
+function replaceVariables(valueNode, variableValues, fragmentVariableValues) {
+  switch (valueNode.kind) {
+    case kinds_exports.VARIABLE: {
+      const varName = valueNode.name.value;
+      const fragmentVariableValueSource = fragmentVariableValues?.sources[varName];
+      if (fragmentVariableValueSource) {
+        const value = fragmentVariableValueSource.value;
+        if (value === void 0) {
+          const defaultValue = fragmentVariableValueSource.signature.default;
+          if (defaultValue !== void 0) {
+            return defaultValue.literal;
+          }
+          return { kind: kinds_exports.NULL };
+        }
+        return replaceVariables(value, variableValues, fragmentVariableValueSource.fragmentVariableValues);
+      }
+      const variableValueSource = variableValues?.sources[varName];
+      if (variableValueSource == null) {
+        return { kind: kinds_exports.NULL };
+      }
+      if (variableValueSource.value === void 0) {
+        const defaultValue = variableValueSource.signature.default;
+        if (defaultValue !== void 0) {
+          return defaultValue.literal;
+        }
+      }
+      return valueToLiteral(variableValueSource.value, variableValueSource.signature.type);
+    }
+    case kinds_exports.OBJECT: {
+      const newFields = [];
+      for (const field of valueNode.fields) {
+        if (field.value.kind === kinds_exports.VARIABLE) {
+          const scopedVariableSource = fragmentVariableValues?.sources[field.value.name.value] ?? variableValues?.sources[field.value.name.value];
+          if (scopedVariableSource?.value === void 0 && scopedVariableSource?.signature.default === void 0) {
+            continue;
+          }
+        }
+        const newFieldNodeValue = replaceVariables(field.value, variableValues, fragmentVariableValues);
+        newFields.push({
+          ...field,
+          value: newFieldNodeValue
+        });
+      }
+      return {
+        ...valueNode,
+        fields: newFields
+      };
+    }
+    case kinds_exports.LIST: {
+      const newValues = [];
+      for (const value of valueNode.values) {
+        const newItemNodeValue = replaceVariables(value, variableValues, fragmentVariableValues);
+        newValues.push(newItemNodeValue);
+      }
+      return {
+        ...valueNode,
+        values: newValues
+      };
+    }
+    default: {
+      return valueNode;
+    }
+  }
+}
+
+// node_modules/graphql/utilities/validateInputValue.mjs
+function validateInputValue(inputValue, type, onError, hideSuggestions) {
+  return validateInputValueImpl(inputValue, type, onError, hideSuggestions, void 0);
+}
+function validateInputValueImpl(inputValue, type, onError, hideSuggestions, path) {
+  if (isNonNullType(type)) {
+    if (inputValue === void 0) {
+      reportInvalidValue(onError, `Expected a value of non-null type "${type}" to be provided.`, path);
+      return;
+    }
+    if (inputValue === null) {
+      reportInvalidValue(onError, `Expected value of non-null type "${type}" not to be null.`, path);
+      return;
+    }
+    return validateInputValueImpl(inputValue, type.ofType, onError, hideSuggestions, path);
+  }
+  if (inputValue == null) {
+    return;
+  }
+  if (isListType(type)) {
+    if (!isIterableObject(inputValue)) {
+      validateInputValueImpl(inputValue, type.ofType, onError, hideSuggestions, path);
+    } else {
+      let index = 0;
+      for (const itemValue of inputValue) {
+        validateInputValueImpl(itemValue, type.ofType, onError, hideSuggestions, addPath(path, index++, void 0));
+      }
+    }
+  } else if (isInputObjectType(type)) {
+    if (!isObjectLike(inputValue) || Array.isArray(inputValue)) {
+      reportInvalidValue(onError, `Expected value of type "${type}" to be an object, found: ${inspect(inputValue)}.`, path);
+      return;
+    }
+    const fieldDefs = type.getFields();
+    for (const field of Object.values(fieldDefs)) {
+      const fieldValue = inputValue[field.name];
+      if (fieldValue === void 0) {
+        if (isRequiredInputField(field)) {
+          reportInvalidValue(onError, `Expected value of type "${type}" to include required field "${field.name}", found: ${inspect(inputValue)}.`, path);
+        }
+      } else {
+        validateInputValueImpl(fieldValue, field.type, onError, hideSuggestions, addPath(path, field.name, type.name));
+      }
+    }
+    const fields = [];
+    for (const fieldName of Object.keys(inputValue)) {
+      if (inputValue[fieldName] === void 0) {
+        continue;
+      }
+      if (!Object.hasOwn(fieldDefs, fieldName)) {
+        const suggestion = hideSuggestions ? "" : didYouMean(suggestionList(fieldName, Object.keys(fieldDefs)));
+        reportInvalidValue(onError, `Expected value of type "${type}" not to include unknown field "${fieldName}"${suggestion ? `.${suggestion} Found` : ", found"}: ${inspect(inputValue)}.`, path);
+        continue;
+      }
+      fields.push(fieldName);
+    }
+    if (type.isOneOf) {
+      if (fields.length !== 1) {
+        reportInvalidValue(onError, getOneOfInputObjectErrorMessage(type), path);
+      }
+      const field = fields[0];
+      const value = inputValue[field];
+      if (value === null) {
+        reportInvalidValue(onError, getOneOfInputObjectErrorMessage(type), addPath(path, field, type.name));
+      }
+    }
+  } else {
+    assertLeafType(type);
+    let result;
+    let caughtError;
+    try {
+      result = type.coerceInputValue(inputValue, hideSuggestions);
+    } catch (error) {
+      if (error instanceof GraphQLError) {
+        onError(error, pathToArray(path));
+        return;
+      }
+      caughtError = error;
+    }
+    if (result === void 0) {
+      reportInvalidValue(onError, `Expected value of type "${type}"${caughtError != null ? `, but encountered error "${getCaughtErrorMessage(caughtError)}"; found` : ", found"}: ${inspect(inputValue)}.`, path, ensureGraphQLError(caughtError));
+    }
+  }
+}
+function reportInvalidValue(onError, message, path, originalError) {
+  onError(new GraphQLError(message, { originalError }), pathToArray(path));
+}
+function validateInputLiteral(valueNode, type, onError, variables, fragmentVariableValues, hideSuggestions) {
+  const context = {
+    static: !variables && !fragmentVariableValues,
+    onError,
+    variables,
+    fragmentVariableValues
+  };
+  return validateInputLiteralImpl(context, valueNode, type, hideSuggestions, void 0);
+}
+function validateInputLiteralImpl(context, valueNode, type, hideSuggestions, path) {
+  if (valueNode.kind === kinds_exports.VARIABLE) {
+    if (context.static) {
+      return;
+    }
+    const scopedVariableValues = getScopedVariableValues(context, valueNode);
+    const value = scopedVariableValues?.coerced[valueNode.name.value];
+    if (isNonNullType(type)) {
+      if (value === void 0) {
+        reportInvalidLiteral(context.onError, `Expected variable "$${valueNode.name.value}" provided to type "${type}" to provide a runtime value.`, valueNode, path);
+      } else if (value === null) {
+        reportInvalidLiteral(context.onError, `Expected variable "$${valueNode.name.value}" provided to non-null type "${type}" not to be null.`, valueNode, path);
+      }
+    }
+    return;
+  }
+  if (isNonNullType(type)) {
+    if (valueNode.kind === kinds_exports.NULL) {
+      reportInvalidLiteral(context.onError, `Expected value of non-null type "${type}" not to be null.`, valueNode, path);
+      return;
+    }
+    return validateInputLiteralImpl(context, valueNode, type.ofType, hideSuggestions, path);
+  }
+  if (valueNode.kind === kinds_exports.NULL) {
+    return;
+  }
+  if (isListType(type)) {
+    if (valueNode.kind !== kinds_exports.LIST) {
+      validateInputLiteralImpl(context, valueNode, type.ofType, hideSuggestions, path);
+    } else {
+      let index = 0;
+      for (const itemNode of valueNode.values) {
+        validateInputLiteralImpl(context, itemNode, type.ofType, hideSuggestions, addPath(path, index++, void 0));
+      }
+    }
+  } else if (isInputObjectType(type)) {
+    if (valueNode.kind !== kinds_exports.OBJECT) {
+      reportInvalidLiteral(context.onError, `Expected value of type "${type}" to be an object, found: ${printForError(valueNode)}.`, valueNode, path);
+      return;
+    }
+    const fieldDefs = type.getFields();
+    const fieldNodes = keyMap(valueNode.fields, (field) => field.name.value);
+    for (const field of Object.values(fieldDefs)) {
+      const fieldNode = fieldNodes[field.name];
+      if (fieldNode === void 0) {
+        if (isRequiredInputField(field)) {
+          reportInvalidLiteral(context.onError, `Expected value of type "${type}" to include required field "${field.name}", found: ${printForError(valueNode)}.`, valueNode, path);
+        }
+      } else {
+        const fieldValueNode = fieldNode.value;
+        if (fieldValueNode.kind === kinds_exports.VARIABLE && !context.static) {
+          const scopedVariableValues = getScopedVariableValues(context, fieldValueNode);
+          const variableName = fieldValueNode.name.value;
+          const value = scopedVariableValues?.coerced[variableName];
+          if (type.isOneOf) {
+            if (value === void 0) {
+              reportInvalidLiteral(context.onError, `Expected variable "$${variableName}" provided to field "${field.name}" for OneOf Input Object type "${type}" to provide a runtime value.`, valueNode, path);
+            } else if (value === null) {
+              reportInvalidLiteral(context.onError, `Expected variable "$${variableName}" provided to field "${field.name}" for OneOf Input Object type "${type}" not to be null.`, valueNode, path);
+            }
+          } else if (value === void 0 && !isRequiredInputField(field)) {
+            continue;
+          }
+        }
+        validateInputLiteralImpl(context, fieldValueNode, field.type, hideSuggestions, addPath(path, field.name, type.name));
+      }
+    }
+    const fields = valueNode.fields;
+    const knownFields = [];
+    for (const fieldNode of fields) {
+      const fieldName = fieldNode.name.value;
+      if (!Object.hasOwn(fieldDefs, fieldName)) {
+        const suggestion = hideSuggestions ? "" : didYouMean(suggestionList(fieldName, Object.keys(fieldDefs)));
+        reportInvalidLiteral(context.onError, `Expected value of type "${type}" not to include unknown field "${fieldName}"${suggestion ? `.${suggestion} Found` : ", found"}: ${printForError(valueNode)}.`, fieldNode, path);
+      } else {
+        knownFields.push(fieldNode);
+      }
+    }
+    if (type.isOneOf) {
+      const isNotExactlyOneField = knownFields.length !== 1;
+      if (isNotExactlyOneField) {
+        reportInvalidLiteral(context.onError, getOneOfInputObjectErrorMessage(type), valueNode, path);
+        return;
+      }
+      const fieldValueNode = knownFields[0].value;
+      if (fieldValueNode.kind === kinds_exports.NULL) {
+        const fieldName = knownFields[0].name.value;
+        reportInvalidLiteral(context.onError, getOneOfInputObjectErrorMessage(type), valueNode, addPath(path, fieldName, void 0));
+      }
+    }
+  } else {
+    assertLeafType(type);
+    let result;
+    let caughtError;
+    try {
+      result = type.coerceInputLiteral ? type.coerceInputLiteral(replaceVariables(valueNode, context.variables, context.fragmentVariableValues), hideSuggestions) : type.parseLiteral(valueNode, void 0, hideSuggestions);
+    } catch (error) {
+      if (error instanceof GraphQLError) {
+        context.onError(error, pathToArray(path));
+        return;
+      }
+      caughtError = error;
+    }
+    if (result === void 0) {
+      reportInvalidLiteral(context.onError, `Expected value of type "${type}"${caughtError != null ? `, but encountered error "${getCaughtErrorMessage(caughtError)}"; found` : ", found"}: ${printForError(valueNode)}.`, valueNode, path, ensureGraphQLError(caughtError));
+    }
+  }
+}
+function getScopedVariableValues(context, valueNode) {
+  const variableName = valueNode.name.value;
+  const { fragmentVariableValues, variables } = context;
+  return fragmentVariableValues?.sources[variableName] ? fragmentVariableValues : variables;
+}
+function reportInvalidLiteral(onError, message, valueNode, path, originalError) {
+  onError(new GraphQLError(message, {
+    nodes: valueNode,
+    originalError
+  }), pathToArray(path));
+}
+function getCaughtErrorMessage(caughtError) {
+  if (isObjectLike(caughtError)) {
+    const message = caughtError.message;
+    if (typeof message === "string" && message !== "") {
+      return message;
+    }
+  }
+  return String(caughtError);
+}
+function getOneOfInputObjectErrorMessage(type) {
+  return `Within OneOf Input Object type "${type}", exactly one field must be specified, and the value for that field must be non-null.`;
 }
 
 // node_modules/graphql/language/directiveLocation.mjs
@@ -3188,8 +3598,20 @@ var introspectionTypes = Object.freeze([
   __EnumValue,
   __TypeKind
 ]);
+function isIntrospectionType(type) {
+  return introspectionTypes.some(({ name }) => type.name === name);
+}
 
 // node_modules/graphql/type/schema.mjs
+function isSchema(schema) {
+  return instanceOf(schema, schemaSymbol, GraphQLSchema);
+}
+function assertSchema(schema) {
+  if (!isSchema(schema)) {
+    throw new Error(`Expected ${inspect(schema)} to be a GraphQL schema.`);
+  }
+  return schema;
+}
 var schemaSymbol = /* @__PURE__ */ Symbol("Schema");
 var GraphQLSchema = class {
   constructor(config) {
@@ -3376,6 +3798,535 @@ function collectReferencedTypes(type, typeSet) {
     }
   }
   return typeSet;
+}
+
+// node_modules/graphql/type/validate.mjs
+function validateSchema(schema) {
+  assertSchema(schema);
+  if (schema.__validationErrors) {
+    return schema.__validationErrors;
+  }
+  const context = new SchemaValidationContext(schema);
+  validateRootTypes(context);
+  validateDirectives(context);
+  validateTypes(context);
+  const errors = context.getErrors();
+  schema.__validationErrors = errors;
+  return errors;
+}
+function assertValidSchema(schema) {
+  const errors = validateSchema(schema);
+  if (errors.length !== 0) {
+    throw new Error(errors.map((error) => error.message).join("\n\n"));
+  }
+}
+var SchemaValidationContext = class {
+  constructor(schema) {
+    this._errors = [];
+    this.schema = schema;
+  }
+  reportError(message, nodes) {
+    const _nodes = Array.isArray(nodes) ? nodes.filter(Boolean) : nodes;
+    this._errors.push(new GraphQLError(message, { nodes: _nodes }));
+  }
+  getErrors() {
+    return this._errors;
+  }
+};
+function validateRootTypes(context) {
+  const schema = context.schema;
+  if (schema.getQueryType() == null) {
+    context.reportError("Query root type must be provided.", schema.astNode);
+  }
+  const rootTypesMap = new AccumulatorMap();
+  for (const operationType of Object.values(OperationTypeNode)) {
+    const rootType = schema.getRootType(operationType);
+    if (rootType != null) {
+      if (!isObjectType(rootType)) {
+        const operationTypeStr = capitalize(operationType);
+        const rootTypeStr = inspect(rootType);
+        context.reportError(operationType === OperationTypeNode.QUERY ? `${operationTypeStr} root type must be Object type, it cannot be ${rootTypeStr}.` : `${operationTypeStr} root type must be Object type if provided, it cannot be ${rootTypeStr}.`, getOperationTypeNode(schema, operationType) ?? rootType.astNode);
+      } else {
+        rootTypesMap.add(rootType, operationType);
+      }
+    }
+  }
+  for (const [rootType, operationTypes] of rootTypesMap) {
+    if (operationTypes.length > 1) {
+      const operationList = andList(operationTypes);
+      context.reportError(`All root types must be different, "${rootType}" type is used as ${operationList} root types.`, operationTypes.map((operationType) => getOperationTypeNode(schema, operationType)));
+    }
+  }
+}
+function getOperationTypeNode(schema, operation) {
+  return [schema.astNode, ...schema.extensionASTNodes].flatMap((schemaNode) => schemaNode?.operationTypes ?? []).find((operationNode) => operationNode.operation === operation)?.type;
+}
+function validateDirectives(context) {
+  for (const directive of context.schema.getDirectives()) {
+    if (!isDirective(directive)) {
+      context.reportError(`Expected directive but got: ${inspect(directive)}.`, directive?.astNode);
+      continue;
+    }
+    validateName(context, directive);
+    if (directive.locations.length === 0) {
+      context.reportError(`Directive ${directive} must include 1 or more locations.`, directive.astNode);
+    }
+    for (const arg of directive.args) {
+      validateName(context, arg);
+      if (!isInputType(arg.type)) {
+        context.reportError(`The type of ${arg} must be Input Type but got: ${inspect(arg.type)}.`, arg.astNode);
+      }
+      if (isRequiredArgument(arg) && arg.deprecationReason != null) {
+        context.reportError(`Required argument ${arg} cannot be deprecated.`, [
+          getDeprecatedDirectiveNode(arg.astNode),
+          arg.astNode?.type
+        ]);
+      }
+      validateDefaultValue(context, arg);
+    }
+  }
+}
+function validateDefaultValue(context, inputValue) {
+  const defaultInput = inputValue.default;
+  if (!defaultInput) {
+    return;
+  }
+  const errors = [];
+  validateDefaultInput(defaultInput, inputValue.type, (error, path) => {
+    errors.push([error, path]);
+  });
+  if (errors.length === 0) {
+    return;
+  }
+  if (!defaultInput.literal) {
+    try {
+      const uncoercedValue = uncoerceDefaultValue(defaultInput.value, inputValue.type);
+      const uncoercedErrors = [];
+      validateInputValue(uncoercedValue, inputValue.type, (error, path) => {
+        uncoercedErrors.push([error, path]);
+      });
+      if (uncoercedErrors.length === 0) {
+        context.reportError(`${inputValue} has invalid default value: ${inspect(defaultInput.value)}. Did you mean: ${inspect(uncoercedValue)}?`, inputValue.astNode?.defaultValue);
+        return;
+      }
+    } catch (_error) {
+    }
+  }
+  for (const [error, path] of errors) {
+    context.reportError(`${inputValue} has invalid default value${printPathArray(path)}: ${error.message}`, error.nodes ?? inputValue.astNode?.defaultValue);
+  }
+}
+function validateDefaultInput(defaultInput, inputType, onError, hideSuggestions) {
+  if (defaultInput.literal) {
+    validateInputLiteral(defaultInput.literal, inputType, onError, void 0, void 0, hideSuggestions);
+    return;
+  }
+  validateInputValue(defaultInput.value, inputType, onError, hideSuggestions);
+}
+function uncoerceDefaultValue(value, type) {
+  if (isNonNullType(type)) {
+    return uncoerceDefaultValue(value, type.ofType);
+  }
+  if (value === null) {
+    return null;
+  }
+  if (isListType(type)) {
+    if (isIterableObject(value)) {
+      return Array.from(value, (itemValue) => uncoerceDefaultValue(itemValue, type.ofType));
+    }
+    return [uncoerceDefaultValue(value, type.ofType)];
+  }
+  if (isInputObjectType(type)) {
+    if (!isObjectLike(value))
+      invariant(false);
+    const fieldDefs = type.getFields();
+    return mapValue(value, (fieldValue, fieldName) => {
+      if (!(fieldName in fieldDefs))
+        invariant(false);
+      return uncoerceDefaultValue(fieldValue, fieldDefs[fieldName].type);
+    });
+  }
+  assertLeafType(type);
+  return type.coerceOutputValue(value);
+}
+function validateName(context, node) {
+  if (node.name.startsWith("__")) {
+    context.reportError(`Name "${node.name}" must not begin with "__", which is reserved by GraphQL introspection.`, node.astNode);
+  }
+}
+function validateTypes(context) {
+  const validateInputObjectDefaultValueCircularRefs = createInputObjectDefaultValueCircularRefsValidator(context);
+  const typeMap = context.schema.getTypeMap();
+  const finiteValueStates = /* @__PURE__ */ new Map();
+  for (const type of Object.values(typeMap)) {
+    if (!isNamedType(type)) {
+      context.reportError(`Expected GraphQL named type but got: ${inspect(type)}.`, type.astNode);
+      continue;
+    }
+    if (!isIntrospectionType(type)) {
+      validateName(context, type);
+    }
+    if (isObjectType(type)) {
+      validateFields(context, type);
+      validateInterfaces(context, type);
+    } else if (isInterfaceType(type)) {
+      validateFields(context, type);
+      validateInterfaces(context, type);
+    } else if (isUnionType(type)) {
+      validateUnionMembers(context, type);
+    } else if (isEnumType(type)) {
+      validateEnumValues(context, type);
+    } else if (isInputObjectType(type)) {
+      validateInputFields(context, type);
+      initializeInputObjectFiniteValueState(type);
+      validateInputObjectDefaultValueCircularRefs(type);
+    }
+  }
+  detectInputObjectNonFiniteValues(context, finiteValueStates);
+  function initializeInputObjectFiniteValueState(inputObj) {
+    finiteValueStates.set(inputObj, {
+      inputObj,
+      targets: [],
+      dependents: [],
+      unresolvedTargetCount: 0,
+      hasFiniteValue: false
+    });
+  }
+}
+function validateFields(context, type) {
+  const fields = Object.values(type.getFields());
+  if (fields.length === 0) {
+    context.reportError(`Type ${type} must define one or more fields.`, [
+      type.astNode,
+      ...type.extensionASTNodes
+    ]);
+  }
+  for (const field of fields) {
+    validateName(context, field);
+    if (!isOutputType(field.type)) {
+      context.reportError(`The type of ${field} must be Output Type but got: ${inspect(field.type)}.`, field.astNode?.type);
+    }
+    for (const arg of field.args) {
+      validateName(context, arg);
+      if (!isInputType(arg.type)) {
+        context.reportError(`The type of ${arg} must be Input Type but got: ${inspect(arg.type)}.`, arg.astNode?.type);
+      }
+      if (isRequiredArgument(arg) && arg.deprecationReason != null) {
+        context.reportError(`Required argument ${arg} cannot be deprecated.`, [
+          getDeprecatedDirectiveNode(arg.astNode),
+          arg.astNode?.type
+        ]);
+      }
+      validateDefaultValue(context, arg);
+    }
+  }
+}
+function validateInterfaces(context, type) {
+  const ifaceTypeNames = /* @__PURE__ */ new Set();
+  for (const iface of type.getInterfaces()) {
+    if (!isInterfaceType(iface)) {
+      context.reportError(`Type ${type} must only implement Interface types, it cannot implement ${inspect(iface)}.`, getAllImplementsInterfaceNodes(type, iface));
+      continue;
+    }
+    if (type === iface) {
+      context.reportError(`Type ${type} cannot implement itself because it would create a circular reference.`, getAllImplementsInterfaceNodes(type, iface));
+      continue;
+    }
+    if (ifaceTypeNames.has(iface.name)) {
+      context.reportError(`Type ${type} can only implement ${iface} once.`, getAllImplementsInterfaceNodes(type, iface));
+      continue;
+    }
+    ifaceTypeNames.add(iface.name);
+    validateTypeImplementsAncestors(context, type, iface);
+    validateTypeImplementsInterface(context, type, iface);
+  }
+}
+function validateTypeImplementsInterface(context, type, iface) {
+  const typeFieldMap = type.getFields();
+  for (const ifaceField of Object.values(iface.getFields())) {
+    const typeField = typeFieldMap[ifaceField.name];
+    if (typeField == null) {
+      context.reportError(`Interface field ${ifaceField} expected but ${type} does not provide it.`, [ifaceField.astNode, type.astNode, ...type.extensionASTNodes]);
+      continue;
+    }
+    if (!isTypeSubTypeOf(context.schema, typeField.type, ifaceField.type)) {
+      context.reportError(`Interface field ${ifaceField} expects type ${ifaceField.type} but ${typeField} is type ${typeField.type}.`, [ifaceField.astNode?.type, typeField.astNode?.type]);
+    }
+    for (const ifaceArg of ifaceField.args) {
+      const typeArg = typeField.args.find((arg) => arg.name === ifaceArg.name);
+      if (!typeArg) {
+        context.reportError(`Interface field argument ${ifaceArg} expected but ${typeField} does not provide it.`, [ifaceArg.astNode, typeField.astNode]);
+        continue;
+      }
+      if (!isEqualType(ifaceArg.type, typeArg.type)) {
+        context.reportError(`Interface field argument ${ifaceArg} expects type ${ifaceArg.type} but ${typeArg} is type ${typeArg.type}.`, [ifaceArg.astNode?.type, typeArg.astNode?.type]);
+      }
+    }
+    for (const typeArg of typeField.args) {
+      if (isRequiredArgument(typeArg)) {
+        const ifaceArg = ifaceField.args.find((arg) => arg.name === typeArg.name);
+        if (!ifaceArg) {
+          context.reportError(`Argument "${typeArg}" must not be required type "${typeArg.type}" if not provided by the Interface field "${ifaceField}".`, [typeArg.astNode, ifaceField.astNode]);
+        }
+      }
+    }
+    if (typeField.deprecationReason != null && ifaceField.deprecationReason == null) {
+      context.reportError(`Interface field ${iface.name}.${ifaceField.name} is not deprecated, so implementation field ${type.name}.${typeField.name} must not be deprecated.`, [
+        getDeprecatedDirectiveNode(typeField.astNode),
+        typeField.astNode?.type
+      ]);
+    }
+  }
+}
+function validateTypeImplementsAncestors(context, type, iface) {
+  const ifaceInterfaces = type.getInterfaces();
+  for (const transitive of iface.getInterfaces()) {
+    if (!ifaceInterfaces.includes(transitive)) {
+      context.reportError(transitive === type ? `Type ${type} cannot implement ${iface} because it would create a circular reference.` : `Type ${type} must implement ${transitive} because it is implemented by ${iface}.`, [
+        ...getAllImplementsInterfaceNodes(iface, transitive),
+        ...getAllImplementsInterfaceNodes(type, iface)
+      ]);
+    }
+  }
+}
+function validateUnionMembers(context, union) {
+  const memberTypes = union.getTypes();
+  if (memberTypes.length === 0) {
+    context.reportError(`Union type ${union} must define one or more member types.`, [union.astNode, ...union.extensionASTNodes]);
+  }
+  const includedTypeNames = /* @__PURE__ */ new Set();
+  for (const memberType of memberTypes) {
+    if (includedTypeNames.has(memberType.name)) {
+      context.reportError(`Union type ${union} can only include type ${memberType} once.`, getUnionMemberTypeNodes(union, memberType.name));
+      continue;
+    }
+    includedTypeNames.add(memberType.name);
+    if (!isObjectType(memberType)) {
+      context.reportError(`Union type ${union} can only include Object types, it cannot include ${inspect(memberType)}.`, getUnionMemberTypeNodes(union, String(memberType)));
+    }
+  }
+}
+function validateEnumValues(context, enumType) {
+  const enumValues = enumType.getValues();
+  if (enumValues.length === 0) {
+    context.reportError(`Enum type ${enumType} must define one or more values.`, [enumType.astNode, ...enumType.extensionASTNodes]);
+  }
+  for (const enumValue of enumValues) {
+    validateName(context, enumValue);
+  }
+}
+function validateInputFields(context, inputObj) {
+  const fields = Object.values(inputObj.getFields());
+  if (fields.length === 0) {
+    context.reportError(`Input Object type ${inputObj} must define one or more fields.`, [inputObj.astNode, ...inputObj.extensionASTNodes]);
+  }
+  for (const field of fields) {
+    validateName(context, field);
+    if (!isInputType(field.type)) {
+      context.reportError(`The type of ${field} must be Input Type but got: ${inspect(field.type)}.`, field.astNode?.type);
+    }
+    if (isRequiredInputField(field) && field.deprecationReason != null) {
+      context.reportError(`Required input field ${field} cannot be deprecated.`, [getDeprecatedDirectiveNode(field.astNode), field.astNode?.type]);
+    }
+    validateDefaultValue(context, field);
+    if (inputObj.isOneOf) {
+      validateOneOfInputObjectField(inputObj, field, context);
+    }
+  }
+}
+function validateOneOfInputObjectField(type, field, context) {
+  if (isNonNullType(field.type)) {
+    context.reportError(`OneOf input field ${type}.${field.name} must be nullable.`, field.astNode?.type);
+  }
+  if (field.default !== void 0 || field.defaultValue !== void 0) {
+    context.reportError(`OneOf input field ${type}.${field.name} cannot have a default value.`, field.astNode);
+  }
+}
+function detectInputObjectNonFiniteValues(context, finiteValueStates) {
+  const inputObjectsWithFiniteValues = [];
+  for (const state of finiteValueStates.values()) {
+    const inputObj = state.inputObj;
+    const fields = Object.values(inputObj.getFields());
+    for (const field of fields) {
+      const target = getFiniteValueTarget(inputObj, field.type);
+      if (target === void 0) {
+        continue;
+      }
+      state.targets.push({ field, target });
+      const targetState = finiteValueStates.get(target);
+      if (targetState !== void 0) {
+        targetState.dependents.push(state);
+      }
+    }
+    if (inputObj.isOneOf) {
+      if (fields.length === 0 || state.targets.length < fields.length) {
+        markInputObjectHasFiniteValue(state);
+      }
+    } else {
+      state.unresolvedTargetCount = state.targets.length;
+      if (state.targets.length === 0) {
+        markInputObjectHasFiniteValue(state);
+      }
+    }
+  }
+  let nextFiniteValueState;
+  while ((nextFiniteValueState = inputObjectsWithFiniteValues.pop()) !== void 0) {
+    for (const dependentState of nextFiniteValueState.dependents) {
+      if (dependentState.hasFiniteValue) {
+        continue;
+      }
+      if (dependentState.inputObj.isOneOf) {
+        markInputObjectHasFiniteValue(dependentState);
+        continue;
+      }
+      --dependentState.unresolvedTargetCount;
+      if (dependentState.unresolvedTargetCount === 0) {
+        markInputObjectHasFiniteValue(dependentState);
+      }
+    }
+  }
+  const visitedTypes = /* @__PURE__ */ new Set();
+  const fieldPath = [];
+  const fieldPathIndexByType = /* @__PURE__ */ new Map();
+  for (const state of finiteValueStates.values()) {
+    if (!state.hasFiniteValue) {
+      reportCycleRecursive(state);
+    }
+  }
+  function markInputObjectHasFiniteValue(finiteValueState) {
+    if (!finiteValueState.hasFiniteValue) {
+      finiteValueState.hasFiniteValue = true;
+      inputObjectsWithFiniteValues.push(finiteValueState);
+    }
+  }
+  function reportCycleRecursive(state) {
+    const inputObj = state.inputObj;
+    if (visitedTypes.has(inputObj)) {
+      return;
+    }
+    visitedTypes.add(inputObj);
+    fieldPathIndexByType.set(inputObj, fieldPath.length);
+    for (const { field, target } of state.targets) {
+      const targetState = finiteValueStates.get(target);
+      if (targetState?.hasFiniteValue !== false) {
+        continue;
+      }
+      const cycleIndex = fieldPathIndexByType.get(target);
+      fieldPath.push({
+        fieldStr: `${inputObj}.${field.name}`,
+        astNode: field.astNode
+      });
+      if (cycleIndex === void 0) {
+        reportCycleRecursive(targetState);
+      } else {
+        const cyclePath = fieldPath.slice(cycleIndex);
+        const pathStr = cyclePath.map((p) => p.fieldStr).join(", ");
+        context.reportError(`Input Object ${target} cannot be provided a finite value because it references itself through fields: ${pathStr}.`, cyclePath.map((p) => p.astNode));
+      }
+      fieldPath.pop();
+    }
+    fieldPathIndexByType.delete(inputObj);
+  }
+}
+function getFiniteValueTarget(inputObj, fieldType) {
+  if (inputObj.isOneOf) {
+    if (isInputObjectType(fieldType)) {
+      return fieldType;
+    }
+    return;
+  }
+  if (isNonNullType(fieldType) && isInputObjectType(fieldType.ofType)) {
+    return fieldType.ofType;
+  }
+}
+function createInputObjectDefaultValueCircularRefsValidator(context) {
+  const visitedFields = /* @__PURE__ */ Object.create(null);
+  const fieldPath = [];
+  const fieldPathIndex = /* @__PURE__ */ Object.create(null);
+  return function validateInputObjectDefaultValueCircularRefs(inputObj) {
+    return detectValueDefaultValueCycle(inputObj, /* @__PURE__ */ Object.create(null));
+  };
+  function detectValueDefaultValueCycle(inputObj, defaultValue) {
+    if (isIterableObject(defaultValue)) {
+      for (const itemValue of defaultValue) {
+        detectValueDefaultValueCycle(inputObj, itemValue);
+      }
+      return;
+    } else if (!isObjectLike(defaultValue)) {
+      return;
+    }
+    for (const field of Object.values(inputObj.getFields())) {
+      const namedFieldType = getNamedType(field.type);
+      if (!isInputObjectType(namedFieldType)) {
+        continue;
+      }
+      if (Object.hasOwn(defaultValue, field.name)) {
+        detectValueDefaultValueCycle(namedFieldType, defaultValue[field.name]);
+      } else {
+        detectFieldDefaultValueCycle(field, namedFieldType, `${inputObj}.${field.name}`);
+      }
+    }
+  }
+  function detectLiteralDefaultValueCycle(inputObj, defaultValue) {
+    if (defaultValue.kind === kinds_exports.LIST) {
+      for (const itemLiteral of defaultValue.values) {
+        detectLiteralDefaultValueCycle(inputObj, itemLiteral);
+      }
+      return;
+    } else if (defaultValue.kind !== kinds_exports.OBJECT) {
+      return;
+    }
+    const fieldNodes = keyMap(defaultValue.fields, (field) => field.name.value);
+    for (const field of Object.values(inputObj.getFields())) {
+      const namedFieldType = getNamedType(field.type);
+      if (!isInputObjectType(namedFieldType)) {
+        continue;
+      }
+      if (Object.hasOwn(fieldNodes, field.name)) {
+        detectLiteralDefaultValueCycle(namedFieldType, fieldNodes[field.name].value);
+      } else {
+        detectFieldDefaultValueCycle(field, namedFieldType, `${inputObj}.${field.name}`);
+      }
+    }
+  }
+  function detectFieldDefaultValueCycle(field, fieldType, fieldStr) {
+    const defaultInput = field.default;
+    if (defaultInput === void 0) {
+      return;
+    }
+    const cycleIndex = fieldPathIndex[fieldStr];
+    if (cycleIndex !== void 0) {
+      context.reportError(`Invalid circular reference. The default value of Input Object field ${fieldStr} references itself${cycleIndex < fieldPath.length ? ` via the default values of: ${fieldPath.slice(cycleIndex).map(([stringForMessage]) => stringForMessage).join(", ")}` : ""}.`, fieldPath.slice(cycleIndex - 1).map(([, node]) => node));
+      return;
+    }
+    if (visitedFields[fieldStr] === void 0) {
+      visitedFields[fieldStr] = true;
+      fieldPathIndex[fieldStr] = fieldPath.push([
+        fieldStr,
+        field.astNode?.defaultValue
+      ]);
+      if (defaultInput.literal) {
+        detectLiteralDefaultValueCycle(fieldType, defaultInput.literal);
+      } else {
+        detectValueDefaultValueCycle(fieldType, defaultInput.value);
+      }
+      fieldPath.pop();
+      fieldPathIndex[fieldStr] = void 0;
+    }
+  }
+}
+function getAllImplementsInterfaceNodes(type, iface) {
+  const { astNode, extensionASTNodes } = type;
+  const nodes = astNode != null ? [astNode, ...extensionASTNodes] : extensionASTNodes;
+  return nodes.flatMap((typeNode) => typeNode.interfaces ?? []).filter((ifaceNode) => ifaceNode.name.value === iface.name);
+}
+function getUnionMemberTypeNodes(union, typeName) {
+  const { astNode, extensionASTNodes } = union;
+  const nodes = astNode != null ? [astNode, ...extensionASTNodes] : extensionASTNodes;
+  return nodes.flatMap((unionNode) => unionNode.types ?? []).filter((typeNode) => typeNode.name.value === typeName);
+}
+function getDeprecatedDirectiveNode(definitionNode) {
+  return definitionNode?.directives?.find((node) => node.name.value === GraphQLDeprecatedDirective.name);
 }
 
 // node_modules/graphql/error/syntaxError.mjs
@@ -4810,6 +5761,3413 @@ function getTokenKindDesc(kind) {
   return isPunctuatorTokenKind(kind) ? `"${kind}"` : kind;
 }
 
+// node_modules/graphql/language/visitor.mjs
+var allKinds = Object.values(kinds_exports);
+var BREAK = Object.freeze({});
+function visit(root, visitor, visitorKeys = QueryDocumentKeys) {
+  const enterLeaveMap = /* @__PURE__ */ new Map();
+  for (const kind of allKinds) {
+    enterLeaveMap.set(kind, getEnterLeaveForKind(visitor, kind));
+  }
+  let stack = void 0;
+  let inArray = Array.isArray(root);
+  let keys = [root];
+  let index = -1;
+  let edits;
+  let node = root;
+  let key = void 0;
+  let parent = void 0;
+  const path = [];
+  const ancestors = [];
+  do {
+    index++;
+    const isLeaving = index === keys.length;
+    const isEdited = isLeaving && edits !== void 0;
+    if (isLeaving) {
+      key = ancestors.length === 0 ? void 0 : path[path.length - 1];
+      node = parent;
+      parent = ancestors.pop();
+      if (edits !== void 0) {
+        if (inArray) {
+          node = node.slice();
+          let editOffset = 0;
+          for (let editIndex = 0; editIndex < edits.length; editIndex += 2) {
+            const editKey = edits[editIndex];
+            const editValue = edits[editIndex + 1];
+            const arrayKey = editKey - editOffset;
+            if (editValue === null) {
+              node.splice(arrayKey, 1);
+              editOffset++;
+            } else {
+              node[arrayKey] = editValue;
+            }
+          }
+        } else {
+          node = { ...node };
+          for (let editIndex = 0; editIndex < edits.length; editIndex += 2) {
+            node[edits[editIndex]] = edits[editIndex + 1];
+          }
+        }
+      }
+      index = stack.index;
+      keys = stack.keys;
+      edits = stack.edits;
+      inArray = stack.inArray;
+      stack = stack.prev;
+    } else if (parent != null) {
+      key = inArray ? index : keys[index];
+      node = parent[key];
+      if (node === null || node === void 0) {
+        continue;
+      }
+      path.push(key);
+    }
+    let result;
+    let nodeIsArray = Array.isArray(node);
+    if (!nodeIsArray) {
+      if (!isNode(node))
+        devAssert(false, `Invalid AST Node: ${inspect(node)}.`);
+      const visitFn = isLeaving ? enterLeaveMap.get(node.kind)?.leave : enterLeaveMap.get(node.kind)?.enter;
+      result = visitFn?.call(visitor, node, key, parent, path, ancestors);
+      if (result === BREAK) {
+        break;
+      }
+      if (result === false) {
+        if (!isLeaving) {
+          path.pop();
+          continue;
+        }
+      } else if (result !== void 0) {
+        (edits ??= []).push(key, result);
+        if (!isLeaving) {
+          if (isNode(result)) {
+            node = result;
+            nodeIsArray = Array.isArray(node);
+          } else {
+            path.pop();
+            continue;
+          }
+        }
+      }
+    }
+    if (result === void 0 && isEdited) {
+      (edits ??= []).push(key, node);
+    }
+    if (isLeaving) {
+      path.pop();
+    } else {
+      stack = { inArray, index, keys, edits, prev: stack };
+      inArray = nodeIsArray;
+      keys = inArray ? node : visitorKeys[node.kind] ?? [];
+      index = -1;
+      edits = void 0;
+      if (parent != null) {
+        ancestors.push(parent);
+      }
+      parent = node;
+    }
+  } while (stack !== void 0);
+  if (edits !== void 0) {
+    return edits.at(-1);
+  }
+  return root;
+}
+function visitInParallel(visitors) {
+  const skipping = new Array(visitors.length).fill(null);
+  const mergedVisitor = /* @__PURE__ */ Object.create(null);
+  for (const kind of allKinds) {
+    let hasVisitor = false;
+    const enterList = new Array(visitors.length).fill(void 0);
+    const leaveList = new Array(visitors.length).fill(void 0);
+    for (let i = 0; i < visitors.length; ++i) {
+      const { enter, leave } = getEnterLeaveForKind(visitors[i], kind);
+      hasVisitor ||= enter != null || leave != null;
+      enterList[i] = enter;
+      leaveList[i] = leave;
+    }
+    if (!hasVisitor) {
+      continue;
+    }
+    const mergedEnterLeave = {
+      enter(...args) {
+        const node = args[0];
+        for (let i = 0; i < visitors.length; i++) {
+          if (skipping[i] === null) {
+            const result = enterList[i]?.apply(visitors[i], args);
+            if (result === false) {
+              skipping[i] = node;
+            } else if (result === BREAK) {
+              skipping[i] = BREAK;
+            } else if (result !== void 0) {
+              return result;
+            }
+          }
+        }
+      },
+      leave(...args) {
+        const node = args[0];
+        for (let i = 0; i < visitors.length; i++) {
+          if (skipping[i] === null) {
+            const result = leaveList[i]?.apply(visitors[i], args);
+            if (result === BREAK) {
+              skipping[i] = BREAK;
+            } else if (result !== void 0 && result !== false) {
+              return result;
+            }
+          } else if (skipping[i] === node) {
+            skipping[i] = null;
+          }
+        }
+      }
+    };
+    mergedVisitor[kind] = mergedEnterLeave;
+  }
+  return mergedVisitor;
+}
+function getEnterLeaveForKind(visitor, kind) {
+  const kindVisitor = visitor[kind];
+  if (typeof kindVisitor === "object") {
+    return kindVisitor;
+  } else if (typeof kindVisitor === "function") {
+    return { enter: kindVisitor, leave: void 0 };
+  }
+  return { enter: visitor.enter, leave: visitor.leave };
+}
+
+// node_modules/graphql/utilities/typeFromAST.mjs
+function typeFromAST(schema, typeNode) {
+  switch (typeNode.kind) {
+    case kinds_exports.LIST_TYPE: {
+      const innerType = typeFromAST(schema, typeNode.type);
+      return innerType && new GraphQLList(innerType);
+    }
+    case kinds_exports.NON_NULL_TYPE: {
+      const innerType = typeFromAST(schema, typeNode.type);
+      return innerType && new GraphQLNonNull(innerType);
+    }
+    case kinds_exports.NAMED_TYPE:
+      return schema.getType(typeNode.name.value);
+  }
+}
+
+// node_modules/graphql/utilities/TypeInfo.mjs
+var TypeInfo = class {
+  constructor(schema, initialType, fragmentSignatures) {
+    this._schema = schema;
+    this._typeStack = [];
+    this._parentTypeStack = [];
+    this._inputTypeStack = [];
+    this._fieldDefStack = [];
+    this._defaultValueStack = [];
+    this._directive = null;
+    this._argument = null;
+    this._enumValue = null;
+    this._fragmentSignaturesByName = fragmentSignatures ?? (() => null);
+    this._fragmentSignature = null;
+    this._fragmentArgument = null;
+    if (initialType) {
+      if (isInputType(initialType)) {
+        this._inputTypeStack.push(initialType);
+      }
+      if (isCompositeType(initialType)) {
+        this._parentTypeStack.push(initialType);
+      }
+      if (isOutputType(initialType)) {
+        this._typeStack.push(initialType);
+      }
+    }
+  }
+  get [Symbol.toStringTag]() {
+    return "TypeInfo";
+  }
+  getType() {
+    return this._typeStack.at(-1);
+  }
+  getParentType() {
+    return this._parentTypeStack.at(-1);
+  }
+  getInputType() {
+    return this._inputTypeStack.at(-1);
+  }
+  getParentInputType() {
+    return this._inputTypeStack.at(-2);
+  }
+  getFieldDef() {
+    return this._fieldDefStack.at(-1);
+  }
+  getDefaultValue() {
+    return this._defaultValueStack.at(-1);
+  }
+  getDirective() {
+    return this._directive;
+  }
+  getArgument() {
+    return this._argument;
+  }
+  getFragmentSignature() {
+    return this._fragmentSignature;
+  }
+  getFragmentSignatureByName() {
+    return this._fragmentSignaturesByName;
+  }
+  getFragmentArgument() {
+    return this._fragmentArgument;
+  }
+  getEnumValue() {
+    return this._enumValue;
+  }
+  enter(node) {
+    const schema = this._schema;
+    switch (node.kind) {
+      case kinds_exports.DOCUMENT: {
+        const fragmentSignatures = getFragmentSignatures(node);
+        this._fragmentSignaturesByName = (fragmentName) => fragmentSignatures.get(fragmentName);
+        break;
+      }
+      case kinds_exports.SELECTION_SET: {
+        const namedType = getNamedType(this.getType());
+        this._parentTypeStack.push(isCompositeType(namedType) ? namedType : void 0);
+        break;
+      }
+      case kinds_exports.FIELD: {
+        const parentType = this.getParentType();
+        let fieldDef;
+        let fieldType;
+        if (parentType) {
+          fieldDef = schema.getField(parentType, node.name.value);
+          if (fieldDef) {
+            fieldType = fieldDef.type;
+          }
+        }
+        this._fieldDefStack.push(fieldDef);
+        this._typeStack.push(isOutputType(fieldType) ? fieldType : void 0);
+        break;
+      }
+      case kinds_exports.DIRECTIVE:
+        this._directive = schema.getDirective(node.name.value);
+        break;
+      case kinds_exports.OPERATION_DEFINITION: {
+        const rootType = schema.getRootType(node.operation);
+        this._typeStack.push(isObjectType(rootType) ? rootType : void 0);
+        break;
+      }
+      case kinds_exports.FRAGMENT_SPREAD: {
+        this._fragmentSignature = this.getFragmentSignatureByName()(node.name.value);
+        break;
+      }
+      case kinds_exports.INLINE_FRAGMENT:
+      case kinds_exports.FRAGMENT_DEFINITION: {
+        const typeConditionAST = node.typeCondition;
+        const outputType = typeConditionAST ? typeFromAST(schema, typeConditionAST) : getNamedType(this.getType());
+        this._typeStack.push(isOutputType(outputType) ? outputType : void 0);
+        break;
+      }
+      case kinds_exports.VARIABLE_DEFINITION: {
+        const inputType = typeFromAST(schema, node.type);
+        this._inputTypeStack.push(isInputType(inputType) ? inputType : void 0);
+        break;
+      }
+      case kinds_exports.ARGUMENT: {
+        let argDef;
+        let argType;
+        const fieldOrDirective = this.getDirective() ?? this.getFieldDef();
+        if (fieldOrDirective) {
+          argDef = fieldOrDirective.args.find((arg) => arg.name === node.name.value);
+          if (argDef) {
+            argType = argDef.type;
+          }
+        }
+        this._argument = argDef;
+        this._defaultValueStack.push(argDef?.default ?? argDef?.defaultValue ?? void 0);
+        this._inputTypeStack.push(isInputType(argType) ? argType : void 0);
+        break;
+      }
+      case kinds_exports.FRAGMENT_ARGUMENT: {
+        const fragmentSignature = this.getFragmentSignature();
+        const argDef = fragmentSignature?.variableDefinitions.get(node.name.value);
+        this._fragmentArgument = argDef;
+        let argType;
+        if (argDef) {
+          argType = typeFromAST(this._schema, argDef.type);
+        }
+        this._inputTypeStack.push(isInputType(argType) ? argType : void 0);
+        break;
+      }
+      case kinds_exports.LIST: {
+        const inputType = this.getInputType();
+        const listType = inputType && getNullableType(inputType);
+        this._defaultValueStack.push(void 0);
+        this._inputTypeStack.push(listType && isListType(listType) ? listType.ofType : void 0);
+        break;
+      }
+      case kinds_exports.OBJECT_FIELD: {
+        const objectType = getNamedType(this.getInputType());
+        let inputFieldType;
+        let inputField;
+        if (isInputObjectType(objectType)) {
+          inputField = objectType.getFields()[node.name.value];
+          if (inputField != null) {
+            inputFieldType = inputField.type;
+          }
+        }
+        this._defaultValueStack.push(inputField?.default ?? inputField?.defaultValue ?? void 0);
+        this._inputTypeStack.push(isInputType(inputFieldType) ? inputFieldType : void 0);
+        break;
+      }
+      case kinds_exports.ENUM: {
+        const enumType = getNamedType(this.getInputType());
+        let enumValue;
+        if (isEnumType(enumType)) {
+          enumValue = enumType.getValue(node.value);
+        }
+        this._enumValue = enumValue;
+        break;
+      }
+      default:
+    }
+  }
+  leave(node) {
+    switch (node.kind) {
+      case kinds_exports.DOCUMENT:
+        this._fragmentSignaturesByName = () => null;
+        break;
+      case kinds_exports.SELECTION_SET:
+        this._parentTypeStack.pop();
+        break;
+      case kinds_exports.FIELD:
+        this._fieldDefStack.pop();
+        this._typeStack.pop();
+        break;
+      case kinds_exports.DIRECTIVE:
+        this._directive = null;
+        break;
+      case kinds_exports.FRAGMENT_SPREAD:
+        this._fragmentSignature = null;
+        break;
+      case kinds_exports.OPERATION_DEFINITION:
+      case kinds_exports.INLINE_FRAGMENT:
+      case kinds_exports.FRAGMENT_DEFINITION:
+        this._typeStack.pop();
+        break;
+      case kinds_exports.VARIABLE_DEFINITION:
+        this._inputTypeStack.pop();
+        break;
+      case kinds_exports.ARGUMENT:
+        this._argument = null;
+        this._defaultValueStack.pop();
+        this._inputTypeStack.pop();
+        break;
+      case kinds_exports.FRAGMENT_ARGUMENT: {
+        this._fragmentArgument = null;
+        this._defaultValueStack.pop();
+        this._inputTypeStack.pop();
+        break;
+      }
+      case kinds_exports.LIST:
+      case kinds_exports.OBJECT_FIELD:
+        this._defaultValueStack.pop();
+        this._inputTypeStack.pop();
+        break;
+      case kinds_exports.ENUM:
+        this._enumValue = null;
+        break;
+      default:
+    }
+  }
+};
+function getFragmentSignatures(document) {
+  const fragmentSignatures = /* @__PURE__ */ new Map();
+  for (const definition of document.definitions) {
+    if (definition.kind === kinds_exports.FRAGMENT_DEFINITION) {
+      const variableDefinitions = /* @__PURE__ */ new Map();
+      if (definition.variableDefinitions) {
+        for (const varDef of definition.variableDefinitions) {
+          variableDefinitions.set(varDef.variable.name.value, varDef);
+        }
+      }
+      const signature = { definition, variableDefinitions };
+      fragmentSignatures.set(definition.name.value, signature);
+    }
+  }
+  return fragmentSignatures;
+}
+function visitWithTypeInfo(typeInfo, visitor) {
+  return {
+    enter(...args) {
+      const node = args[0];
+      typeInfo.enter(node);
+      const fn = getEnterLeaveForKind(visitor, node.kind).enter;
+      if (fn) {
+        const result = fn.apply(visitor, args);
+        if (result !== void 0) {
+          typeInfo.leave(node);
+          if (isNode(result)) {
+            typeInfo.enter(result);
+          }
+        }
+        return result;
+      }
+    },
+    leave(...args) {
+      const node = args[0];
+      const fn = getEnterLeaveForKind(visitor, node.kind).leave;
+      let result;
+      if (fn) {
+        result = fn.apply(visitor, args);
+      }
+      typeInfo.leave(node);
+      return result;
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/DeferStreamDirectiveLabelRule.mjs
+function DeferStreamDirectiveLabelRule(context) {
+  const knownLabels = /* @__PURE__ */ new Map();
+  return {
+    Directive(node) {
+      if (node.name.value === GraphQLDeferDirective.name || node.name.value === GraphQLStreamDirective.name) {
+        const labelArgument = node.arguments?.find((arg) => arg.name.value === "label");
+        const labelValue = labelArgument?.value;
+        if (!labelValue || labelValue.kind === kinds_exports.NULL) {
+          return;
+        }
+        if (labelValue.kind !== kinds_exports.STRING) {
+          context.reportError(new GraphQLError(`Argument "@${node.name.value}(label:)" must be a static string.`, { nodes: node }));
+          return;
+        }
+        const knownLabel = knownLabels.get(labelValue.value);
+        if (knownLabel != null) {
+          context.reportError(new GraphQLError('Value for arguments "defer(label:)" and "stream(label:)" must be unique across all Defer/Stream directive usages.', { nodes: [knownLabel, node] }));
+        } else {
+          knownLabels.set(labelValue.value, node);
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/DeferStreamDirectiveOnRootFieldRule.mjs
+function DeferStreamDirectiveOnRootFieldRule(context) {
+  const checkedFragments = /* @__PURE__ */ new Set();
+  return {
+    OperationDefinition(node) {
+      if (node.operation !== "subscription" && node.operation !== "mutation") {
+        return;
+      }
+      const schema = context.getSchema();
+      const rootType = schema.getRootType(node.operation);
+      if (rootType) {
+        const visitedFragments = /* @__PURE__ */ new Set();
+        if (forbidDeferStream({
+          context,
+          operationType: node.operation,
+          rootType,
+          checkedFragments,
+          selectionSet: node.selectionSet,
+          visitedFragments
+        })) {
+          for (const name of visitedFragments) {
+            checkedFragments.add(name);
+          }
+        }
+      }
+    }
+  };
+}
+function forbidDeferStream({ context, operationType, rootType, checkedFragments, selectionSet, visitedFragments }) {
+  let valid = true;
+  for (const selection of selectionSet.selections) {
+    if (selection.kind === "Field") {
+      const stream = selection.directives?.find((d) => d.name.value === GraphQLStreamDirective.name);
+      if (stream) {
+        valid = false;
+        context.reportError(new GraphQLError(`Stream directive cannot be used on root ${operationType} type "${rootType}".`, { nodes: stream }));
+      }
+    } else if (selection.kind === "FragmentSpread") {
+      const fragmentName = selection.name.value;
+      if (visitedFragments.has(fragmentName)) {
+        continue;
+      }
+      visitedFragments.add(fragmentName);
+      const fragment = context.getFragment(fragmentName);
+      if (fragment) {
+        const defer = getDeferDirective(selection);
+        if (defer !== void 0) {
+          valid = false;
+          context.reportError(new GraphQLError(`Defer directive cannot be used on root ${operationType} type "${rootType}".`, { nodes: defer }));
+        }
+        if (!checkedFragments.has(fragmentName)) {
+          valid = forbidDeferStream({
+            context,
+            operationType,
+            rootType,
+            checkedFragments,
+            selectionSet: fragment.selectionSet,
+            visitedFragments
+          }) && valid;
+        }
+      }
+    } else if (selection.kind === "InlineFragment") {
+      const defer = getDeferDirective(selection);
+      if (defer !== void 0) {
+        valid = false;
+        context.reportError(new GraphQLError(`Defer directive cannot be used on root ${operationType} type "${rootType}".`, { nodes: defer }));
+      }
+      valid = forbidDeferStream({
+        context,
+        operationType,
+        rootType,
+        checkedFragments,
+        selectionSet: selection.selectionSet,
+        visitedFragments
+      }) && valid;
+    }
+  }
+  return valid;
+}
+function getDeferDirective(fragment) {
+  return fragment.directives?.find((d) => d.name.value === GraphQLDeferDirective.name);
+}
+
+// node_modules/graphql/validation/rules/DeferStreamDirectiveOnValidOperationsRule.mjs
+function ifArgumentCanBeFalse(node) {
+  const ifArgument = node.arguments?.find((arg) => arg.name.value === "if");
+  if (!ifArgument) {
+    return false;
+  }
+  if (ifArgument.value.kind === kinds_exports.BOOLEAN) {
+    if (ifArgument.value.value) {
+      return false;
+    }
+  } else if (ifArgument.value.kind !== kinds_exports.VARIABLE) {
+    return false;
+  }
+  return true;
+}
+function canBeSkippedViaSkipDirective(node) {
+  const ifArgument = node.arguments?.find((arg) => arg.name.value === "if");
+  if (!ifArgument) {
+    return true;
+  }
+  if (ifArgument.value.kind === kinds_exports.BOOLEAN) {
+    if (ifArgument.value.value) {
+      return true;
+    }
+    return false;
+  }
+  return true;
+}
+function canBeSkippedViaIncludeDirective(node) {
+  const ifArgument = node.arguments?.find((arg) => arg.name.value === "if");
+  if (!ifArgument) {
+    return false;
+  }
+  if (ifArgument?.value.kind === kinds_exports.BOOLEAN) {
+    if (ifArgument.value.value) {
+      return false;
+    }
+    return true;
+  }
+  return true;
+}
+function DeferStreamDirectiveOnValidOperationsRule(context) {
+  const checkedFragments = /* @__PURE__ */ new Set();
+  return {
+    OperationDefinition(operation) {
+      if (operation.operation !== OperationTypeNode.SUBSCRIPTION) {
+        return;
+      }
+      const visitedFragments = /* @__PURE__ */ new Set();
+      if (forbidUnconditionalDeferStream({
+        context,
+        checkedFragments,
+        selectionSet: operation.selectionSet,
+        parentNodes: [],
+        visitedFragments
+      })) {
+        for (const name of visitedFragments) {
+          checkedFragments.add(name);
+        }
+      }
+    }
+  };
+}
+function forbidUnconditionalDeferStream({ context, checkedFragments, selectionSet, parentNodes, visitedFragments }) {
+  let valid = true;
+  for (const selection of selectionSet.selections) {
+    const skip = selection.directives?.find((d) => d.name.value === GraphQLSkipDirective.name);
+    if (skip && canBeSkippedViaSkipDirective(skip)) {
+      continue;
+    }
+    const include = selection.directives?.find((d) => d.name.value === GraphQLIncludeDirective.name);
+    if (include && canBeSkippedViaIncludeDirective(include)) {
+      continue;
+    }
+    for (const directive of selection.directives ?? []) {
+      if (directive.name.value === GraphQLDeferDirective.name) {
+        if (!ifArgumentCanBeFalse(directive)) {
+          valid = false;
+          context.reportError(new GraphQLError("Defer directive not supported on subscription operations. Disable `@defer` by setting the `if` argument to `false`.", { nodes: [directive, ...parentNodes.toReversed()] }));
+        }
+      } else if (directive.name.value === GraphQLStreamDirective.name) {
+        if (!ifArgumentCanBeFalse(directive)) {
+          valid = false;
+          context.reportError(new GraphQLError("Stream directive not supported on subscription operations. Disable `@stream` by setting the `if` argument to `false`.", { nodes: [directive, ...parentNodes.toReversed()] }));
+        }
+      }
+    }
+    if (selection.kind === "FragmentSpread") {
+      const fragmentName = selection.name.value;
+      if (visitedFragments.has(fragmentName) || checkedFragments.has(fragmentName)) {
+        continue;
+      }
+      visitedFragments.add(fragmentName);
+      const fragment = context.getFragment(fragmentName);
+      if (fragment) {
+        parentNodes.push(selection);
+        valid = forbidUnconditionalDeferStream({
+          context,
+          checkedFragments,
+          parentNodes,
+          selectionSet: fragment.selectionSet,
+          visitedFragments
+        }) && valid;
+        parentNodes.pop();
+      }
+    } else if (selection.selectionSet) {
+      valid = forbidUnconditionalDeferStream({
+        context,
+        checkedFragments,
+        selectionSet: selection.selectionSet,
+        parentNodes,
+        visitedFragments
+      }) && valid;
+    }
+  }
+  return valid;
+}
+
+// node_modules/graphql/language/predicates.mjs
+function isExecutableDefinitionNode(node) {
+  return node.kind === kinds_exports.OPERATION_DEFINITION || node.kind === kinds_exports.FRAGMENT_DEFINITION;
+}
+function isTypeSystemDefinitionNode(node) {
+  return node.kind === kinds_exports.SCHEMA_DEFINITION || isTypeDefinitionNode(node) || node.kind === kinds_exports.DIRECTIVE_DEFINITION;
+}
+function isTypeDefinitionNode(node) {
+  return node.kind === kinds_exports.SCALAR_TYPE_DEFINITION || node.kind === kinds_exports.OBJECT_TYPE_DEFINITION || node.kind === kinds_exports.INTERFACE_TYPE_DEFINITION || node.kind === kinds_exports.UNION_TYPE_DEFINITION || node.kind === kinds_exports.ENUM_TYPE_DEFINITION || node.kind === kinds_exports.INPUT_OBJECT_TYPE_DEFINITION;
+}
+function isTypeSystemExtensionNode(node) {
+  return node.kind === kinds_exports.SCHEMA_EXTENSION || node.kind === kinds_exports.DIRECTIVE_EXTENSION || isTypeExtensionNode(node);
+}
+function isTypeExtensionNode(node) {
+  return node.kind === kinds_exports.SCALAR_TYPE_EXTENSION || node.kind === kinds_exports.OBJECT_TYPE_EXTENSION || node.kind === kinds_exports.INTERFACE_TYPE_EXTENSION || node.kind === kinds_exports.UNION_TYPE_EXTENSION || node.kind === kinds_exports.ENUM_TYPE_EXTENSION || node.kind === kinds_exports.INPUT_OBJECT_TYPE_EXTENSION;
+}
+
+// node_modules/graphql/validation/rules/ExecutableDefinitionsRule.mjs
+function ExecutableDefinitionsRule(context) {
+  return {
+    Document(node) {
+      for (const definition of node.definitions) {
+        if (!isExecutableDefinitionNode(definition)) {
+          const defName = definition.kind === kinds_exports.SCHEMA_DEFINITION || definition.kind === kinds_exports.SCHEMA_EXTENSION ? "schema" : '"' + definition.name.value + '"';
+          context.reportError(new GraphQLError(`The ${defName} definition is not executable.`, {
+            nodes: definition
+          }));
+        }
+      }
+      return false;
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/FieldsOnCorrectTypeRule.mjs
+function FieldsOnCorrectTypeRule(context) {
+  return {
+    Field(node) {
+      const type = context.getParentType();
+      if (type) {
+        const fieldDef = context.getFieldDef();
+        if (!fieldDef) {
+          const schema = context.getSchema();
+          const fieldName = node.name.value;
+          let suggestion = didYouMean("to use an inline fragment on", context.hideSuggestions ? [] : getSuggestedTypeNames(schema, type, fieldName));
+          if (suggestion === "") {
+            suggestion = didYouMean(context.hideSuggestions ? [] : getSuggestedFieldNames(type, fieldName));
+          }
+          context.reportError(new GraphQLError(`Cannot query field "${fieldName}" on type "${type}".` + suggestion, { nodes: node }));
+        }
+      }
+    }
+  };
+}
+function getSuggestedTypeNames(schema, type, fieldName) {
+  if (!isAbstractType(type)) {
+    return [];
+  }
+  const suggestedTypes = /* @__PURE__ */ new Set();
+  const usageCount = /* @__PURE__ */ Object.create(null);
+  for (const possibleType of schema.getPossibleTypes(type)) {
+    if (possibleType.getFields()[fieldName] == null) {
+      continue;
+    }
+    suggestedTypes.add(possibleType);
+    usageCount[possibleType.name] = 1;
+    for (const possibleInterface of possibleType.getInterfaces()) {
+      if (possibleInterface.getFields()[fieldName] == null) {
+        continue;
+      }
+      suggestedTypes.add(possibleInterface);
+      usageCount[possibleInterface.name] = (usageCount[possibleInterface.name] ?? 0) + 1;
+    }
+  }
+  return [...suggestedTypes].sort((typeA, typeB) => {
+    const usageCountDiff = usageCount[typeB.name] - usageCount[typeA.name];
+    if (usageCountDiff !== 0) {
+      return usageCountDiff;
+    }
+    if (isInterfaceType(typeA) && schema.isSubType(typeA, typeB)) {
+      return -1;
+    }
+    if (isInterfaceType(typeB) && schema.isSubType(typeB, typeA)) {
+      return 1;
+    }
+    return naturalCompare(typeA.name, typeB.name);
+  }).map((x) => x.name);
+}
+function getSuggestedFieldNames(type, fieldName) {
+  if (isObjectType(type) || isInterfaceType(type)) {
+    const possibleFieldNames = Object.keys(type.getFields());
+    return suggestionList(fieldName, possibleFieldNames);
+  }
+  return [];
+}
+
+// node_modules/graphql/validation/rules/FragmentsOnCompositeTypesRule.mjs
+function FragmentsOnCompositeTypesRule(context) {
+  return {
+    InlineFragment(node) {
+      const typeCondition = node.typeCondition;
+      if (typeCondition) {
+        const type = typeFromAST(context.getSchema(), typeCondition);
+        if (type && !isCompositeType(type)) {
+          const typeStr = print(typeCondition);
+          context.reportError(new GraphQLError(`Fragment cannot condition on non composite type "${typeStr}".`, { nodes: typeCondition }));
+        }
+      }
+    },
+    FragmentDefinition(node) {
+      const type = typeFromAST(context.getSchema(), node.typeCondition);
+      if (type && !isCompositeType(type)) {
+        const typeStr = print(node.typeCondition);
+        context.reportError(new GraphQLError(`Fragment "${node.name.value}" cannot condition on non composite type "${typeStr}".`, { nodes: node.typeCondition }));
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/KnownArgumentNamesRule.mjs
+function KnownArgumentNamesRule(context) {
+  return {
+    ...KnownArgumentNamesOnDirectivesRule(context),
+    FragmentArgument(argNode) {
+      const fragmentSignature = context.getFragmentSignature();
+      if (fragmentSignature) {
+        const varDef = fragmentSignature.variableDefinitions.get(argNode.name.value);
+        if (!varDef) {
+          const argName = argNode.name.value;
+          const suggestions = context.hideSuggestions ? [] : suggestionList(argName, Array.from(fragmentSignature.variableDefinitions.values()).map((varSignature) => varSignature.variable.name.value));
+          context.reportError(new GraphQLError(`Unknown argument "${argName}" on fragment "${fragmentSignature.definition.name.value}".` + didYouMean(suggestions), { nodes: argNode }));
+        }
+      }
+    },
+    Argument(argNode) {
+      const argDef = context.getArgument();
+      const fieldDef = context.getFieldDef();
+      if (!argDef && fieldDef) {
+        const argName = argNode.name.value;
+        const suggestions = context.hideSuggestions ? [] : suggestionList(argName, fieldDef.args.map((arg) => arg.name));
+        context.reportError(new GraphQLError(`Unknown argument "${argName}" on field "${fieldDef}".` + didYouMean(suggestions), { nodes: argNode }));
+      }
+    }
+  };
+}
+function KnownArgumentNamesOnDirectivesRule(context) {
+  const directiveArgs = /* @__PURE__ */ new Map();
+  const schema = context.getSchema();
+  const definedDirectives = schema ? schema.getDirectives() : specifiedDirectives;
+  for (const directive of definedDirectives) {
+    directiveArgs.set(directive.name, new Set(directive.args.map((arg) => arg.name)));
+  }
+  const astDefinitions = context.getDocument().definitions;
+  for (const def of astDefinitions) {
+    if (def.kind === kinds_exports.DIRECTIVE_DEFINITION) {
+      const argsNodes = def.arguments ?? [];
+      directiveArgs.set(def.name.value, new Set(argsNodes.map((arg) => arg.name.value)));
+    }
+  }
+  return {
+    Directive(directiveNode) {
+      const directiveName = directiveNode.name.value;
+      const knownArgs = directiveArgs.get(directiveName);
+      if (directiveNode.arguments != null && knownArgs != null) {
+        for (const argNode of directiveNode.arguments) {
+          const argName = argNode.name.value;
+          if (!knownArgs.has(argName)) {
+            const suggestions = context.hideSuggestions ? [] : suggestionList(argName, [...knownArgs]);
+            context.reportError(new GraphQLError(`Unknown argument "${argName}" on directive "@${directiveName}".` + (context.hideSuggestions ? "" : didYouMean(suggestions)), { nodes: argNode }));
+          }
+        }
+      }
+      return false;
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/KnownDirectivesRule.mjs
+function KnownDirectivesRule(context) {
+  const locationsMap = /* @__PURE__ */ new Map();
+  const schema = context.getSchema();
+  const definedDirectives = schema ? schema.getDirectives() : specifiedDirectives;
+  for (const directive of definedDirectives) {
+    locationsMap.set(directive.name, new Set(directive.locations));
+  }
+  const astDefinitions = context.getDocument().definitions;
+  for (const def of astDefinitions) {
+    if (def.kind === kinds_exports.DIRECTIVE_DEFINITION) {
+      locationsMap.set(def.name.value, new Set(def.locations.map((name) => name.value)));
+    }
+  }
+  return {
+    Directive(node, _key, _parent, _path, ancestors) {
+      const name = node.name.value;
+      const locations = locationsMap.get(name);
+      if (locations == null) {
+        context.reportError(new GraphQLError(`Unknown directive "@${name}".`, { nodes: node }));
+        return;
+      }
+      const candidateLocation = getDirectiveLocationForASTPath(ancestors);
+      if (candidateLocation != null && !locations.has(candidateLocation)) {
+        context.reportError(new GraphQLError(`Directive "@${name}" may not be used on ${candidateLocation}.`, { nodes: node }));
+      }
+    }
+  };
+}
+function getDirectiveLocationForASTPath(ancestors) {
+  const appliedTo = ancestors.at(-1);
+  if (!(appliedTo != null && "kind" in appliedTo))
+    invariant(false);
+  switch (appliedTo.kind) {
+    case kinds_exports.OPERATION_DEFINITION:
+      return getDirectiveLocationForOperation(appliedTo.operation);
+    case kinds_exports.FIELD:
+      return DirectiveLocation.FIELD;
+    case kinds_exports.FRAGMENT_SPREAD:
+      return DirectiveLocation.FRAGMENT_SPREAD;
+    case kinds_exports.INLINE_FRAGMENT:
+      return DirectiveLocation.INLINE_FRAGMENT;
+    case kinds_exports.FRAGMENT_DEFINITION:
+      return DirectiveLocation.FRAGMENT_DEFINITION;
+    case kinds_exports.VARIABLE_DEFINITION: {
+      const parentNode = ancestors[ancestors.length - 3];
+      if (!("kind" in parentNode))
+        invariant(false);
+      return parentNode.kind === kinds_exports.OPERATION_DEFINITION ? DirectiveLocation.VARIABLE_DEFINITION : DirectiveLocation.FRAGMENT_VARIABLE_DEFINITION;
+    }
+    case kinds_exports.SCHEMA_DEFINITION:
+    case kinds_exports.SCHEMA_EXTENSION:
+      return DirectiveLocation.SCHEMA;
+    case kinds_exports.SCALAR_TYPE_DEFINITION:
+    case kinds_exports.SCALAR_TYPE_EXTENSION:
+      return DirectiveLocation.SCALAR;
+    case kinds_exports.OBJECT_TYPE_DEFINITION:
+    case kinds_exports.OBJECT_TYPE_EXTENSION:
+      return DirectiveLocation.OBJECT;
+    case kinds_exports.FIELD_DEFINITION:
+      return DirectiveLocation.FIELD_DEFINITION;
+    case kinds_exports.INTERFACE_TYPE_DEFINITION:
+    case kinds_exports.INTERFACE_TYPE_EXTENSION:
+      return DirectiveLocation.INTERFACE;
+    case kinds_exports.UNION_TYPE_DEFINITION:
+    case kinds_exports.UNION_TYPE_EXTENSION:
+      return DirectiveLocation.UNION;
+    case kinds_exports.ENUM_TYPE_DEFINITION:
+    case kinds_exports.ENUM_TYPE_EXTENSION:
+      return DirectiveLocation.ENUM;
+    case kinds_exports.ENUM_VALUE_DEFINITION:
+      return DirectiveLocation.ENUM_VALUE;
+    case kinds_exports.INPUT_OBJECT_TYPE_DEFINITION:
+    case kinds_exports.INPUT_OBJECT_TYPE_EXTENSION:
+      return DirectiveLocation.INPUT_OBJECT;
+    case kinds_exports.INPUT_VALUE_DEFINITION: {
+      const parentNode = ancestors.at(-3);
+      if (!(parentNode != null && "kind" in parentNode))
+        invariant(false);
+      return parentNode.kind === kinds_exports.INPUT_OBJECT_TYPE_DEFINITION || parentNode.kind === kinds_exports.INPUT_OBJECT_TYPE_EXTENSION ? DirectiveLocation.INPUT_FIELD_DEFINITION : DirectiveLocation.ARGUMENT_DEFINITION;
+    }
+    case kinds_exports.DIRECTIVE_DEFINITION:
+    case kinds_exports.DIRECTIVE_EXTENSION:
+      return DirectiveLocation.DIRECTIVE_DEFINITION;
+    default:
+      invariant(false, "Unexpected kind: " + inspect(appliedTo.kind));
+  }
+}
+function getDirectiveLocationForOperation(operation) {
+  switch (operation) {
+    case OperationTypeNode.QUERY:
+      return DirectiveLocation.QUERY;
+    case OperationTypeNode.MUTATION:
+      return DirectiveLocation.MUTATION;
+    case OperationTypeNode.SUBSCRIPTION:
+      return DirectiveLocation.SUBSCRIPTION;
+  }
+}
+
+// node_modules/graphql/validation/rules/KnownFragmentNamesRule.mjs
+function KnownFragmentNamesRule(context) {
+  return {
+    FragmentSpread(node) {
+      const fragmentName = node.name.value;
+      const fragment = context.getFragment(fragmentName);
+      if (!fragment) {
+        context.reportError(new GraphQLError(`Unknown fragment "${fragmentName}".`, {
+          nodes: node.name
+        }));
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/KnownOperationTypesRule.mjs
+function KnownOperationTypesRule(context) {
+  const schema = context.getSchema();
+  return {
+    OperationDefinition(node) {
+      const operation = node.operation;
+      if (!schema.getRootType(operation)) {
+        context.reportError(new GraphQLError(`The ${operation} operation is not supported by the schema.`, { nodes: node }));
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/KnownTypeNamesRule.mjs
+function KnownTypeNamesRule(context) {
+  const { definitions } = context.getDocument();
+  const existingTypesMap = context.getSchema()?.getTypeMap() ?? {};
+  let definedTypeNames;
+  let typeNames;
+  return {
+    NamedType(node, _1, parent, _2, ancestors) {
+      const typeName = node.name.value;
+      if (!Object.hasOwn(existingTypesMap, typeName) && !(definedTypeNames ??= new Set(definitions.filter(isTypeDefinitionNode).map((def) => def.name.value))).has(typeName)) {
+        const definitionNode = ancestors[2] ?? parent;
+        const isSDL = definitionNode != null && isSDLNode(definitionNode);
+        if (isSDL && standardTypeNames.has(typeName)) {
+          return;
+        }
+        let suggestedTypes = [];
+        if (!context.hideSuggestions) {
+          typeNames ??= [
+            .../* @__PURE__ */ new Set([...Object.keys(existingTypesMap), ...definedTypeNames])
+          ];
+          suggestedTypes = suggestionList(typeName, isSDL ? [...standardTypeNames, ...typeNames] : typeNames);
+        }
+        context.reportError(new GraphQLError(`Unknown type "${typeName}".` + didYouMean(suggestedTypes), { nodes: node }));
+      }
+    }
+  };
+}
+var standardTypeNames = new Set([...specifiedScalarTypes, ...introspectionTypes].map((type) => type.name));
+function isSDLNode(value) {
+  return "kind" in value && (isTypeSystemDefinitionNode(value) || isTypeSystemExtensionNode(value));
+}
+
+// node_modules/graphql/validation/rules/LoneAnonymousOperationRule.mjs
+function LoneAnonymousOperationRule(context) {
+  let operationCount = 0;
+  return {
+    Document(node) {
+      operationCount = node.definitions.filter((definition) => definition.kind === kinds_exports.OPERATION_DEFINITION).length;
+    },
+    OperationDefinition(node) {
+      if (!node.name && operationCount > 1) {
+        context.reportError(new GraphQLError("This anonymous operation must be the only defined operation.", { nodes: node }));
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/LoneSchemaDefinitionRule.mjs
+function LoneSchemaDefinitionRule(context) {
+  const oldSchema = context.getSchema();
+  const alreadyDefined = oldSchema?.astNode ?? oldSchema?.getQueryType() ?? oldSchema?.getMutationType() ?? oldSchema?.getSubscriptionType();
+  let schemaDefinitionsCount = 0;
+  return {
+    SchemaDefinition(node) {
+      if (alreadyDefined) {
+        context.reportError(new GraphQLError("Cannot define a new schema within a schema extension.", { nodes: node }));
+        return;
+      }
+      if (schemaDefinitionsCount > 0) {
+        context.reportError(new GraphQLError("Must provide only one schema definition.", {
+          nodes: node
+        }));
+      }
+      ++schemaDefinitionsCount;
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/MaxIntrospectionDepthRule.mjs
+var MAX_LISTS_DEPTH = 3;
+function MaxIntrospectionDepthRule(context) {
+  const checkedFragments = /* @__PURE__ */ Object.create(null);
+  const exceededFragments = /* @__PURE__ */ Object.create(null);
+  function checkDepth(node, visitedFragments, depth = 0) {
+    if (node.kind === kinds_exports.FRAGMENT_SPREAD) {
+      const fragmentName = node.name.value;
+      const exceededEntryDepth = exceededFragments[fragmentName];
+      if (exceededEntryDepth !== void 0 && exceededEntryDepth <= depth) {
+        return true;
+      }
+      const visitedEntryDepth = visitedFragments[fragmentName];
+      const checkedEntryDepth = checkedFragments[fragmentName];
+      if (visitedEntryDepth !== void 0 && visitedEntryDepth >= depth || checkedEntryDepth !== void 0 && checkedEntryDepth >= depth) {
+        return false;
+      }
+      const fragment = context.getFragment(fragmentName);
+      if (!fragment) {
+        return false;
+      }
+      visitedFragments[fragmentName] = depth;
+      if (checkDepth(fragment, visitedFragments, depth)) {
+        exceededFragments[fragmentName] = depth;
+        return true;
+      }
+      checkedFragments[fragmentName] = depth;
+      return false;
+    }
+    if (node.kind === kinds_exports.FIELD && (node.name.value === "fields" || node.name.value === "interfaces" || node.name.value === "possibleTypes" || node.name.value === "inputFields")) {
+      depth++;
+      if (depth >= MAX_LISTS_DEPTH) {
+        return true;
+      }
+    }
+    if ("selectionSet" in node && node.selectionSet) {
+      for (const child of node.selectionSet.selections) {
+        if (checkDepth(child, visitedFragments, depth)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  return {
+    Field(node) {
+      if (node.name.value === "__schema" || node.name.value === "__type") {
+        const visitedFragments = /* @__PURE__ */ Object.create(null);
+        if (checkDepth(node, visitedFragments)) {
+          context.reportError(new GraphQLError("Maximum introspection depth exceeded", {
+            nodes: [node]
+          }));
+          return false;
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/NoFragmentCyclesRule.mjs
+function NoFragmentCyclesRule(context) {
+  const visitedFrags = /* @__PURE__ */ new Set();
+  const spreadPath = [];
+  const spreadPathIndexByName = /* @__PURE__ */ Object.create(null);
+  return {
+    OperationDefinition: () => false,
+    FragmentDefinition(node) {
+      detectCycleRecursive(node);
+      return false;
+    }
+  };
+  function detectCycleRecursive(fragment) {
+    if (visitedFrags.has(fragment.name.value)) {
+      return;
+    }
+    const fragmentName = fragment.name.value;
+    visitedFrags.add(fragmentName);
+    const spreadNodes = context.getFragmentSpreads(fragment.selectionSet);
+    if (spreadNodes.length === 0) {
+      return;
+    }
+    spreadPathIndexByName[fragmentName] = spreadPath.length;
+    for (const spreadNode of spreadNodes) {
+      const spreadName = spreadNode.name.value;
+      const cycleIndex = spreadPathIndexByName[spreadName];
+      spreadPath.push(spreadNode);
+      if (cycleIndex === void 0) {
+        const spreadFragment = context.getFragment(spreadName);
+        if (spreadFragment) {
+          detectCycleRecursive(spreadFragment);
+        }
+      } else {
+        const cyclePath = spreadPath.slice(cycleIndex);
+        const viaPath = cyclePath.slice(0, -1).map((s) => '"' + s.name.value + '"').join(", ");
+        context.reportError(new GraphQLError(`Cannot spread fragment "${spreadName}" within itself` + (viaPath !== "" ? ` via ${viaPath}.` : "."), { nodes: cyclePath }));
+      }
+      spreadPath.pop();
+    }
+    spreadPathIndexByName[fragmentName] = void 0;
+  }
+}
+
+// node_modules/graphql/validation/rules/NoUndefinedVariablesRule.mjs
+function NoUndefinedVariablesRule(context) {
+  return {
+    OperationDefinition(operation) {
+      const variableNameDefined = new Set(operation.variableDefinitions?.map((node) => node.variable.name.value));
+      const usages = context.getRecursiveVariableUsages(operation);
+      for (const { node, fragmentVariableDefinition } of usages) {
+        if (fragmentVariableDefinition) {
+          continue;
+        }
+        const varName = node.name.value;
+        if (!variableNameDefined.has(varName)) {
+          context.reportError(new GraphQLError(operation.name ? `Variable "$${varName}" is not defined by operation "${operation.name.value}".` : `Variable "$${varName}" is not defined.`, { nodes: [node, operation] }));
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/NoUnusedFragmentsRule.mjs
+function NoUnusedFragmentsRule(context) {
+  const operations = [];
+  const fragmentDefs = [];
+  return {
+    OperationDefinition(operation) {
+      operations.push(operation);
+      return false;
+    },
+    FragmentDefinition(node) {
+      fragmentDefs.push(node);
+      return false;
+    },
+    Document: {
+      leave() {
+        const fragmentNameUsed = new Set(context.getRecursivelyReferencedFragmentsForOperations(operations).map((fragment) => fragment.name.value));
+        for (const fragmentDef of fragmentDefs) {
+          const fragName = fragmentDef.name.value;
+          if (!fragmentNameUsed.has(fragName)) {
+            context.reportError(new GraphQLError(`Fragment "${fragName}" is never used.`, {
+              nodes: fragmentDef
+            }));
+          }
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/NoUnusedVariablesRule.mjs
+function NoUnusedVariablesRule(context) {
+  return {
+    FragmentDefinition(fragment) {
+      const usages = context.getVariableUsages(fragment);
+      const argumentNameUsed = new Set(usages.map(({ node }) => node.name.value));
+      const variableDefinitions = fragment.variableDefinitions ?? [];
+      for (const varDef of variableDefinitions) {
+        const argName = varDef.variable.name.value;
+        if (!argumentNameUsed.has(argName)) {
+          context.reportError(new GraphQLError(`Variable "$${argName}" is never used in fragment "${fragment.name.value}".`, { nodes: varDef }));
+        }
+      }
+    },
+    OperationDefinition(operation) {
+      const usages = context.getRecursiveVariableUsages(operation);
+      const operationVariableNameUsed = /* @__PURE__ */ new Set();
+      for (const { node, fragmentVariableDefinition } of usages) {
+        const varName = node.name.value;
+        if (!fragmentVariableDefinition) {
+          operationVariableNameUsed.add(varName);
+        }
+      }
+      const variableDefinitions = operation.variableDefinitions ?? [];
+      for (const variableDef of variableDefinitions) {
+        const variableName = variableDef.variable.name.value;
+        if (!operationVariableNameUsed.has(variableName)) {
+          context.reportError(new GraphQLError(operation.name ? `Variable "$${variableName}" is never used in operation "${operation.name.value}".` : `Variable "$${variableName}" is never used.`, { nodes: variableDef }));
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/validationAbortedError.mjs
+var validationAbortedError = new GraphQLError("Validation aborted.");
+
+// node_modules/graphql/validation/rules/OverlappingFieldsCanBeMergedRule.mjs
+var MAX_CONFLICT_DETAIL_LENGTH = 1e3;
+var MAX_CONFLICT_NODES = 20;
+var MAX_FRAGMENT_ARGUMENT_SIZE = 256;
+var MAX_COMPLEXITY_BUDGET = 5e5;
+function OverlappingFieldsCanBeMergedRule(validationContext) {
+  const ruleContext = {
+    comparedFieldsAndFragmentPairs: /* @__PURE__ */ new Map(),
+    comparedFragmentPairs: /* @__PURE__ */ new Map(),
+    cachedCollectFieldsResults: /* @__PURE__ */ new Map(),
+    valueInfoByNode: /* @__PURE__ */ new Map(),
+    fragmentSpreadInfoByNode: /* @__PURE__ */ new Map(),
+    fragmentSpreadInfoByKey: /* @__PURE__ */ new Map(),
+    remainingComplexityBudget: MAX_COMPLEXITY_BUDGET
+  };
+  let fragmentScope;
+  return {
+    FragmentDefinition: {
+      enter(node) {
+        const fragmentName = node.name.value;
+        const fragmentSignature = validationContext.getFragmentSignatureByName()(fragmentName);
+        fragmentScope = getVariableScope(fragmentSignature);
+      },
+      leave() {
+        fragmentScope = void 0;
+      }
+    },
+    SelectionSet(selectionSet, _key, parent) {
+      if (parent && "kind" in parent && parent.kind === kinds_exports.INLINE_FRAGMENT) {
+        return;
+      }
+      if (selectionSet.selections.length <= 1 && selectionSet.selections[0]?.kind !== kinds_exports.INLINE_FRAGMENT) {
+        return;
+      }
+      const conflicts = findConflictsWithinSelectionSet(validationContext, ruleContext, validationContext.getParentType(), selectionSet, fragmentScope);
+      for (const { responseName, reason, fields1, fields2 } of conflicts) {
+        validationContext.reportError(new GraphQLError(`Fields "${maybeAbbreviate(responseName)}" conflict because ${reason}. Use different aliases on the fields to fetch both if this was intentional.`, { nodes: fields1.concat(fields2) }));
+      }
+    }
+  };
+}
+function findConflictsWithinSelectionSet(validationContext, ruleContext, parentType, selectionSet, scope) {
+  const conflicts = [];
+  const collectFieldsResult = collectFields(validationContext, ruleContext, parentType, selectionSet);
+  collectConflictsWithin(validationContext, ruleContext, conflicts, collectFieldsResult, scope);
+  if (collectFieldsResult.spreads.length !== 0 && (collectFieldsResult.groupedFieldSet.size !== 0 || collectFieldsResult.spreads.length > 1)) {
+    const fragmentSpreads = getFragmentSpreads(validationContext, ruleContext, collectFieldsResult, scope);
+    for (let i = 0; i < fragmentSpreads.length; i++) {
+      collectConflictsBetweenFieldsAndFragment(validationContext, ruleContext, conflicts, false, collectFieldsResult, scope, fragmentSpreads[i]);
+      for (let j = i + 1; j < fragmentSpreads.length; j++) {
+        collectConflictsBetweenFragments(validationContext, ruleContext, conflicts, false, fragmentSpreads[i], fragmentSpreads[j]);
+      }
+    }
+  }
+  return conflicts;
+}
+function collectConflictsBetweenFieldsAndFragment(validationContext, ruleContext, conflicts, areMutuallyExclusive, collectFieldsResult, scope, fragmentSpread) {
+  spendComplexityBudget(ruleContext, 1);
+  if (collectFieldsResult.groupedFieldSet.size === 0) {
+    return;
+  }
+  const fragment = fragmentSpread.definition;
+  let byFragmentScope = ruleContext.comparedFieldsAndFragmentPairs.get(scope);
+  if (byFragmentScope === void 0) {
+    byFragmentScope = /* @__PURE__ */ new Map();
+    ruleContext.comparedFieldsAndFragmentPairs.set(scope, byFragmentScope);
+  }
+  let comparedFieldsAndFragmentPairs = byFragmentScope.get(fragmentSpread.scope);
+  if (comparedFieldsAndFragmentPairs === void 0) {
+    comparedFieldsAndFragmentPairs = new OrderedPairSet();
+    byFragmentScope.set(fragmentSpread.scope, comparedFieldsAndFragmentPairs);
+  }
+  if (comparedFieldsAndFragmentPairs.has(collectFieldsResult, fragment, areMutuallyExclusive)) {
+    return;
+  }
+  comparedFieldsAndFragmentPairs.add(collectFieldsResult, fragment, areMutuallyExclusive);
+  if (!fragment) {
+    return;
+  }
+  const collectFieldsResult2 = collectFragmentFields(validationContext, ruleContext, fragment);
+  const referencedFragmentSpreads = getFragmentSpreads(validationContext, ruleContext, collectFieldsResult2, fragmentSpread.scope);
+  if (collectFieldsResult === collectFieldsResult2 && scope === fragmentSpread.scope) {
+    return;
+  }
+  collectConflictsBetween(validationContext, ruleContext, conflicts, areMutuallyExclusive, collectFieldsResult, scope, collectFieldsResult2, fragmentSpread.scope);
+  for (const referencedFragmentSpread of referencedFragmentSpreads) {
+    collectConflictsBetweenFieldsAndFragment(validationContext, ruleContext, conflicts, areMutuallyExclusive, collectFieldsResult, scope, referencedFragmentSpread);
+  }
+}
+function collectConflictsBetweenFragments(validationContext, ruleContext, conflicts, areMutuallyExclusive, fragmentSpread1, fragmentSpread2) {
+  const fragment1 = fragmentSpread1.definition;
+  const fragment2 = fragmentSpread2.definition;
+  const scope1 = fragmentSpread1.scope;
+  const scope2 = fragmentSpread2.scope;
+  spendComplexityBudget(ruleContext, 2);
+  if (fragment1 === fragment2 && scope1 === scope2) {
+    return;
+  }
+  let byScope = ruleContext.comparedFragmentPairs.get(scope1);
+  let comparedFragmentPairs = byScope?.get(scope2) ?? ruleContext.comparedFragmentPairs.get(scope2)?.get(scope1);
+  if (comparedFragmentPairs === void 0) {
+    if (byScope === void 0) {
+      byScope = /* @__PURE__ */ new Map();
+      ruleContext.comparedFragmentPairs.set(scope1, byScope);
+    }
+    comparedFragmentPairs = new PairSet();
+    byScope.set(scope2, comparedFragmentPairs);
+  }
+  if (fragment1 === fragment2) {
+    if (comparedFragmentPairs.has(fragment1, fragment2, false)) {
+      return;
+    }
+    comparedFragmentPairs.add(fragment1, fragment2, false);
+    validationContext.reportError(new GraphQLError(`Spreads "${maybeAbbreviate(fragmentSpread1.node.name.value)}" conflict because ${getFragmentSpreadDescription(ruleContext, fragmentSpread1.node)} and ${getFragmentSpreadDescription(ruleContext, fragmentSpread2.node)} have different fragment arguments.`, { nodes: [fragmentSpread1.node, fragmentSpread2.node] }));
+    return;
+  }
+  if (comparedFragmentPairs.has(fragment1, fragment2, areMutuallyExclusive)) {
+    return;
+  }
+  comparedFragmentPairs.add(fragment1, fragment2, areMutuallyExclusive);
+  if (!fragment1 || !fragment2) {
+    return;
+  }
+  const collectFieldsResult1 = collectFragmentFields(validationContext, ruleContext, fragment1);
+  const referencedFragmentSpreads1 = getFragmentSpreads(validationContext, ruleContext, collectFieldsResult1, fragmentSpread1.scope);
+  const collectFieldsResult2 = collectFragmentFields(validationContext, ruleContext, fragment2);
+  const referencedFragmentSpreads2 = getFragmentSpreads(validationContext, ruleContext, collectFieldsResult2, fragmentSpread2.scope);
+  collectConflictsBetween(validationContext, ruleContext, conflicts, areMutuallyExclusive, collectFieldsResult1, fragmentSpread1.scope, collectFieldsResult2, fragmentSpread2.scope);
+  for (const referencedFragmentSpread2 of referencedFragmentSpreads2) {
+    collectConflictsBetweenFragments(validationContext, ruleContext, conflicts, areMutuallyExclusive, fragmentSpread1, referencedFragmentSpread2);
+  }
+  for (const referencedFragmentSpread1 of referencedFragmentSpreads1) {
+    collectConflictsBetweenFragments(validationContext, ruleContext, conflicts, areMutuallyExclusive, referencedFragmentSpread1, fragmentSpread2);
+  }
+}
+function findConflictsBetweenSubSelectionSets(validationContext, ruleContext, areMutuallyExclusive, parentType1, selectionSet1, scope1, parentType2, selectionSet2, scope2) {
+  const conflicts = [];
+  const collectFieldsResult1 = collectFields(validationContext, ruleContext, parentType1, selectionSet1);
+  const fragmentSpreads1 = getFragmentSpreads(validationContext, ruleContext, collectFieldsResult1, scope1);
+  const collectFieldsResult2 = collectFields(validationContext, ruleContext, parentType2, selectionSet2);
+  const fragmentSpreads2 = getFragmentSpreads(validationContext, ruleContext, collectFieldsResult2, scope2);
+  collectConflictsBetween(validationContext, ruleContext, conflicts, areMutuallyExclusive, collectFieldsResult1, scope1, collectFieldsResult2, scope2);
+  for (const fragmentSpread2 of fragmentSpreads2) {
+    collectConflictsBetweenFieldsAndFragment(validationContext, ruleContext, conflicts, areMutuallyExclusive, collectFieldsResult1, scope1, fragmentSpread2);
+  }
+  for (const fragmentSpread1 of fragmentSpreads1) {
+    collectConflictsBetweenFieldsAndFragment(validationContext, ruleContext, conflicts, areMutuallyExclusive, collectFieldsResult2, scope2, fragmentSpread1);
+  }
+  for (const fragmentSpread1 of fragmentSpreads1) {
+    for (const fragmentSpread2 of fragmentSpreads2) {
+      collectConflictsBetweenFragments(validationContext, ruleContext, conflicts, areMutuallyExclusive, fragmentSpread1, fragmentSpread2);
+    }
+  }
+  return conflicts;
+}
+function collectConflictsWithin(validationContext, ruleContext, conflicts, collectFieldsResult, scope) {
+  for (const [responseName, fieldDetailsList] of collectFieldsResult.groupedFieldSet.entries()) {
+    if (fieldDetailsList.length > 1) {
+      for (let i = 0; i < fieldDetailsList.length; i++) {
+        for (let j = i + 1; j < fieldDetailsList.length; j++) {
+          const conflict = findConflict(validationContext, ruleContext, false, responseName, fieldDetailsList[i], scope, fieldDetailsList[j], scope);
+          if (conflict) {
+            conflicts.push(conflict);
+          }
+        }
+      }
+    }
+  }
+}
+function collectConflictsBetween(validationContext, ruleContext, conflicts, parentFieldsAreMutuallyExclusive, collectFieldsResult1, scope1, collectFieldsResult2, scope2) {
+  if (collectFieldsResult1.groupedFieldSet.size === 0 || collectFieldsResult2.groupedFieldSet.size === 0) {
+    return;
+  }
+  for (const { responseName, fieldDetailsList1, fieldDetailsList2 } of getOverlappingFields(ruleContext, collectFieldsResult1, collectFieldsResult2)) {
+    for (const fieldDetails1 of fieldDetailsList1) {
+      for (const fieldDetails2 of fieldDetailsList2) {
+        const conflict = findConflict(validationContext, ruleContext, parentFieldsAreMutuallyExclusive, responseName, fieldDetails1, scope1, fieldDetails2, scope2);
+        if (conflict) {
+          conflicts.push(conflict);
+        }
+      }
+    }
+  }
+}
+function getOverlappingFields(ruleContext, collectFieldsResult1, collectFieldsResult2) {
+  const byCollectFieldsResult = collectFieldsResult1.overlappingFields ??= /* @__PURE__ */ new Map();
+  const cached = byCollectFieldsResult.get(collectFieldsResult2);
+  if (cached !== void 0) {
+    return cached;
+  }
+  const overlappingFields = [];
+  for (const [responseName, fieldDetailsList1] of collectFieldsResult1.groupedFieldSet.entries()) {
+    spendComplexityBudget(ruleContext, 1);
+    const fieldDetailsList2 = collectFieldsResult2.groupedFieldSet.get(responseName);
+    if (fieldDetailsList2 != null) {
+      overlappingFields.push({
+        responseName,
+        fieldDetailsList1,
+        fieldDetailsList2
+      });
+    }
+  }
+  byCollectFieldsResult.set(collectFieldsResult2, overlappingFields);
+  return overlappingFields;
+}
+function findConflict(validationContext, ruleContext, parentFieldsAreMutuallyExclusive, responseName, fieldDetails1, scope1, fieldDetails2, scope2) {
+  const { parentType: parentType1, node: node1, definition: def1, streamDirective: streamDirective1 } = fieldDetails1;
+  const { parentType: parentType2, node: node2, definition: def2, streamDirective: streamDirective2 } = fieldDetails2;
+  const areMutuallyExclusive = parentFieldsAreMutuallyExclusive || parentType1 !== parentType2 && isObjectType(parentType1) && isObjectType(parentType2);
+  spendComplexityBudget(ruleContext, 2);
+  if (fieldDetails1.isSimpleLeaf && fieldDetails2.isSimpleLeaf && def1?.type === def2?.type && node1.name.value === node2.name.value) {
+    return;
+  }
+  const fieldInfo1 = getFieldInfo(fieldDetails1);
+  const fieldInfo2 = getFieldInfo(fieldDetails2);
+  let comparison = fieldInfo1.comparisons.get(fieldInfo2);
+  if (comparison === void 0) {
+    comparison = {};
+    fieldInfo1.comparisons.set(fieldInfo2, comparison);
+  }
+  if (!areMutuallyExclusive) {
+    const name1 = node1.name.value;
+    const name2 = node2.name.value;
+    const sameName = comparison.sameName ??= name1 === name2;
+    if (!sameName) {
+      return {
+        responseName,
+        reason: `"${maybeAbbreviate(name1)}" and "${maybeAbbreviate(name2)}" are different fields`,
+        fields1: [node1],
+        fields2: [node2]
+      };
+    }
+    const comparedArguments = comparison.arguments ??= compareArguments(ruleContext, fieldInfo1.arguments, fieldInfo2.arguments);
+    if (!sameArguments(ruleContext, comparedArguments, scope1, scope2)) {
+      return {
+        responseName,
+        reason: "they have differing arguments",
+        fields1: [node1],
+        fields2: [node2]
+      };
+    }
+  }
+  if (streamDirective1 || streamDirective2) {
+    let reason = "they have overlapping stream directives";
+    if (streamDirective1 && streamDirective2) {
+      const comparedArguments = comparison.streamArguments ??= compareArguments(ruleContext, fieldInfo1.streamArguments, fieldInfo2.streamArguments);
+      if (sameArguments(ruleContext, comparedArguments, scope1, scope2)) {
+        reason += ". See https://github.com/graphql/defer-stream-wg/discussions/100";
+      }
+    }
+    return { responseName, reason, fields1: [node1], fields2: [node2] };
+  }
+  const type1 = def1?.type;
+  const type2 = def2?.type;
+  if (type1 && type2 && doTypesConflict(ruleContext, type1, type2)) {
+    const type1String = fieldInfo1.typeString ??= inspect(type1);
+    const type2String = fieldInfo2.typeString ??= inspect(type2);
+    return {
+      responseName,
+      reason: `they return conflicting types "${type1String}" and "${type2String}"`,
+      fields1: [node1],
+      fields2: [node2]
+    };
+  }
+  const selectionSet1 = node1.selectionSet;
+  const selectionSet2 = node2.selectionSet;
+  if (selectionSet1 && selectionSet2) {
+    const conflicts = findConflictsBetweenSubSelectionSets(validationContext, ruleContext, areMutuallyExclusive, fieldInfo1.namedType, selectionSet1, scope1, fieldInfo2.namedType, selectionSet2, scope2);
+    return subfieldConflicts(conflicts, responseName, node1, node2);
+  }
+}
+function getFieldInfo(fieldDetails) {
+  return fieldDetails.info ??= {
+    comparisons: /* @__PURE__ */ new Map(),
+    namedType: getNamedType(fieldDetails.definition?.type),
+    arguments: getArgumentInfo(fieldDetails.node.arguments),
+    streamArguments: getArgumentInfo(fieldDetails.streamDirective?.arguments)
+  };
+}
+function getArgumentInfo(args) {
+  if (args === void 0 || args.length === 0) {
+    return;
+  }
+  const values = /* @__PURE__ */ new Map();
+  for (const { name, value } of args) {
+    values.set(name.value, value);
+  }
+  return {
+    nodes: args,
+    values
+  };
+}
+function compareArguments(ruleContext, argumentInfo1, argumentInfo2) {
+  const valuesWithVariables = [];
+  if (argumentInfo1 === void 0) {
+    return {
+      sameStructure: argumentInfo2 === void 0,
+      valuesWithVariables
+    };
+  }
+  if (argumentInfo1.nodes.length !== argumentInfo2?.nodes.length) {
+    return { sameStructure: false, valuesWithVariables };
+  }
+  for (const arg1 of argumentInfo1.nodes) {
+    spendComplexityBudget(ruleContext, 1);
+    const value2 = argumentInfo2.values.get(arg1.name.value);
+    if (value2 === void 0) {
+      return { sameStructure: false, valuesWithVariables };
+    }
+    const valueInfo1 = getValueInfo(ruleContext, arg1.value);
+    if (valueInfo1.comparisonKey !== getValueInfo(ruleContext, value2).comparisonKey) {
+      return { sameStructure: false, valuesWithVariables };
+    }
+    if (valueInfo1.variables.length !== 0) {
+      valuesWithVariables.push(valueInfo1);
+    }
+  }
+  return { sameStructure: true, valuesWithVariables };
+}
+function sameArguments(ruleContext, comparison, scope1, scope2) {
+  if (!comparison.sameStructure) {
+    return false;
+  }
+  return scope1 === scope2 || comparison.valuesWithVariables.every((value) => {
+    spendComplexityBudget(ruleContext, 1);
+    return !usesLocalVariables(ruleContext, value, scope1) && !usesLocalVariables(ruleContext, value, scope2);
+  });
+}
+function usesLocalVariables(ruleContext, value, scope) {
+  if (scope === void 0) {
+    return false;
+  }
+  const dependencies = value.scopeDependencies ??= /* @__PURE__ */ new Map();
+  const cached = dependencies.get(scope.signature);
+  if (cached !== void 0) {
+    return cached;
+  }
+  const dependsOnScope = value.variables.some((variable) => {
+    spendComplexityBudget(ruleContext, 1);
+    return scope.signature.variableDefinitions.has(variable);
+  });
+  dependencies.set(scope.signature, dependsOnScope);
+  return dependsOnScope;
+}
+function getValueInfo(ruleContext, value) {
+  const cached = ruleContext.valueInfoByNode.get(value);
+  if (cached !== void 0) {
+    return cached;
+  }
+  const variables = [];
+  const comparisonKey = JSON.stringify(value, (_key, node) => {
+    if (!isNode(node)) {
+      return node;
+    }
+    switch (node.kind) {
+      case kinds_exports.VARIABLE:
+        variables.push(node.name.value);
+        return [node.kind, node.name.value];
+      case kinds_exports.OBJECT:
+        return [
+          node.kind,
+          node.fields.slice().sort((first, second) => first.name.value < second.name.value ? -1 : first.name.value > second.name.value ? 1 : 0)
+        ];
+      case kinds_exports.OBJECT_FIELD:
+        return [node.name.value, node.value];
+      case kinds_exports.LIST:
+        return [node.kind, node.values];
+      case kinds_exports.STRING:
+        return [node.kind, node.value, node.block === true];
+      default:
+        return [node.kind, "value" in node ? node.value : null];
+    }
+  });
+  const valueInfo = { comparisonKey, variables };
+  ruleContext.valueInfoByNode.set(value, valueInfo);
+  return valueInfo;
+}
+function doTypesConflict(ruleContext, type1, type2) {
+  if (type1 === type2) {
+    return false;
+  }
+  spendComplexityBudget(ruleContext, 1);
+  if (isListType(type1)) {
+    return isListType(type2) ? doTypesConflict(ruleContext, type1.ofType, type2.ofType) : true;
+  }
+  if (isListType(type2)) {
+    return true;
+  }
+  if (isNonNullType(type1)) {
+    return isNonNullType(type2) ? doTypesConflict(ruleContext, type1.ofType, type2.ofType) : true;
+  }
+  if (isNonNullType(type2)) {
+    return true;
+  }
+  if (isLeafType(type1) || isLeafType(type2)) {
+    return type1 !== type2;
+  }
+  return false;
+}
+function collectFields(validationContext, ruleContext, parentType, selectionSet) {
+  const { cachedCollectFieldsResults } = ruleContext;
+  let bySelectionSet = cachedCollectFieldsResults.get(parentType);
+  if (!bySelectionSet) {
+    bySelectionSet = /* @__PURE__ */ new Map();
+    cachedCollectFieldsResults.set(parentType, bySelectionSet);
+  }
+  let collectFieldsResult = bySelectionSet.get(selectionSet);
+  if (!collectFieldsResult) {
+    const groupedFieldSet = /* @__PURE__ */ new Map();
+    const spreads = [];
+    collectFieldsImpl(validationContext, parentType, selectionSet, groupedFieldSet, spreads);
+    collectFieldsResult = { groupedFieldSet, spreads };
+    bySelectionSet.set(selectionSet, collectFieldsResult);
+  }
+  return collectFieldsResult;
+}
+function collectFragmentFields(validationContext, ruleContext, fragment) {
+  const fragmentType = typeFromAST(validationContext.getSchema(), fragment.typeCondition);
+  return collectFields(validationContext, ruleContext, fragmentType, fragment.selectionSet);
+}
+function collectFieldsImpl(validationContext, parentType, selectionSet, groupedFieldSet, fragmentSpreads) {
+  for (const selection of selectionSet.selections) {
+    switch (selection.kind) {
+      case kinds_exports.FIELD: {
+        const fieldName = selection.name.value;
+        let fieldDef;
+        if (isObjectType(parentType) || isInterfaceType(parentType)) {
+          fieldDef = parentType.getFields()[fieldName];
+        }
+        const responseName = selection.alias ? selection.alias.value : fieldName;
+        let fieldDetailsList = groupedFieldSet.get(responseName);
+        if (fieldDetailsList == null) {
+          fieldDetailsList = [];
+          groupedFieldSet.set(responseName, fieldDetailsList);
+        }
+        const streamDirective = selection.directives?.find((directive) => directive.name.value === "stream");
+        fieldDetailsList.push({
+          parentType,
+          node: selection,
+          definition: fieldDef,
+          isSimpleLeaf: (selection.arguments?.length ?? 0) === 0 && !selection.selectionSet && streamDirective === void 0,
+          streamDirective
+        });
+        break;
+      }
+      case kinds_exports.FRAGMENT_SPREAD: {
+        fragmentSpreads.push(selection);
+        break;
+      }
+      case kinds_exports.INLINE_FRAGMENT: {
+        const typeCondition = selection.typeCondition;
+        const inlineFragmentType = typeCondition ? typeFromAST(validationContext.getSchema(), typeCondition) : parentType;
+        collectFieldsImpl(validationContext, inlineFragmentType, selection.selectionSet, groupedFieldSet, fragmentSpreads);
+        break;
+      }
+    }
+  }
+}
+function getFragmentSpreads(validationContext, ruleContext, collectFieldsResult, scope) {
+  const byScope = collectFieldsResult.byScope ??= /* @__PURE__ */ new Map();
+  const cached = byScope.get(scope);
+  if (cached) {
+    return cached;
+  }
+  const spreadsByScope = /* @__PURE__ */ new Map();
+  const result = [];
+  for (const spreadNode of collectFieldsResult.spreads) {
+    const spread = getFragmentSpread(validationContext, ruleContext, spreadNode, scope);
+    let byDefinition = spreadsByScope.get(spread.scope);
+    if (byDefinition === void 0) {
+      byDefinition = /* @__PURE__ */ new Map();
+      spreadsByScope.set(spread.scope, byDefinition);
+    }
+    const previous = byDefinition.get(spread.definition);
+    if (previous === void 0) {
+      byDefinition.set(spread.definition, spread);
+      result.push(spread);
+    } else {
+      previous.node = spread.node;
+    }
+  }
+  byScope.set(scope, result);
+  return result;
+}
+function getFragmentSpread(validationContext, ruleContext, fragmentSpreadNode, scope) {
+  spendComplexityBudget(ruleContext, 1);
+  let fragmentSpreadInfo = ruleContext.fragmentSpreadInfoByNode.get(fragmentSpreadNode);
+  if (fragmentSpreadInfo === void 0) {
+    const signature = validationContext.getFragmentSignatureByName()(fragmentSpreadNode.name.value);
+    const argumentInfo = getArgumentInfo(fragmentSpreadNode.arguments);
+    const parts = [];
+    const values = [];
+    if (signature && argumentInfo !== void 0) {
+      const argMap = argumentInfo.values;
+      const names = [];
+      for (const name of argMap.keys()) {
+        if (signature.variableDefinitions.has(name)) {
+          names.push(name);
+        }
+      }
+      for (const name of names.sort()) {
+        const argument = getValueInfo(ruleContext, argMap.get(name));
+        parts.push(name, argument.comparisonKey);
+        if (argument.variables.length !== 0) {
+          values.push(argument);
+        }
+      }
+    }
+    const fragmentSpreadInfoKey = JSON.stringify([
+      signature?.definition.name.value,
+      parts
+    ]);
+    fragmentSpreadInfo = ruleContext.fragmentSpreadInfoByKey.get(fragmentSpreadInfoKey);
+    if (fragmentSpreadInfo === void 0) {
+      fragmentSpreadInfo = {
+        signature,
+        values,
+        byScope: /* @__PURE__ */ new Map()
+      };
+      ruleContext.fragmentSpreadInfoByKey.set(fragmentSpreadInfoKey, fragmentSpreadInfo);
+    }
+    ruleContext.fragmentSpreadInfoByNode.set(fragmentSpreadNode, fragmentSpreadInfo);
+  }
+  const variableScope = fragmentSpreadInfo.values.some((value) => {
+    spendComplexityBudget(ruleContext, 1);
+    return usesLocalVariables(ruleContext, value, scope);
+  }) ? scope : void 0;
+  let fragmentScope = fragmentSpreadInfo.byScope.get(variableScope);
+  if (!fragmentSpreadInfo.byScope.has(variableScope)) {
+    fragmentScope = getVariableScope(fragmentSpreadInfo.signature);
+    fragmentSpreadInfo.byScope.set(variableScope, fragmentScope);
+  }
+  return {
+    node: fragmentSpreadNode,
+    scope: fragmentScope,
+    definition: fragmentSpreadInfo.signature?.definition
+  };
+}
+function getVariableScope(fragmentSignature) {
+  if (!fragmentSignature || fragmentSignature.variableDefinitions.size === 0) {
+    return;
+  }
+  return { signature: fragmentSignature };
+}
+function getFragmentSpreadDescription(ruleContext, node) {
+  const description = {
+    ...node,
+    name: { ...node.name, value: maybeAbbreviate(node.name.value) },
+    directives: []
+  };
+  let size = 1;
+  for (const argument of node.arguments ?? []) {
+    size += 2 + argument.name.value.length + getValueInfo(ruleContext, argument.value).comparisonKey.length;
+    if (size > MAX_FRAGMENT_ARGUMENT_SIZE) {
+      return description.name.value + "(...)";
+    }
+  }
+  return print(description).slice(3);
+}
+function subfieldConflicts(conflicts, responseName, node1, node2) {
+  if (conflicts.length > 0) {
+    let message = "";
+    for (const { responseName: name, reason } of conflicts) {
+      message += (message === "" ? "" : " and ") + `subfields "${maybeAbbreviate(name)}" conflict because ${reason}`;
+      if (message.length > MAX_CONFLICT_DETAIL_LENGTH) {
+        break;
+      }
+    }
+    return {
+      responseName,
+      reason: maybeAbbreviate(message),
+      fields1: collectConflictNodes(node1, conflicts, "fields1"),
+      fields2: collectConflictNodes(node2, conflicts, "fields2")
+    };
+  }
+}
+function collectConflictNodes(node, conflicts, side) {
+  const nodes = [node];
+  for (const conflict of conflicts) {
+    const remaining = MAX_CONFLICT_NODES - nodes.length;
+    const retainedNodes = conflict[side].slice(-remaining);
+    nodes.push(...retainedNodes);
+    if (nodes.length === MAX_CONFLICT_NODES) {
+      break;
+    }
+  }
+  return nodes;
+}
+function maybeAbbreviate(text) {
+  return text.length > MAX_CONFLICT_DETAIL_LENGTH ? text.slice(0, MAX_CONFLICT_DETAIL_LENGTH) + "..." : text;
+}
+function spendComplexityBudget(ruleContext, cost) {
+  ruleContext.remainingComplexityBudget -= cost;
+  if (ruleContext.remainingComplexityBudget < 0) {
+    throw validationAbortedError;
+  }
+}
+var OrderedPairSet = class {
+  constructor() {
+    this._data = /* @__PURE__ */ new Map();
+  }
+  has(a, b, weaklyPresent) {
+    const result = this._data.get(a)?.get(b);
+    if (result === void 0) {
+      return false;
+    }
+    return weaklyPresent ? true : weaklyPresent === result;
+  }
+  add(a, b, weaklyPresent) {
+    const map = this._data.get(a);
+    if (map === void 0) {
+      this._data.set(a, /* @__PURE__ */ new Map([[b, weaklyPresent]]));
+    } else {
+      map.set(b, weaklyPresent);
+    }
+  }
+};
+var PairSet = class {
+  constructor() {
+    this._orderedPairSet = new OrderedPairSet();
+  }
+  has(a, b, weaklyPresent) {
+    return this._orderedPairSet.has(a, b, weaklyPresent) || this._orderedPairSet.has(b, a, weaklyPresent);
+  }
+  add(a, b, weaklyPresent) {
+    this._orderedPairSet.add(a, b, weaklyPresent);
+  }
+};
+
+// node_modules/graphql/validation/rules/PossibleFragmentSpreadsRule.mjs
+function PossibleFragmentSpreadsRule(context) {
+  return {
+    InlineFragment(node) {
+      const fragType = context.getType();
+      const parentType = context.getParentType();
+      if (isCompositeType(fragType) && isCompositeType(parentType) && !doTypesOverlap(context.getSchema(), fragType, parentType)) {
+        const parentTypeStr = inspect(parentType);
+        const fragTypeStr = inspect(fragType);
+        context.reportError(new GraphQLError(`Fragment cannot be spread here as objects of type "${parentTypeStr}" can never be of type "${fragTypeStr}".`, { nodes: node }));
+      }
+    },
+    FragmentSpread(node) {
+      const fragName = node.name.value;
+      const fragType = getFragmentType(context, fragName);
+      const parentType = context.getParentType();
+      if (fragType && parentType && !doTypesOverlap(context.getSchema(), fragType, parentType)) {
+        const parentTypeStr = inspect(parentType);
+        const fragTypeStr = inspect(fragType);
+        context.reportError(new GraphQLError(`Fragment "${fragName}" cannot be spread here as objects of type "${parentTypeStr}" can never be of type "${fragTypeStr}".`, { nodes: node }));
+      }
+    }
+  };
+}
+function getFragmentType(context, name) {
+  const frag = context.getFragment(name);
+  if (frag) {
+    const type = typeFromAST(context.getSchema(), frag.typeCondition);
+    if (isCompositeType(type)) {
+      return type;
+    }
+  }
+}
+
+// node_modules/graphql/validation/rules/PossibleTypeExtensionsRule.mjs
+function PossibleTypeExtensionsRule(context) {
+  const schema = context.getSchema();
+  const definedTypes = /* @__PURE__ */ new Map();
+  for (const def of context.getDocument().definitions) {
+    if (isTypeDefinitionNode(def)) {
+      definedTypes.set(def.name.value, def);
+    }
+  }
+  return {
+    ScalarTypeExtension: checkExtension,
+    ObjectTypeExtension: checkExtension,
+    InterfaceTypeExtension: checkExtension,
+    UnionTypeExtension: checkExtension,
+    EnumTypeExtension: checkExtension,
+    InputObjectTypeExtension: checkExtension
+  };
+  function checkExtension(node) {
+    const typeName = node.name.value;
+    const defNode = definedTypes.get(typeName);
+    const existingType = schema?.getType(typeName);
+    let expectedKind;
+    if (defNode != null) {
+      expectedKind = defKindToExtKind[defNode.kind];
+    } else if (existingType) {
+      expectedKind = typeToExtKind(existingType);
+    }
+    if (expectedKind != null) {
+      if (expectedKind !== node.kind) {
+        const kindStr = extensionKindToTypeName(node.kind);
+        context.reportError(new GraphQLError(`Cannot extend non-${kindStr} type "${typeName}".`, {
+          nodes: defNode ? [defNode, node] : node
+        }));
+      }
+    } else {
+      const allTypeNames = [
+        ...definedTypes.keys(),
+        ...Object.keys(schema?.getTypeMap() ?? {})
+      ];
+      context.reportError(new GraphQLError(`Cannot extend type "${typeName}" because it is not defined.` + didYouMean(suggestionList(typeName, allTypeNames)), { nodes: node.name }));
+    }
+  }
+}
+var defKindToExtKind = {
+  [kinds_exports.SCALAR_TYPE_DEFINITION]: kinds_exports.SCALAR_TYPE_EXTENSION,
+  [kinds_exports.OBJECT_TYPE_DEFINITION]: kinds_exports.OBJECT_TYPE_EXTENSION,
+  [kinds_exports.INTERFACE_TYPE_DEFINITION]: kinds_exports.INTERFACE_TYPE_EXTENSION,
+  [kinds_exports.UNION_TYPE_DEFINITION]: kinds_exports.UNION_TYPE_EXTENSION,
+  [kinds_exports.ENUM_TYPE_DEFINITION]: kinds_exports.ENUM_TYPE_EXTENSION,
+  [kinds_exports.INPUT_OBJECT_TYPE_DEFINITION]: kinds_exports.INPUT_OBJECT_TYPE_EXTENSION
+};
+function typeToExtKind(type) {
+  if (isScalarType(type)) {
+    return kinds_exports.SCALAR_TYPE_EXTENSION;
+  }
+  if (isObjectType(type)) {
+    return kinds_exports.OBJECT_TYPE_EXTENSION;
+  }
+  if (isInterfaceType(type)) {
+    return kinds_exports.INTERFACE_TYPE_EXTENSION;
+  }
+  if (isUnionType(type)) {
+    return kinds_exports.UNION_TYPE_EXTENSION;
+  }
+  if (isEnumType(type)) {
+    return kinds_exports.ENUM_TYPE_EXTENSION;
+  }
+  if (isInputObjectType(type)) {
+    return kinds_exports.INPUT_OBJECT_TYPE_EXTENSION;
+  }
+  invariant(false, "Unexpected type: " + inspect(type));
+}
+function extensionKindToTypeName(kind) {
+  switch (kind) {
+    case kinds_exports.SCALAR_TYPE_EXTENSION:
+      return "scalar";
+    case kinds_exports.OBJECT_TYPE_EXTENSION:
+      return "object";
+    case kinds_exports.INTERFACE_TYPE_EXTENSION:
+      return "interface";
+    case kinds_exports.UNION_TYPE_EXTENSION:
+      return "union";
+    case kinds_exports.ENUM_TYPE_EXTENSION:
+      return "enum";
+    case kinds_exports.INPUT_OBJECT_TYPE_EXTENSION:
+      return "input object";
+    default:
+      invariant(false, "Unexpected kind: " + inspect(kind));
+  }
+}
+
+// node_modules/graphql/validation/rules/ProvidedRequiredArgumentsRule.mjs
+function ProvidedRequiredArgumentsRule(context) {
+  const requiredArgsByFragment = /* @__PURE__ */ new Map();
+  return {
+    ...ProvidedRequiredArgumentsOnDirectivesRule(context),
+    Field: {
+      leave(fieldNode) {
+        const fieldDef = context.getFieldDef();
+        if (!fieldDef || fieldDef.args.length === 0) {
+          return false;
+        }
+        const providedArgs = new Set(fieldNode.arguments?.map((arg) => arg.name.value));
+        for (const argDef of fieldDef.args) {
+          if (!providedArgs.has(argDef.name) && isRequiredArgument(argDef)) {
+            context.reportError(new GraphQLError(`Argument "${argDef}" of type "${argDef.type}" is required, but it was not provided.`, { nodes: fieldNode }));
+          }
+        }
+      }
+    },
+    FragmentSpread: {
+      leave(spreadNode) {
+        const fragmentSignature = context.getFragmentSignature();
+        if (!fragmentSignature) {
+          return false;
+        }
+        let requiredArgs = requiredArgsByFragment.get(fragmentSignature);
+        if (!requiredArgs) {
+          requiredArgs = [...fragmentSignature.variableDefinitions].filter(([, definition]) => isRequiredArgumentNode(definition));
+          requiredArgsByFragment.set(fragmentSignature, requiredArgs);
+        }
+        const providedArgs = new Set(spreadNode.arguments?.map((arg) => arg.name.value));
+        for (const [varName, variableDefinition] of requiredArgs) {
+          if (!providedArgs.has(varName)) {
+            const type = typeFromAST(context.getSchema(), variableDefinition.type);
+            const argTypeStr = inspect(type);
+            context.reportError(new GraphQLError(`Fragment "${spreadNode.name.value}" argument "${varName}" of type "${argTypeStr}" is required, but it was not provided.`, { nodes: spreadNode }));
+          }
+        }
+      }
+    }
+  };
+}
+function ProvidedRequiredArgumentsOnDirectivesRule(context) {
+  const requiredArgsMap = /* @__PURE__ */ new Map();
+  const schema = context.getSchema();
+  const definedDirectives = schema?.getDirectives() ?? specifiedDirectives;
+  for (const directive of definedDirectives) {
+    requiredArgsMap.set(directive.name, new Map(directive.args.filter(isRequiredArgument).map((arg) => [arg.name, arg])));
+  }
+  const astDefinitions = context.getDocument().definitions;
+  for (const def of astDefinitions) {
+    if (def.kind === kinds_exports.DIRECTIVE_DEFINITION) {
+      const argNodes = def.arguments ?? [];
+      requiredArgsMap.set(def.name.value, new Map(argNodes.filter(isRequiredArgumentNode).map((arg) => [arg.name.value, arg])));
+    }
+  }
+  return {
+    Directive: {
+      leave(directiveNode) {
+        const directiveName = directiveNode.name.value;
+        const requiredArgs = requiredArgsMap.get(directiveName);
+        if (requiredArgs != null) {
+          const argNodes = directiveNode.arguments ?? [];
+          const argNodeMap = new Set(argNodes.map((arg) => arg.name.value));
+          for (const [argName, argDef] of requiredArgs.entries()) {
+            if (!argNodeMap.has(argName)) {
+              const argType = isType(argDef.type) ? inspect(argDef.type) : print(argDef.type);
+              context.reportError(new GraphQLError(`Argument "@${directiveName}(${argName}:)" of type "${argType}" is required, but it was not provided.`, { nodes: directiveNode }));
+            }
+          }
+        }
+      }
+    }
+  };
+}
+function isRequiredArgumentNode(arg) {
+  return arg.type.kind === kinds_exports.NON_NULL_TYPE && arg.defaultValue == null;
+}
+
+// node_modules/graphql/validation/rules/ScalarLeafsRule.mjs
+function ScalarLeafsRule(context) {
+  return {
+    Field(node) {
+      const type = context.getType();
+      const selectionSet = node.selectionSet;
+      if (type) {
+        if (isLeafType(getNamedType(type))) {
+          if (selectionSet) {
+            const fieldName = node.name.value;
+            const typeStr = inspect(type);
+            context.reportError(new GraphQLError(`Field "${fieldName}" must not have a selection since type "${typeStr}" has no subfields.`, { nodes: selectionSet }));
+          }
+        } else if (!selectionSet) {
+          const fieldName = node.name.value;
+          const typeStr = inspect(type);
+          context.reportError(new GraphQLError(`Field "${fieldName}" of type "${typeStr}" must have a selection of subfields. Did you mean "${fieldName} { ... }"?`, { nodes: node }));
+        } else if (selectionSet.selections.length === 0 && !context.allowEmptySelectionSets) {
+          const fieldName = node.name.value;
+          const typeStr = inspect(type);
+          context.reportError(new GraphQLError(`Field "${fieldName}" of type "${typeStr}" must have at least one field selected.`, { nodes: node }));
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/utilities/coerceInputValue.mjs
+function coerceInputValue(inputValue, type) {
+  if (isNonNullType(type)) {
+    if (inputValue == null) {
+      return;
+    }
+    return coerceInputValue(inputValue, type.ofType);
+  }
+  if (inputValue == null) {
+    return null;
+  }
+  if (isListType(type)) {
+    if (!isIterableObject(inputValue)) {
+      const coercedItem = coerceInputValue(inputValue, type.ofType);
+      if (coercedItem === void 0) {
+        return;
+      }
+      return [coercedItem];
+    }
+    const coercedValue = [];
+    for (const itemValue of inputValue) {
+      const coercedItem = coerceInputValue(itemValue, type.ofType);
+      if (coercedItem === void 0) {
+        return;
+      }
+      coercedValue.push(coercedItem);
+    }
+    return coercedValue;
+  }
+  if (isInputObjectType(type)) {
+    if (!isObjectLike(inputValue) || Array.isArray(inputValue)) {
+      return;
+    }
+    const coercedValue = /* @__PURE__ */ Object.create(null);
+    const fieldDefs = type.getFields();
+    let definedFieldCount = 0;
+    for (const fieldName of Object.keys(inputValue)) {
+      if (inputValue[fieldName] === void 0) {
+        continue;
+      }
+      definedFieldCount++;
+      if (!Object.hasOwn(fieldDefs, fieldName)) {
+        return;
+      }
+    }
+    for (const field of Object.values(fieldDefs)) {
+      const fieldValue = inputValue[field.name];
+      if (fieldValue === void 0) {
+        if (isRequiredInputField(field)) {
+          return;
+        }
+        const coercedDefaultValue = coerceDefaultValue(field);
+        if (coercedDefaultValue !== void 0) {
+          coercedValue[field.name] = coercedDefaultValue;
+        }
+      } else {
+        const coercedField = coerceInputValue(fieldValue, field.type);
+        if (coercedField === void 0) {
+          return;
+        }
+        coercedValue[field.name] = coercedField;
+      }
+    }
+    if (type.isOneOf) {
+      const keys = Object.keys(coercedValue);
+      if (definedFieldCount !== 1 || keys.length !== 1) {
+        return;
+      }
+      const key = keys[0];
+      const value = coercedValue[key];
+      if (value === null) {
+        return;
+      }
+    }
+    return coercedValue;
+  }
+  const leafType = assertLeafType(type);
+  try {
+    return leafType.coerceInputValue(inputValue);
+  } catch (_error) {
+  }
+}
+function coerceInputLiteral(valueNode, type, variableValues, fragmentVariableValues) {
+  if (valueNode.kind === kinds_exports.VARIABLE) {
+    const coercedVariableValue = getCoercedVariableValue(valueNode, variableValues, fragmentVariableValues);
+    if (coercedVariableValue == null && isNonNullType(type)) {
+      return;
+    }
+    return coercedVariableValue;
+  }
+  if (isNonNullType(type)) {
+    if (valueNode.kind === kinds_exports.NULL) {
+      return;
+    }
+    return coerceInputLiteral(valueNode, type.ofType, variableValues, fragmentVariableValues);
+  }
+  if (valueNode.kind === kinds_exports.NULL) {
+    return null;
+  }
+  if (isListType(type)) {
+    if (valueNode.kind !== kinds_exports.LIST) {
+      const itemValue = coerceInputLiteral(valueNode, type.ofType, variableValues, fragmentVariableValues);
+      if (itemValue === void 0) {
+        return;
+      }
+      return [itemValue];
+    }
+    const coercedValue = [];
+    for (const itemNode of valueNode.values) {
+      let itemValue = coerceInputLiteral(itemNode, type.ofType, variableValues, fragmentVariableValues);
+      if (itemValue === void 0) {
+        if (itemNode.kind === kinds_exports.VARIABLE && getCoercedVariableValue(itemNode, variableValues, fragmentVariableValues) == null && !isNonNullType(type.ofType)) {
+          itemValue = null;
+        } else {
+          return;
+        }
+      }
+      coercedValue.push(itemValue);
+    }
+    return coercedValue;
+  }
+  if (isInputObjectType(type)) {
+    if (valueNode.kind !== kinds_exports.OBJECT) {
+      return;
+    }
+    const coercedValue = /* @__PURE__ */ Object.create(null);
+    const fieldDefs = type.getFields();
+    const hasUndefinedField = valueNode.fields.some((field) => !Object.hasOwn(fieldDefs, field.name.value));
+    if (hasUndefinedField) {
+      return;
+    }
+    const fieldNodes = new Map(valueNode.fields.map((field) => [field.name.value, field]));
+    for (const field of Object.values(fieldDefs)) {
+      const fieldNode = fieldNodes.get(field.name);
+      if (!fieldNode || fieldNode.value.kind === kinds_exports.VARIABLE && isMissingVariable(fieldNode.value, variableValues, fragmentVariableValues)) {
+        if (isRequiredInputField(field)) {
+          return;
+        }
+        const coercedDefaultValue = coerceDefaultValue(field);
+        if (coercedDefaultValue !== void 0) {
+          coercedValue[field.name] = coercedDefaultValue;
+        }
+      } else {
+        const fieldValue = coerceInputLiteral(fieldNode.value, field.type, variableValues, fragmentVariableValues);
+        if (fieldValue === void 0) {
+          return;
+        }
+        coercedValue[field.name] = fieldValue;
+      }
+    }
+    if (type.isOneOf) {
+      const coercedKeys = Object.keys(coercedValue);
+      if (fieldNodes.size !== 1 || coercedKeys.length !== 1) {
+        return;
+      }
+      for (const [fieldName, fieldNode] of fieldNodes) {
+        if (fieldNode.value.kind === kinds_exports.NULL || coercedValue[fieldName] === null) {
+          return;
+        }
+      }
+    }
+    return coercedValue;
+  }
+  const leafType = assertLeafType(type);
+  try {
+    return leafType.coerceInputLiteral ? leafType.coerceInputLiteral(replaceVariables(valueNode, variableValues, fragmentVariableValues)) : leafType.parseLiteral(valueNode, variableValues?.coerced);
+  } catch (_error) {
+  }
+}
+function getCoercedVariableValue(variableNode, variableValues, fragmentVariableValues) {
+  const varName = variableNode.name.value;
+  if (fragmentVariableValues?.sources[varName] !== void 0) {
+    return fragmentVariableValues.coerced[varName];
+  }
+  return variableValues?.coerced[varName];
+}
+function isMissingVariable(variableNode, variableValues, fragmentVariableValues) {
+  const varName = variableNode.name.value;
+  const scopedValues = fragmentVariableValues?.sources[varName] !== void 0 ? fragmentVariableValues.coerced : variableValues?.coerced;
+  return scopedValues?.[varName] === void 0;
+}
+function coerceDefaultValue(inputValue) {
+  let coercedDefaultValue = inputValue._memoizedCoercedDefaultValue;
+  if (coercedDefaultValue !== void 0) {
+    return coercedDefaultValue;
+  }
+  const defaultInput = inputValue.default;
+  if (defaultInput !== void 0) {
+    coercedDefaultValue = defaultInput.literal ? coerceInputLiteral(defaultInput.literal, inputValue.type) : coerceInputValue(defaultInput.value, inputValue.type);
+    if (!(coercedDefaultValue !== void 0))
+      invariant(false, `Expected value of type "${inputValue.type}" to be valid, found: ${inspect(defaultInput.literal ?? defaultInput.value)}.`);
+    inputValue._memoizedCoercedDefaultValue = coercedDefaultValue;
+    return coercedDefaultValue;
+  }
+  const defaultValue = inputValue.defaultValue;
+  if (defaultValue !== void 0) {
+    inputValue._memoizedCoercedDefaultValue = defaultValue;
+  }
+  return defaultValue;
+}
+
+// node_modules/graphql/execution/values.mjs
+function maybeUseDefaultValue(coercedValues, name, inputValue, onError, hideSuggestions) {
+  try {
+    const coercedDefaultValue = coerceDefaultValue(inputValue);
+    if (coercedDefaultValue !== void 0) {
+      coercedValues[name] = coercedDefaultValue;
+    }
+  } catch (error) {
+    const defaultInput = inputValue.default;
+    if (defaultInput === void 0) {
+      throw error;
+    }
+    let reportedValidationError = false;
+    validateDefaultInput(defaultInput, inputValue.type, (defaultError, path) => {
+      reportedValidationError = true;
+      onError(defaultError, path);
+    }, hideSuggestions);
+    if (!reportedValidationError) {
+      onError(ensureGraphQLError(error), []);
+    }
+  }
+}
+function getFragmentVariableValues(fragmentSpreadNode, fragmentSignatures, variableValues, fragmentVariableValues, hideSuggestions) {
+  const argumentNodes = fragmentSpreadNode.arguments ?? [];
+  const argNodeMap = new Map(argumentNodes.map((arg) => [arg.name.value, arg]));
+  const sources = /* @__PURE__ */ Object.create(null);
+  const coerced = /* @__PURE__ */ Object.create(null);
+  for (const [varName, varSignature] of Object.entries(fragmentSignatures)) {
+    const argumentNode = argNodeMap.get(varName);
+    if (argumentNode !== void 0) {
+      sources[varName] = fragmentVariableValues == null ? { signature: varSignature, value: argumentNode.value } : {
+        signature: varSignature,
+        value: argumentNode.value,
+        fragmentVariableValues
+      };
+    } else {
+      sources[varName] = {
+        signature: varSignature
+      };
+    }
+    coerceArgument(coerced, fragmentSpreadNode, varName, varSignature, argumentNode, variableValues, fragmentVariableValues, hideSuggestions);
+  }
+  return { sources, coerced };
+}
+function getArgumentValues(def, node, variableValues, fragmentVariableValues, hideSuggestions) {
+  const coercedValues = /* @__PURE__ */ Object.create(null);
+  if (def.args.length === 0) {
+    return coercedValues;
+  }
+  const argumentNodes = node.arguments ?? [];
+  const argNodeMap = new Map(argumentNodes.map((arg) => [arg.name.value, arg]));
+  for (const argDef of def.args) {
+    const name = argDef.name;
+    coerceArgument(coercedValues, node, name, argDef, argNodeMap.get(argDef.name), variableValues, fragmentVariableValues, hideSuggestions);
+  }
+  return coercedValues;
+}
+function coerceArgument(coercedValues, node, argName, argDef, argumentNode, variableValues, fragmentVariableValues, hideSuggestions) {
+  const argType = argDef.type;
+  const onArgDefaultValueError = (error, path) => {
+    throw new GraphQLError(`${printArgumentOrFragmentVariable(argDef, node)} has invalid default value${printPathArray(path)}: ${error.message}`, { nodes: node });
+  };
+  if (!argumentNode) {
+    if (isRequiredArgument(argDef)) {
+      throw new GraphQLError(`${printArgumentOrFragmentVariable(argDef, node)} of required type "${argType}" was not provided.`, { nodes: node });
+    }
+    maybeUseDefaultValue(coercedValues, argName, argDef, onArgDefaultValueError, hideSuggestions);
+    return;
+  }
+  const valueNode = argumentNode.value;
+  if (valueNode.kind === kinds_exports.VARIABLE) {
+    const variableName = valueNode.name.value;
+    const scopedVariableValues = fragmentVariableValues?.sources[variableName] ? fragmentVariableValues : variableValues;
+    if ((scopedVariableValues == null || !Object.hasOwn(scopedVariableValues.coerced, variableName)) && !isRequiredArgument(argDef)) {
+      maybeUseDefaultValue(coercedValues, argName, argDef, onArgDefaultValueError, hideSuggestions);
+      return;
+    }
+  }
+  const coercedValue = coerceInputLiteral(valueNode, argType, variableValues, fragmentVariableValues);
+  if (coercedValue === void 0) {
+    validateInputLiteral(valueNode, argType, (error, path) => {
+      error.message = `${printArgumentOrFragmentVariable(argDef, node)} has invalid value${printPathArray(path)}: ${error.message}`;
+      throw error;
+    }, variableValues, fragmentVariableValues, hideSuggestions);
+    invariant(false, "Invalid argument");
+  }
+  coercedValues[argName] = coercedValue;
+}
+function printArgumentOrFragmentVariable(argDef, node) {
+  return isArgument(argDef) ? `Argument "${argDef}"` : `Variable "$${argDef.name}" defined by fragment "${node.name.value}"`;
+}
+
+// node_modules/graphql/execution/collectFields.mjs
+function collectFields2(schema, fragments, variableValues, runtimeType, selectionSet, hideSuggestions, forbidSkipAndInclude = false, visit2 = visitSelectionSets) {
+  const groupedFieldSet = new AccumulatorMap();
+  const newDeferUsages = [];
+  const context = {
+    schema,
+    fragments,
+    variableValues,
+    runtimeType,
+    visitedFragmentNames: /* @__PURE__ */ new Map(),
+    hideSuggestions,
+    forbiddenDirectiveInstances: [],
+    forbidSkipAndInclude
+  };
+  visit2(context, selectionSet, groupedFieldSet, newDeferUsages);
+  return {
+    groupedFieldSet,
+    newDeferUsages,
+    forbiddenDirectiveInstances: context.forbiddenDirectiveInstances
+  };
+}
+function visitSelectionSets(context, selectionSet, groupedFieldSet, newDeferUsages, deferUsage, fragmentVariableValues, recurse = visitSelectionSets) {
+  const { schema, fragments, variableValues, runtimeType, visitedFragmentNames, hideSuggestions } = context;
+  for (const selection of selectionSet.selections) {
+    switch (selection.kind) {
+      case kinds_exports.FIELD: {
+        if (!shouldIncludeNode(context, selection, variableValues, fragmentVariableValues)) {
+          continue;
+        }
+        groupedFieldSet.add(getFieldEntryKey(selection), {
+          node: selection,
+          deferUsage,
+          fragmentVariableValues
+        });
+        break;
+      }
+      case kinds_exports.INLINE_FRAGMENT: {
+        if (!shouldIncludeNode(context, selection, variableValues, fragmentVariableValues) || !doesFragmentConditionMatch(schema, selection, runtimeType)) {
+          continue;
+        }
+        const newDeferUsage = getDeferUsage(variableValues, fragmentVariableValues, selection, deferUsage);
+        if (!newDeferUsage) {
+          recurse(context, selection.selectionSet, groupedFieldSet, newDeferUsages, deferUsage, fragmentVariableValues, recurse);
+        } else {
+          newDeferUsages.push(newDeferUsage);
+          recurse(context, selection.selectionSet, groupedFieldSet, newDeferUsages, newDeferUsage, fragmentVariableValues, recurse);
+        }
+        break;
+      }
+      case kinds_exports.FRAGMENT_SPREAD: {
+        const fragName = selection.name.value;
+        if (!shouldIncludeNode(context, selection, variableValues, fragmentVariableValues)) {
+          continue;
+        }
+        const fragment = fragments[fragName];
+        if (fragment == null || !doesFragmentConditionMatch(schema, fragment.definition, runtimeType)) {
+          continue;
+        }
+        const newDeferUsage = getDeferUsage(variableValues, fragmentVariableValues, selection, deferUsage);
+        const maybeNewDeferUsage = newDeferUsage ?? deferUsage;
+        let visitedDeferSet = visitedFragmentNames.get(fragName);
+        if (!visitedDeferSet) {
+          visitedDeferSet = /* @__PURE__ */ new Set();
+          visitedFragmentNames.set(fragName, visitedDeferSet);
+        }
+        if (visitedDeferSet.has(null) || maybeNewDeferUsage && visitedDeferSet.has(maybeNewDeferUsage.directiveNode)) {
+          continue;
+        }
+        if (newDeferUsage) {
+          newDeferUsages.push(newDeferUsage);
+        }
+        visitedDeferSet.add(maybeNewDeferUsage?.directiveNode ?? null);
+        const fragmentVariableSignatures = fragment.variableSignatures;
+        let newFragmentVariableValues;
+        if (fragmentVariableSignatures) {
+          newFragmentVariableValues = getFragmentVariableValues(selection, fragmentVariableSignatures, variableValues, fragmentVariableValues, hideSuggestions);
+        }
+        recurse(context, fragment.definition.selectionSet, groupedFieldSet, newDeferUsages, maybeNewDeferUsage, newFragmentVariableValues, recurse);
+        break;
+      }
+    }
+  }
+}
+function getDeferUsage(variableValues, fragmentVariableValues, node, parentDeferUsage) {
+  const directiveNode = node.directives?.find((directive) => directive.name.value === GraphQLDeferDirective.name);
+  if (!directiveNode) {
+    return;
+  }
+  const defer = getArgumentValues(GraphQLDeferDirective, directiveNode, variableValues, fragmentVariableValues);
+  if (defer.if === false) {
+    return;
+  }
+  return {
+    label: typeof defer.label === "string" ? defer.label : void 0,
+    directiveNode,
+    parentDeferUsage
+  };
+}
+function shouldIncludeNode(context, node, variableValues, fragmentVariableValues) {
+  const skipDirectiveNode = node.directives?.find((directive) => directive.name.value === GraphQLSkipDirective.name);
+  if (skipDirectiveNode && context.forbidSkipAndInclude) {
+    context.forbiddenDirectiveInstances.push(skipDirectiveNode);
+    return false;
+  }
+  const skip = skipDirectiveNode ? getArgumentValues(GraphQLSkipDirective, skipDirectiveNode, variableValues, fragmentVariableValues, context.hideSuggestions) : void 0;
+  if (skip?.if === true) {
+    return false;
+  }
+  const includeDirectiveNode = node.directives?.find((directive) => directive.name.value === GraphQLIncludeDirective.name);
+  if (includeDirectiveNode && context.forbidSkipAndInclude) {
+    context.forbiddenDirectiveInstances.push(includeDirectiveNode);
+    return false;
+  }
+  const include = includeDirectiveNode ? getArgumentValues(GraphQLIncludeDirective, includeDirectiveNode, variableValues, fragmentVariableValues, context.hideSuggestions) : void 0;
+  if (include?.if === false) {
+    return false;
+  }
+  return true;
+}
+function doesFragmentConditionMatch(schema, fragment, type) {
+  const typeConditionNode = fragment.typeCondition;
+  if (!typeConditionNode) {
+    return true;
+  }
+  const conditionalType = typeFromAST(schema, typeConditionNode);
+  if (conditionalType === type) {
+    return true;
+  }
+  if (isAbstractType(conditionalType)) {
+    return schema.isSubType(conditionalType, type);
+  }
+  return false;
+}
+function getFieldEntryKey(node) {
+  return node.alias ? node.alias.value : node.name.value;
+}
+
+// node_modules/graphql/validation/rules/SingleFieldSubscriptionsRule.mjs
+function toNodes(fieldDetailsList) {
+  return fieldDetailsList.map((fieldDetails) => fieldDetails.node);
+}
+function SingleFieldSubscriptionsRule(context) {
+  let fragments;
+  const visitSelectionSets2 = (visitContext, selectionSet, groupedFieldSet, newDeferUsages, ...[deferUsage, fragmentVariableValues]) => {
+    context.spendFragmentWork(selectionSet.selections.length);
+    for (const selection of selectionSet.selections) {
+      const directives = selection.directives;
+      if (directives !== void 0) {
+        context.spendFragmentWork(directives.length);
+        const defer = directives.find((directive) => directive.name.value === GraphQLDeferDirective.name);
+        context.spendFragmentWork(defer?.arguments?.length ?? 0);
+      }
+    }
+    visitSelectionSets(visitContext, selectionSet, groupedFieldSet, newDeferUsages, deferUsage, fragmentVariableValues, visitSelectionSets2);
+  };
+  return {
+    OperationDefinition(node) {
+      if (node.operation === "subscription") {
+        const schema = context.getSchema();
+        const subscriptionType = schema.getSubscriptionType();
+        if (subscriptionType) {
+          const operationName = node.name ? node.name.value : null;
+          const variableValues = {
+            sources: /* @__PURE__ */ Object.create(null),
+            coerced: /* @__PURE__ */ Object.create(null)
+          };
+          if (!fragments) {
+            fragments = /* @__PURE__ */ Object.create(null);
+            for (const definition of context.getDocument().definitions) {
+              if (definition.kind === kinds_exports.FRAGMENT_DEFINITION) {
+                fragments[definition.name.value] = { definition };
+              }
+            }
+          }
+          const { groupedFieldSet, forbiddenDirectiveInstances } = collectFields2(schema, fragments, variableValues, subscriptionType, node.selectionSet, context.hideSuggestions, true, visitSelectionSets2);
+          if (forbiddenDirectiveInstances.length > 0) {
+            context.reportError(new GraphQLError(operationName != null ? `Subscription "${operationName}" must not use \`@skip\` or \`@include\` directives in the top level selection.` : "Anonymous Subscription must not use `@skip` or `@include` directives in the top level selection.", { nodes: forbiddenDirectiveInstances }));
+            return;
+          }
+          if (groupedFieldSet.size === 0) {
+            context.reportError(new GraphQLError(operationName != null ? `Subscription "${operationName}" must select one top level field.` : "Anonymous Subscription must select one top level field.", { nodes: node.selectionSet }));
+          } else if (groupedFieldSet.size > 1) {
+            const fieldDetailsLists = [...groupedFieldSet.values()];
+            const extraFieldDetailsLists = fieldDetailsLists.slice(1);
+            const extraFieldSelections = extraFieldDetailsLists.flatMap((fieldDetailsList) => toNodes(fieldDetailsList));
+            context.reportError(new GraphQLError(operationName != null ? `Subscription "${operationName}" must select only one top level field.` : "Anonymous Subscription must select only one top level field.", { nodes: extraFieldSelections }));
+          }
+          for (const fieldDetailsList of groupedFieldSet.values()) {
+            const fieldName = toNodes(fieldDetailsList)[0].name.value;
+            if (fieldName.startsWith("__")) {
+              context.reportError(new GraphQLError(operationName != null ? `Subscription "${operationName}" must not select an introspection top level field.` : "Anonymous Subscription must not select an introspection top level field.", { nodes: toNodes(fieldDetailsList) }));
+            }
+          }
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/StreamDirectiveOnListFieldRule.mjs
+function StreamDirectiveOnListFieldRule(context) {
+  return {
+    Directive(node) {
+      const fieldDef = context.getFieldDef();
+      const parentType = context.getParentType();
+      if (fieldDef && parentType && node.name.value === GraphQLStreamDirective.name && !(isListType(fieldDef.type) || isWrappingType(fieldDef.type) && isListType(fieldDef.type.ofType))) {
+        context.reportError(new GraphQLError(`Directive "@stream" cannot be used on non-list field "${parentType}.${fieldDef.name}".`, { nodes: node }));
+      }
+    }
+  };
+}
+
+// node_modules/graphql/jsutils/groupBy.mjs
+function groupBy(list, keyFn) {
+  const result = new AccumulatorMap();
+  for (const item of list) {
+    result.add(keyFn(item), item);
+  }
+  return result;
+}
+
+// node_modules/graphql/validation/rules/UniqueArgumentDefinitionNamesRule.mjs
+function UniqueArgumentDefinitionNamesRule(context) {
+  return {
+    DirectiveDefinition(directiveNode) {
+      const argumentNodes = directiveNode.arguments ?? [];
+      return checkArgUniqueness(`@${directiveNode.name.value}`, argumentNodes);
+    },
+    InterfaceTypeDefinition: checkArgUniquenessPerField,
+    InterfaceTypeExtension: checkArgUniquenessPerField,
+    ObjectTypeDefinition: checkArgUniquenessPerField,
+    ObjectTypeExtension: checkArgUniquenessPerField
+  };
+  function checkArgUniquenessPerField(typeNode) {
+    const typeName = typeNode.name.value;
+    const fieldNodes = typeNode.fields ?? [];
+    for (const fieldDef of fieldNodes) {
+      const fieldName = fieldDef.name.value;
+      const argumentNodes = fieldDef.arguments ?? [];
+      checkArgUniqueness(`${typeName}.${fieldName}`, argumentNodes);
+    }
+    return false;
+  }
+  function checkArgUniqueness(parentName, argumentNodes) {
+    const seenArgs = groupBy(argumentNodes, (arg) => arg.name.value);
+    for (const [argName, argNodes] of seenArgs) {
+      if (argNodes.length > 1) {
+        context.reportError(new GraphQLError(`Argument "${parentName}(${argName}:)" can only be defined once.`, { nodes: argNodes.map((node) => node.name) }));
+      }
+    }
+    return false;
+  }
+}
+
+// node_modules/graphql/validation/rules/UniqueArgumentNamesRule.mjs
+function UniqueArgumentNamesRule(context) {
+  return {
+    Field: checkArgUniqueness,
+    Directive: checkArgUniqueness
+  };
+  function checkArgUniqueness(parentNode) {
+    const argumentNodes = parentNode.arguments ?? [];
+    const seenArgs = groupBy(argumentNodes, (arg) => arg.name.value);
+    for (const [argName, argNodes] of seenArgs) {
+      if (argNodes.length > 1) {
+        context.reportError(new GraphQLError(`There can be only one argument named "${argName}".`, { nodes: argNodes.map((node) => node.name) }));
+      }
+    }
+  }
+}
+
+// node_modules/graphql/validation/rules/UniqueDirectiveNamesRule.mjs
+function UniqueDirectiveNamesRule(context) {
+  const knownDirectiveNames = /* @__PURE__ */ new Map();
+  const schema = context.getSchema();
+  return {
+    DirectiveDefinition(node) {
+      const directiveName = node.name.value;
+      if (schema?.getDirective(directiveName)) {
+        context.reportError(new GraphQLError(`Directive "@${directiveName}" already exists in the schema. It cannot be redefined.`, { nodes: node.name }));
+        return;
+      }
+      const knownName = knownDirectiveNames.get(directiveName);
+      if (knownName) {
+        context.reportError(new GraphQLError(`There can be only one directive named "@${directiveName}".`, { nodes: [knownName, node.name] }));
+      } else {
+        knownDirectiveNames.set(directiveName, node.name);
+      }
+      return false;
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/UniqueDirectivesPerLocationRule.mjs
+function UniqueDirectivesPerLocationRule(context) {
+  const uniqueDirectiveMap = /* @__PURE__ */ new Map();
+  const schema = context.getSchema();
+  const definedDirectives = schema ? schema.getDirectives() : specifiedDirectives;
+  for (const directive of definedDirectives) {
+    uniqueDirectiveMap.set(directive.name, !directive.isRepeatable);
+  }
+  const astDefinitions = context.getDocument().definitions;
+  for (const def of astDefinitions) {
+    if (def.kind === kinds_exports.DIRECTIVE_DEFINITION) {
+      uniqueDirectiveMap.set(def.name.value, !def.repeatable);
+    }
+  }
+  const schemaDirectives = /* @__PURE__ */ new Map();
+  const typeDirectivesMap = /* @__PURE__ */ new Map();
+  const directiveDirectivesMap = /* @__PURE__ */ new Map();
+  return {
+    enter(node) {
+      if (!("directives" in node) || !node.directives) {
+        return;
+      }
+      let seenDirectives;
+      if (node.kind === kinds_exports.SCHEMA_DEFINITION || node.kind === kinds_exports.SCHEMA_EXTENSION) {
+        seenDirectives = schemaDirectives;
+      } else if (isTypeDefinitionNode(node) || isTypeExtensionNode(node)) {
+        const typeName = node.name.value;
+        seenDirectives = typeDirectivesMap.get(typeName);
+        if (seenDirectives === void 0) {
+          seenDirectives = /* @__PURE__ */ new Map();
+          typeDirectivesMap.set(typeName, seenDirectives);
+        }
+      } else if (node.kind === kinds_exports.DIRECTIVE_DEFINITION || node.kind === kinds_exports.DIRECTIVE_EXTENSION) {
+        const directiveName = node.name.value;
+        seenDirectives = directiveDirectivesMap.get(directiveName);
+        if (seenDirectives === void 0) {
+          seenDirectives = /* @__PURE__ */ new Map();
+          directiveDirectivesMap.set(directiveName, seenDirectives);
+        }
+      } else {
+        seenDirectives = /* @__PURE__ */ new Map();
+      }
+      for (const directive of node.directives) {
+        const directiveName = directive.name.value;
+        if (uniqueDirectiveMap.get(directiveName) === true) {
+          const seenDirective = seenDirectives.get(directiveName);
+          if (seenDirective != null) {
+            context.reportError(new GraphQLError(`The directive "@${directiveName}" can only be used once at this location.`, { nodes: [seenDirective, directive] }));
+          } else {
+            seenDirectives.set(directiveName, directive);
+          }
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/UniqueEnumValueNamesRule.mjs
+function UniqueEnumValueNamesRule(context) {
+  const schema = context.getSchema();
+  const existingTypeMap = schema ? schema.getTypeMap() : /* @__PURE__ */ Object.create(null);
+  const knownValueNames = /* @__PURE__ */ new Map();
+  return {
+    EnumTypeDefinition: checkValueUniqueness,
+    EnumTypeExtension: checkValueUniqueness
+  };
+  function checkValueUniqueness(node) {
+    const typeName = node.name.value;
+    let valueNames = knownValueNames.get(typeName);
+    if (valueNames == null) {
+      valueNames = /* @__PURE__ */ new Map();
+      knownValueNames.set(typeName, valueNames);
+    }
+    const valueNodes = node.values ?? [];
+    for (const valueDef of valueNodes) {
+      const valueName = valueDef.name.value;
+      const existingType = existingTypeMap[typeName];
+      if (isEnumType(existingType) && existingType.getValue(valueName)) {
+        context.reportError(new GraphQLError(`Enum value "${typeName}.${valueName}" already exists in the schema. It cannot also be defined in this type extension.`, { nodes: valueDef.name }));
+        continue;
+      }
+      const knownValueName = valueNames.get(valueName);
+      if (knownValueName != null) {
+        context.reportError(new GraphQLError(`Enum value "${typeName}.${valueName}" can only be defined once.`, { nodes: [knownValueName, valueDef.name] }));
+      } else {
+        valueNames.set(valueName, valueDef.name);
+      }
+    }
+    return false;
+  }
+}
+
+// node_modules/graphql/validation/rules/UniqueFieldDefinitionNamesRule.mjs
+function UniqueFieldDefinitionNamesRule(context) {
+  const schema = context.getSchema();
+  const existingTypeMap = schema ? schema.getTypeMap() : /* @__PURE__ */ Object.create(null);
+  const knownFieldNames = /* @__PURE__ */ new Map();
+  return {
+    InputObjectTypeDefinition: checkFieldUniqueness,
+    InputObjectTypeExtension: checkFieldUniqueness,
+    InterfaceTypeDefinition: checkFieldUniqueness,
+    InterfaceTypeExtension: checkFieldUniqueness,
+    ObjectTypeDefinition: checkFieldUniqueness,
+    ObjectTypeExtension: checkFieldUniqueness
+  };
+  function checkFieldUniqueness(node) {
+    const typeName = node.name.value;
+    let fieldNames = knownFieldNames.get(typeName);
+    if (fieldNames == null) {
+      fieldNames = /* @__PURE__ */ new Map();
+      knownFieldNames.set(typeName, fieldNames);
+    }
+    const fieldNodes = node.fields ?? [];
+    for (const fieldDef of fieldNodes) {
+      const fieldName = fieldDef.name.value;
+      if (hasField(existingTypeMap[typeName], fieldName)) {
+        context.reportError(new GraphQLError(`Field "${typeName}.${fieldName}" already exists in the schema. It cannot also be defined in this type extension.`, { nodes: fieldDef.name }));
+        continue;
+      }
+      const knownFieldName = fieldNames.get(fieldName);
+      if (knownFieldName != null) {
+        context.reportError(new GraphQLError(`Field "${typeName}.${fieldName}" can only be defined once.`, { nodes: [knownFieldName, fieldDef.name] }));
+      } else {
+        fieldNames.set(fieldName, fieldDef.name);
+      }
+    }
+    return false;
+  }
+}
+function hasField(type, fieldName) {
+  if (isObjectType(type) || isInterfaceType(type) || isInputObjectType(type)) {
+    return type.getFields()[fieldName] != null;
+  }
+  return false;
+}
+
+// node_modules/graphql/validation/rules/UniqueFragmentNamesRule.mjs
+function UniqueFragmentNamesRule(context) {
+  const knownFragmentNames = /* @__PURE__ */ new Map();
+  return {
+    OperationDefinition: () => false,
+    FragmentDefinition(node) {
+      const fragmentName = node.name.value;
+      const knownFragmentName = knownFragmentNames.get(fragmentName);
+      if (knownFragmentName != null) {
+        context.reportError(new GraphQLError(`There can be only one fragment named "${fragmentName}".`, { nodes: [knownFragmentName, node.name] }));
+      } else {
+        knownFragmentNames.set(fragmentName, node.name);
+      }
+      return false;
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/UniqueInputFieldNamesRule.mjs
+function UniqueInputFieldNamesRule(context) {
+  const knownNameStack = [];
+  let knownNames = /* @__PURE__ */ new Map();
+  return {
+    ObjectValue: {
+      enter() {
+        knownNameStack.push(knownNames);
+        knownNames = /* @__PURE__ */ new Map();
+      },
+      leave() {
+        const prevKnownNames = knownNameStack.pop();
+        if (!(prevKnownNames != null))
+          invariant(false);
+        knownNames = prevKnownNames;
+      }
+    },
+    ObjectField(node) {
+      const fieldName = node.name.value;
+      const knownName = knownNames.get(fieldName);
+      if (knownName != null) {
+        context.reportError(new GraphQLError(`There can be only one input field named "${fieldName}".`, { nodes: [knownName, node.name] }));
+      } else {
+        knownNames.set(fieldName, node.name);
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/UniqueOperationNamesRule.mjs
+function UniqueOperationNamesRule(context) {
+  const knownOperationNames = /* @__PURE__ */ new Map();
+  return {
+    OperationDefinition(node) {
+      const operationName = node.name;
+      if (operationName != null) {
+        const knownOperationName = knownOperationNames.get(operationName.value);
+        if (knownOperationName != null) {
+          context.reportError(new GraphQLError(`There can be only one operation named "${operationName.value}".`, { nodes: [knownOperationName, operationName] }));
+        } else {
+          knownOperationNames.set(operationName.value, operationName);
+        }
+      }
+      return false;
+    },
+    FragmentDefinition: () => false
+  };
+}
+
+// node_modules/graphql/validation/rules/UniqueOperationTypesRule.mjs
+function UniqueOperationTypesRule(context) {
+  const schema = context.getSchema();
+  const definedOperationTypes = /* @__PURE__ */ new Map();
+  const existingOperationTypes = schema ? {
+    query: schema.getQueryType(),
+    mutation: schema.getMutationType(),
+    subscription: schema.getSubscriptionType()
+  } : {};
+  return {
+    SchemaDefinition: checkOperationTypes,
+    SchemaExtension: checkOperationTypes
+  };
+  function checkOperationTypes(node) {
+    const operationTypesNodes = node.operationTypes ?? [];
+    for (const operationType of operationTypesNodes) {
+      const operation = operationType.operation;
+      const alreadyDefinedOperationType = definedOperationTypes.get(operation);
+      if (existingOperationTypes[operation]) {
+        context.reportError(new GraphQLError(`Type for ${operation} already defined in the schema. It cannot be redefined.`, { nodes: operationType }));
+      } else if (alreadyDefinedOperationType) {
+        context.reportError(new GraphQLError(`There can be only one ${operation} type in schema.`, { nodes: [alreadyDefinedOperationType, operationType] }));
+      } else {
+        definedOperationTypes.set(operation, operationType);
+      }
+    }
+    return false;
+  }
+}
+
+// node_modules/graphql/validation/rules/UniqueTypeNamesRule.mjs
+function UniqueTypeNamesRule(context) {
+  const knownTypeNames = /* @__PURE__ */ new Map();
+  const schema = context.getSchema();
+  return {
+    ScalarTypeDefinition: checkTypeName,
+    ObjectTypeDefinition: checkTypeName,
+    InterfaceTypeDefinition: checkTypeName,
+    UnionTypeDefinition: checkTypeName,
+    EnumTypeDefinition: checkTypeName,
+    InputObjectTypeDefinition: checkTypeName
+  };
+  function checkTypeName(node) {
+    const typeName = node.name.value;
+    if (schema?.getType(typeName)) {
+      context.reportError(new GraphQLError(`Type "${typeName}" already exists in the schema. It cannot also be defined in this type definition.`, { nodes: node.name }));
+      return;
+    }
+    const knownNameNode = knownTypeNames.get(typeName);
+    if (knownNameNode != null) {
+      context.reportError(new GraphQLError(`There can be only one type named "${typeName}".`, {
+        nodes: [knownNameNode, node.name]
+      }));
+    } else {
+      knownTypeNames.set(typeName, node.name);
+    }
+    return false;
+  }
+}
+
+// node_modules/graphql/validation/rules/UniqueVariableNamesRule.mjs
+function UniqueVariableNamesRule(context) {
+  return {
+    OperationDefinition(operationNode) {
+      const variableDefinitions = operationNode.variableDefinitions ?? [];
+      const seenVariableDefinitions = groupBy(variableDefinitions, (node) => node.variable.name.value);
+      for (const [variableName, variableNodes] of seenVariableDefinitions) {
+        if (variableNodes.length > 1) {
+          context.reportError(new GraphQLError(`There can be only one variable named "$${variableName}".`, { nodes: variableNodes.map((node) => node.variable.name) }));
+        }
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/ValuesOfCorrectTypeRule.mjs
+function ValuesOfCorrectTypeRule(context) {
+  return {
+    NullValue: (node) => isValidValueNode(context, node, context.getInputType()),
+    ListValue: (node) => isValidValueNode(context, node, context.getParentInputType()),
+    ObjectValue: (node) => isValidValueNode(context, node, context.getInputType()),
+    EnumValue: (node) => isValidValueNode(context, node, context.getInputType()),
+    IntValue: (node) => isValidValueNode(context, node, context.getInputType()),
+    FloatValue: (node) => isValidValueNode(context, node, context.getInputType()),
+    StringValue: (node) => isValidValueNode(context, node, context.getInputType()),
+    BooleanValue: (node) => isValidValueNode(context, node, context.getInputType())
+  };
+}
+function isValidValueNode(context, node, inputType) {
+  if (inputType) {
+    validateInputLiteral(node, inputType, (error) => {
+      context.reportError(error);
+    }, void 0, void 0, context.hideSuggestions);
+  }
+  return false;
+}
+
+// node_modules/graphql/validation/rules/VariablesAreInputTypesRule.mjs
+function VariablesAreInputTypesRule(context) {
+  return {
+    VariableDefinition(node) {
+      const type = typeFromAST(context.getSchema(), node.type);
+      if (type !== void 0 && !isInputType(type)) {
+        const variableName = node.variable.name.value;
+        const typeName = print(node.type);
+        context.reportError(new GraphQLError(`Variable "$${variableName}" cannot be non-input type "${typeName}".`, { nodes: node.type }));
+      }
+    }
+  };
+}
+
+// node_modules/graphql/validation/rules/VariablesInAllowedPositionRule.mjs
+function VariablesInAllowedPositionRule(context) {
+  let varDefMap;
+  return {
+    OperationDefinition: {
+      enter(operation) {
+        varDefMap = /* @__PURE__ */ new Map();
+        if (operation.variableDefinitions) {
+          for (const varDef of operation.variableDefinitions) {
+            varDefMap.set(varDef.variable.name.value, varDef);
+          }
+        }
+      },
+      leave(operation) {
+        const usages = context.getRecursiveVariableUsages(operation);
+        for (const { node, type, parentType, defaultValue, fragmentVariableDefinition } of usages) {
+          const varName = node.name.value;
+          let varDef = fragmentVariableDefinition;
+          varDef ??= varDefMap.get(varName);
+          if (varDef && type) {
+            const schema = context.getSchema();
+            const varType = typeFromAST(schema, varDef.type);
+            if (varType && !allowedVariableUsage(schema, varType, varDef.defaultValue, type, defaultValue)) {
+              context.reportError(new GraphQLError(`Variable "$${varName}" of type "${varType}" used in position expecting type "${type}".`, { nodes: [varDef, node] }));
+            }
+            if (isInputObjectType(parentType) && parentType.isOneOf && isNullableType(varType)) {
+              context.reportError(new GraphQLError(`Variable "$${varName}" is of type "${varType}" but must be non-nullable to be used for OneOf Input Object "${parentType}".`, { nodes: [varDef, node] }));
+            }
+          }
+        }
+      }
+    }
+  };
+}
+function allowedVariableUsage(schema, varType, varDefaultValue, locationType, locationDefaultValue) {
+  if (isNonNullType(locationType) && !isNonNullType(varType)) {
+    const hasNonNullVariableDefaultValue = varDefaultValue != null && varDefaultValue.kind !== kinds_exports.NULL;
+    const hasLocationDefaultValue = locationDefaultValue !== void 0;
+    if (!hasNonNullVariableDefaultValue && !hasLocationDefaultValue) {
+      return false;
+    }
+    const nullableLocationType = locationType.ofType;
+    return isTypeSubTypeOf(schema, varType, nullableLocationType);
+  }
+  return isTypeSubTypeOf(schema, varType, locationType);
+}
+
+// node_modules/graphql/validation/specifiedRules.mjs
+var recommendedRules = Object.freeze([
+  MaxIntrospectionDepthRule
+]);
+var specifiedRules = Object.freeze([
+  ExecutableDefinitionsRule,
+  KnownOperationTypesRule,
+  UniqueOperationNamesRule,
+  LoneAnonymousOperationRule,
+  SingleFieldSubscriptionsRule,
+  KnownTypeNamesRule,
+  FragmentsOnCompositeTypesRule,
+  VariablesAreInputTypesRule,
+  ScalarLeafsRule,
+  FieldsOnCorrectTypeRule,
+  UniqueFragmentNamesRule,
+  KnownFragmentNamesRule,
+  NoUnusedFragmentsRule,
+  PossibleFragmentSpreadsRule,
+  NoFragmentCyclesRule,
+  UniqueVariableNamesRule,
+  NoUndefinedVariablesRule,
+  NoUnusedVariablesRule,
+  KnownDirectivesRule,
+  UniqueDirectivesPerLocationRule,
+  DeferStreamDirectiveOnRootFieldRule,
+  DeferStreamDirectiveOnValidOperationsRule,
+  DeferStreamDirectiveLabelRule,
+  StreamDirectiveOnListFieldRule,
+  KnownArgumentNamesRule,
+  UniqueArgumentNamesRule,
+  ValuesOfCorrectTypeRule,
+  ProvidedRequiredArgumentsRule,
+  VariablesInAllowedPositionRule,
+  OverlappingFieldsCanBeMergedRule,
+  UniqueInputFieldNamesRule,
+  ...recommendedRules
+]);
+var specifiedSDLRules = Object.freeze([
+  LoneSchemaDefinitionRule,
+  UniqueOperationTypesRule,
+  UniqueTypeNamesRule,
+  UniqueEnumValueNamesRule,
+  UniqueFieldDefinitionNamesRule,
+  UniqueArgumentDefinitionNamesRule,
+  UniqueDirectiveNamesRule,
+  KnownTypeNamesRule,
+  KnownDirectivesRule,
+  UniqueDirectivesPerLocationRule,
+  PossibleTypeExtensionsRule,
+  KnownArgumentNamesOnDirectivesRule,
+  UniqueArgumentNamesRule,
+  UniqueInputFieldNamesRule,
+  ProvidedRequiredArgumentsOnDirectivesRule
+]);
+
+// node_modules/graphql/jsutils/SetMap.mjs
+var SetMap = class {
+  constructor() {
+    this._entries = /* @__PURE__ */ new Map();
+    this._memberIds = /* @__PURE__ */ new Map();
+    this._nextMemberId = 0;
+  }
+  get size() {
+    return this._entries.size;
+  }
+  get(members) {
+    return this._entries.get(this._key(members))?.value;
+  }
+  getOrInsert(members, value) {
+    const key = this._key(members);
+    const entry = this._entries.get(key);
+    if (entry !== void 0) {
+      return entry.value;
+    }
+    this._entries.set(key, { members, value });
+    return value;
+  }
+  getOrInsertComputed(members, computeValue) {
+    const entry = this._entries.get(this._key(members));
+    if (entry !== void 0) {
+      return entry.value;
+    }
+    const value = computeValue(members);
+    this.set(members, value);
+    return value;
+  }
+  has(members) {
+    return this._entries.has(this._key(members));
+  }
+  set(members, value) {
+    const key = this._key(members);
+    const entry = this._entries.get(key);
+    if (entry !== void 0) {
+      entry.value = value;
+      return this;
+    }
+    this._entries.set(key, { members, value });
+    return this;
+  }
+  *keys() {
+    for (const entry of this._entries.values()) {
+      yield entry.members;
+    }
+  }
+  *values() {
+    for (const entry of this._entries.values()) {
+      yield entry.value;
+    }
+  }
+  *entries() {
+    for (const entry of this._entries.values()) {
+      yield [entry.members, entry.value];
+    }
+  }
+  [Symbol.iterator]() {
+    return this.entries();
+  }
+  _key(members) {
+    const ids = [];
+    for (const member of members) {
+      let id = this._memberIds.get(member);
+      if (id === void 0) {
+        id = this._nextMemberId++;
+        this._memberIds.set(member, id);
+      }
+      ids.push(id);
+    }
+    ids.sort((id1, id2) => id1 - id2);
+    return ids.join(",");
+  }
+};
+
+// node_modules/graphql/validation/ValidationContext.mjs
+var ASTValidationContext = class {
+  constructor(ast, onError) {
+    this._remainingFragmentWork = 5e4;
+    this._ast = ast;
+    this._fragments = void 0;
+    this._fragmentSpreads = /* @__PURE__ */ new Map();
+    this._recursivelyReferencedFragments = new SetMap();
+    this._onError = onError;
+  }
+  get [Symbol.toStringTag]() {
+    return "ASTValidationContext";
+  }
+  reportError(error) {
+    this._onError(error);
+  }
+  getDocument() {
+    return this._ast;
+  }
+  getFragment(name) {
+    let fragments;
+    if (this._fragments) {
+      fragments = this._fragments;
+    } else {
+      fragments = /* @__PURE__ */ Object.create(null);
+      for (const defNode of this.getDocument().definitions) {
+        if (defNode.kind === kinds_exports.FRAGMENT_DEFINITION) {
+          fragments[defNode.name.value] = defNode;
+        }
+      }
+      this._fragments = fragments;
+    }
+    return fragments[name];
+  }
+  getFragmentSpreads(node) {
+    let spreads = this._fragmentSpreads.get(node);
+    if (!spreads) {
+      spreads = [];
+      const setsToVisit = [node];
+      let set;
+      while (set = setsToVisit.pop()) {
+        for (const selection of set.selections) {
+          if (selection.kind === kinds_exports.FRAGMENT_SPREAD) {
+            spreads.push(selection);
+          } else if (selection.selectionSet) {
+            setsToVisit.push(selection.selectionSet);
+          }
+        }
+      }
+      this._fragmentSpreads.set(node, spreads);
+    }
+    return spreads;
+  }
+  getRecursivelyReferencedFragments(operation) {
+    return this.getRecursivelyReferencedFragmentsForOperations([operation]);
+  }
+  getRecursivelyReferencedFragmentsForOperations(operations) {
+    const fragmentNames = new Set(operations.flatMap(({ selectionSet }) => this.getFragmentSpreads(selectionSet).map(({ name }) => name.value)));
+    let fragments = this._recursivelyReferencedFragments.get(fragmentNames);
+    if (!fragments) {
+      fragments = [];
+      this.spendFragmentWork(fragmentNames.size);
+      const collectedNames = new Set(fragmentNames);
+      for (const fragName of collectedNames) {
+        const fragment = this.getFragment(fragName);
+        if (fragment) {
+          fragments.push(fragment);
+          const spreads = this.getFragmentSpreads(fragment.selectionSet);
+          this.spendFragmentWork(spreads.length);
+          for (const spread of spreads) {
+            collectedNames.add(spread.name.value);
+          }
+        }
+      }
+      this._recursivelyReferencedFragments.set(fragmentNames, fragments);
+    }
+    return fragments;
+  }
+  spendFragmentWork(cost) {
+    this._remainingFragmentWork -= cost;
+    if (this._remainingFragmentWork < 0) {
+      throw validationAbortedError;
+    }
+  }
+};
+var ValidationContext = class extends ASTValidationContext {
+  constructor(schema, ast, typeInfo, onError, hideSuggestionsOrOptions) {
+    const options = typeof hideSuggestionsOrOptions === "boolean" ? { hideSuggestions: hideSuggestionsOrOptions } : hideSuggestionsOrOptions ?? {};
+    const { hideSuggestions, allowEmptySelectionSets } = options;
+    super(ast, onError);
+    this._schema = schema;
+    this._typeInfo = typeInfo;
+    this._variableUsages = /* @__PURE__ */ new Map();
+    this._recursiveVariableUsages = /* @__PURE__ */ new Map();
+    this._hideSuggestions = hideSuggestions ?? false;
+    this._allowEmptySelectionSets = allowEmptySelectionSets ?? true;
+  }
+  get [Symbol.toStringTag]() {
+    return "ValidationContext";
+  }
+  get hideSuggestions() {
+    return this._hideSuggestions;
+  }
+  get allowEmptySelectionSets() {
+    return this._allowEmptySelectionSets;
+  }
+  getSchema() {
+    return this._schema;
+  }
+  getVariableUsages(node) {
+    let usages = this._variableUsages.get(node);
+    if (!usages) {
+      const newUsages = [];
+      const typeInfo = new TypeInfo(this._schema, void 0, this._typeInfo.getFragmentSignatureByName());
+      const fragmentDefinition = node.kind === kinds_exports.FRAGMENT_DEFINITION ? node : void 0;
+      visit(node, visitWithTypeInfo(typeInfo, {
+        VariableDefinition: () => false,
+        Variable(variable) {
+          let fragmentVariableDefinition;
+          if (fragmentDefinition) {
+            const fragmentSignature = typeInfo.getFragmentSignatureByName()(fragmentDefinition.name.value);
+            fragmentVariableDefinition = fragmentSignature?.variableDefinitions.get(variable.name.value);
+          }
+          newUsages.push({
+            node: variable,
+            type: typeInfo.getInputType(),
+            parentType: typeInfo.getParentInputType(),
+            defaultValue: typeInfo.getDefaultValue(),
+            fragmentVariableDefinition
+          });
+        }
+      }));
+      usages = newUsages;
+      this._variableUsages.set(node, usages);
+    }
+    return usages;
+  }
+  getRecursiveVariableUsages(operation) {
+    let usages = this._recursiveVariableUsages.get(operation);
+    if (!usages) {
+      const fragments = this.getRecursivelyReferencedFragments(operation);
+      let fragmentUsages = this._recursiveVariableUsages.get(fragments);
+      if (!fragmentUsages) {
+        this.spendFragmentWork(fragments.length);
+        fragmentUsages = fragments.flatMap((frag) => {
+          const localUsages = this.getVariableUsages(frag);
+          this.spendFragmentWork(localUsages.length);
+          return localUsages;
+        });
+        this._recursiveVariableUsages.set(fragments, fragmentUsages);
+      }
+      this.spendFragmentWork(fragmentUsages.length);
+      usages = this.getVariableUsages(operation).concat(fragmentUsages);
+      this._recursiveVariableUsages.set(operation, usages);
+    }
+    return usages;
+  }
+  getType() {
+    return this._typeInfo.getType();
+  }
+  getParentType() {
+    return this._typeInfo.getParentType();
+  }
+  getInputType() {
+    return this._typeInfo.getInputType();
+  }
+  getParentInputType() {
+    return this._typeInfo.getParentInputType();
+  }
+  getFieldDef() {
+    return this._typeInfo.getFieldDef();
+  }
+  getDirective() {
+    return this._typeInfo.getDirective();
+  }
+  getArgument() {
+    return this._typeInfo.getArgument();
+  }
+  getFragmentSignature() {
+    return this._typeInfo.getFragmentSignature();
+  }
+  getFragmentSignatureByName() {
+    return this._typeInfo.getFragmentSignatureByName();
+  }
+  getEnumValue() {
+    return this._typeInfo.getEnumValue();
+  }
+};
+
+// node_modules/graphql/validation/validate.mjs
+var QueryDocumentKeysToValidate = mapValue(QueryDocumentKeys, (keys) => keys.filter((key) => key !== "description"));
+var tooManyValidationErrorsError = new GraphQLError("Too many validation errors, error limit reached. Validation aborted.");
+function validate(schema, documentAST, rules = specifiedRules, options) {
+  return shouldTrace(validateChannel) ? validateChannel.traceSync(() => validateImpl(schema, documentAST, rules, options), { schema, document: documentAST }) : validateImpl(schema, documentAST, rules, options);
+}
+function validateImpl(schema, documentAST, rules, options) {
+  const maxErrors = options?.maxErrors ?? 100;
+  const hideSuggestions = options?.hideSuggestions ?? false;
+  const allowEmptySelectionSets = options?.allowEmptySelectionSets ?? true;
+  assertValidSchema(schema);
+  const errors = [];
+  const typeInfo = new TypeInfo(schema);
+  const context = new ValidationContext(schema, documentAST, typeInfo, (error) => {
+    if (errors.length >= maxErrors) {
+      throw tooManyValidationErrorsError;
+    }
+    errors.push(error);
+  }, { hideSuggestions, allowEmptySelectionSets });
+  const visitor = visitInParallel(rules.map((rule) => rule(context)));
+  try {
+    visit(documentAST, visitWithTypeInfo(typeInfo, visitor), QueryDocumentKeysToValidate);
+  } catch (e) {
+    if (e === tooManyValidationErrorsError || e === validationAbortedError) {
+      errors.push(e);
+    } else {
+      throw e;
+    }
+  }
+  return errors;
+}
+
 // node_modules/graphql/utilities/buildClientSchema.mjs
 function buildClientSchema(introspection, options) {
   if (!(isObjectLike(introspection) && isObjectLike(introspection.__schema)))
@@ -5019,6 +9377,55 @@ function buildClientSchema(introspection, options) {
   }
 }
 
+// package.json
+var package_default = {
+  name: "query-price-check",
+  version: "0.2.0",
+  description: "Predict a Shopify Admin GraphQL query's cost before you send it, and fail CI when a query goes over budget.",
+  type: "module",
+  private: true,
+  scripts: {
+    test: "vitest run",
+    typecheck: "tsc --noEmit",
+    qpc: "tsx src/cli.ts",
+    generate: "tsx scripts/generate.ts",
+    split: "tsx scripts/split.ts",
+    measure: "tsx scripts/measure.ts",
+    compare: "tsx scripts/compare.ts",
+    accuracy: "tsx scripts/accuracy.ts",
+    "generate:fresh": "tsx scripts/generate-fresh.ts",
+    sweep: "tsx scripts/sweep.ts",
+    build: `esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=bin/qpc.mjs --banner:js='#!/usr/bin/env node' --log-level=warning && node -e "require('fs').chmodSync('bin/qpc.mjs', 0o755)"`
+  },
+  engines: {
+    node: ">=24"
+  },
+  devDependencies: {
+    "@types/node": "^26.6.11",
+    dotenv: "^18.0.10",
+    esbuild: "0.28.2",
+    graphql: "^17.1.0",
+    tsx: "^4.23.15",
+    typescript: "^7.0.2",
+    vitest: "^5.1.2"
+  },
+  bin: {
+    qpc: "bin/qpc.mjs"
+  },
+  files: [
+    "bin/"
+  ]
+};
+
+// src/classify.ts
+var CONNECTION_CHILDREN = /* @__PURE__ */ new Set(["edges", "nodes", "pageInfo"]);
+function classify(field, returnType) {
+  if (!field.hasSelectionSet) return "scalar";
+  if (returnType !== void 0) return returnType.endsWith("Connection") ? "connection" : "object";
+  if (field.children.some((c) => CONNECTION_CHILDREN.has(c.name))) return "connection";
+  return "object";
+}
+
 // src/parse.ts
 function fragmentsIn(source) {
   const fragments = /* @__PURE__ */ new Map();
@@ -5090,7 +9497,7 @@ var Walker = class {
       } else {
         const name = sel.name.value;
         const fragment = this.fragments.get(name);
-        if (!fragment) throw new Error(`Unknown fragment "${name}".`);
+        if (!fragment) throw new Error(`Unknown fragment "${name}". If it is defined in another file, pass that file or its folder too.`);
         if (seen.includes(name)) throw new Error(`Fragment "${name}" includes itself.`);
         out.push(
           ...this.collect(fragment.selectionSet, parentPath, fragment.typeCondition.name.value, [
@@ -5535,17 +9942,113 @@ var Pricer = class {
   }
 };
 
+// src/sources.ts
+import { extname } from "node:path";
+var GRAPHQL_EXTENSIONS = [".graphql", ".gql"];
+var CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
+function isGraphqlFile(file) {
+  return GRAPHQL_EXTENSIONS.includes(extname(file).toLowerCase());
+}
+function isCodeFile(file) {
+  return CODE_EXTENSIONS.includes(extname(file).toLowerCase());
+}
+function snippetsIn(file, text) {
+  if (isGraphqlFile(file)) return [{ label: file, text, hadPlaceholders: false }];
+  if (!isCodeFile(file)) return [];
+  return templateStrings(text).filter((t) => t.tagged || /^\s*#graphql\b/.test(t.body)).map((t) => ({ label: `${file}:${t.line}`, text: t.body, hadPlaceholders: t.hadPlaceholders }));
+}
+function templateStrings(source) {
+  const found = [];
+  let i = 0;
+  const n = source.length;
+  const lineAt = (pos) => {
+    let line = 1;
+    for (let k = 0; k < pos; k++) if (source[k] === "\n") line++;
+    return line;
+  };
+  const readTemplate = (start) => {
+    const before = source.slice(Math.max(0, start - 20), start);
+    const tagged = /\b(gql|graphql)\s*$/.test(before);
+    let body = "";
+    let hadPlaceholders = false;
+    let k = start + 1;
+    while (k < n) {
+      const c = source[k];
+      if (c === "\\") {
+        body += source[k + 1] ?? "";
+        k += 2;
+      } else if (c === "`") {
+        found.push({ line: lineAt(start), tagged, body, hadPlaceholders });
+        return k + 1;
+      } else if (c === "$" && source[k + 1] === "{") {
+        hadPlaceholders = true;
+        k = skipExpression(k + 2);
+      } else {
+        body += c;
+        k++;
+      }
+    }
+    return n;
+  };
+  const skipExpression = (start) => {
+    let depth = 1;
+    let k = start;
+    while (k < n && depth > 0) {
+      const c = source[k];
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === "'" || c === '"') {
+        k = skipQuoted(k);
+        continue;
+      } else if (c === "`") {
+        k = readTemplate(k);
+        continue;
+      }
+      k++;
+    }
+    return k;
+  };
+  const skipQuoted = (start) => {
+    const quote = source[start];
+    let k = start + 1;
+    while (k < n && source[k] !== quote && source[k] !== "\n") k += source[k] === "\\" ? 2 : 1;
+    return k + 1;
+  };
+  while (i < n) {
+    const c = source[i];
+    if (c === "/" && source[i + 1] === "/") {
+      while (i < n && source[i] !== "\n") i++;
+    } else if (c === "/" && source[i + 1] === "*") {
+      const end = source.indexOf("*/", i + 2);
+      i = end === -1 ? n : end + 2;
+    } else if (c === "'" || c === '"') {
+      i = skipQuoted(i);
+    } else if (c === "`") {
+      i = readTemplate(i);
+    } else {
+      i++;
+    }
+  }
+  return found.sort((a, b) => a.line - b.line);
+}
+
 // src/cli.ts
 var USAGE = `Usage:
-  qpc estimate <files or globs...> [--json] [--schema <schema.json>]
-  qpc check <files or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc estimate <files, folders or globs...> [--json] [--schema <schema.json>]
+  qpc check <files, folders or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc --version
 
-Predicts the requested cost of Shopify Admin GraphQL queries in .graphql files.
+Predicts the requested cost of Shopify Admin GraphQL queries. Reads .graphql/.gql files and
+queries written inline in JS/TS files (template strings starting with #graphql, or tagged
+gql/graphql). Mutations and subscriptions are skipped; only queries are priced. Folders are
+searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
---schema uses a saved Admin API schema (e.g. fixtures/schema.json) for type-aware pricing.`;
+--schema uses an Admin API introspection JSON for type-aware pricing, and reports fields,
+arguments and types that don't exist in it.`;
 var TOP_N = 5;
+var SKIPPED_FOLDERS = /* @__PURE__ */ new Set(["node_modules", "build", "dist", "coverage"]);
 function runCli(argv, io) {
   let parsed;
   try {
@@ -5556,7 +10059,8 @@ function runCli(argv, io) {
         json: { type: "boolean", default: false },
         max: { type: "string" },
         schema: { type: "string" },
-        help: { type: "boolean", short: "h", default: false }
+        help: { type: "boolean", short: "h", default: false },
+        version: { type: "boolean", short: "v", default: false }
       }
     });
   } catch (e) {
@@ -5568,6 +10072,10 @@ ${USAGE}`);
   const [command, ...patterns] = parsed.positionals;
   if (parsed.values.help) {
     io.out(USAGE);
+    return 0;
+  }
+  if (parsed.values.version) {
+    io.out(package_default.version);
     return 0;
   }
   if (!command) {
@@ -5605,49 +10113,104 @@ ${USAGE}`);
     return 2;
   }
   if (files.length === 0) {
-    io.err("No .graphql files matched.");
+    io.err(USAGE);
     return 2;
   }
-  const sources = /* @__PURE__ */ new Map();
-  const sharedFragments = /* @__PURE__ */ new Map();
+  const errors = [];
+  const notes = [];
+  const docs = [];
   for (const file of files) {
+    let text;
     try {
-      const text = readFileSync2(file, "utf8");
-      sources.set(file, text);
-      for (const [name, def] of fragmentsIn(text)) sharedFragments.set(name, def);
+      text = readFileSync2(file, "utf8");
     } catch (e) {
-      io.err(`${file}: ${e.message}`);
-      return 2;
+      errors.push(`${file}: ${e.message}`);
+      continue;
+    }
+    for (const snippet of snippetsIn(file, text)) {
+      try {
+        docs.push({ label: snippet.label, document: parse(snippet.text) });
+      } catch (e) {
+        const message = e.message;
+        if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+        else errors.push(`${snippet.label}: ${message}`);
+      }
+    }
+  }
+  const sharedFragments = /* @__PURE__ */ new Map();
+  for (const { document } of docs) {
+    for (const def of document.definitions) {
+      if (def.kind === kinds_exports.FRAGMENT_DEFINITION) sharedFragments.set(def.name.value, def);
     }
   }
   const results = [];
-  for (const [file, text] of sources) {
+  let queryCount = 0;
+  for (const { label: where, document } of docs) {
+    const operations = document.definitions.filter(
+      (d) => d.kind === kinds_exports.OPERATION_DEFINITION
+    );
+    const queries = operations.filter((op) => op.operation === "query");
+    const skipped = operations.filter((op) => op.operation !== "query").map((op) => ({ query: op.name ? `${where} (${op.name.value})` : where, operation: op.operation }));
+    if (queries.length === 0) {
+      if (skipped.length > 0) results.push({ file: where, estimates: [], skipped });
+      continue;
+    }
+    queryCount += queries.length;
+    const ownFragments = document.definitions.filter((d) => d.kind === kinds_exports.FRAGMENT_DEFINITION);
+    if (schema) {
+      const problems = schemaProblems(schema, queries, ownFragments, sharedFragments);
+      if (problems.length > 0) {
+        for (const p of problems) errors.push(`${where}: ${p}`);
+        continue;
+      }
+    }
     try {
+      const text = print({ kind: kinds_exports.DOCUMENT, definitions: [...queries, ...ownFragments] });
       const estimates = estimateQuery(text, {
         schema,
         sharedFragments,
         useVariableDefaults: command === "estimate"
       });
-      if (estimates.length > 0) results.push({ file, estimates });
+      results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
     } catch (e) {
-      io.err(`${file}: ${e.message}`);
-      return 2;
+      errors.push(`${where}: ${e.message}`);
     }
   }
-  return command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, budget, parsed.values.json, io);
+  if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
+    io.err(`No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.`);
+    return 2;
+  }
+  const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, budget, parsed.values.json, io);
+  for (const n of notes) io.err(`note: ${n}`);
+  for (const e of errors) io.err(e);
+  return errors.length > 0 ? 2 : code;
+}
+function schemaProblems(schema, queries, ownFragments, sharedFragments) {
+  const own = new Set(ownFragments.map((f) => f.name.value));
+  const others = [...sharedFragments.values()].filter((f) => !own.has(f.name.value));
+  const document = { kind: kinds_exports.DOCUMENT, definitions: [...queries, ...ownFragments, ...others] };
+  return validate(schema, document, [FieldsOnCorrectTypeRule, KnownArgumentNamesRule, KnownTypeNamesRule]).map(
+    (e) => `${e.message} (not in the --schema)`
+  );
 }
 function expandPatterns(patterns) {
   const files = /* @__PURE__ */ new Set();
+  const canHoldQueries = (f) => (isGraphqlFile(f) || isCodeFile(f)) && !isDirectory(f);
   for (const pattern of patterns) {
     let matches;
     if (/[*?[{]/.test(pattern)) {
-      matches = globSync(pattern).filter((f) => f.endsWith(".graphql") && !isDirectory(f));
+      matches = globSync(pattern).filter((f) => canHoldQueries(f) && !f.split(/[\\/]/).includes("node_modules"));
     } else if (isDirectory(pattern)) {
-      matches = globSync(join2(pattern, "**/*.graphql"));
+      matches = globSync(join2(pattern, "**/*"), {
+        exclude: (entry) => {
+          const name = basename(String(entry));
+          return SKIPPED_FOLDERS.has(name) || name.startsWith(".") && name.length > 1;
+        }
+      }).filter(canHoldQueries);
     } else {
       matches = [pattern];
     }
-    if (matches.length === 0) throw new Error(`No .graphql files matched "${pattern}".`);
+    if (matches.length === 0) throw new Error(`No .graphql, .gql or JS/TS files matched "${pattern}".`);
     for (const f of matches) files.add(f);
   }
   return [...files].sort();
@@ -5667,9 +10230,10 @@ function printEstimates(results, json, io) {
     io.out(JSON.stringify(results, null, 2));
     return 0;
   }
-  for (const { file, estimates } of results) {
+  for (const { file, estimates, skipped } of results) {
+    for (const s of skipped ?? []) io.out(`${s.query}: skipped (${s.operation}; qpc prices queries only)`);
     for (const est of estimates) {
-      io.out(`${label(file, est)}: ${est.total} points`);
+      io.out(`${label(file, est)}: ${points(est.total)}`);
       io.out(`  most expensive fields (inside a connection, the cost of one item):`);
       const top = [...est.fields].filter((f) => f.requestedTotalCost > 0).sort((a, b) => b.requestedTotalCost - a.requestedTotalCost).slice(0, TOP_N);
       for (const f of top) io.out(`  ${String(f.requestedTotalCost).padStart(5)}  ${f.path.join(".")}`);
@@ -5701,17 +10265,27 @@ function check(results, budget, json, io) {
       }
     }
   }
+  const skipped = results.flatMap((r) => r.skipped ?? []);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures }, null, 2));
+    io.out(JSON.stringify({ budget, checked: count, failures, skipped }, null, 2));
   } else {
     for (const f of failures) {
-      io.err(`FAIL ${f.query}: ${f.total} points, ${f.reason}`);
+      io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
       for (const w of f.warnings) io.err(`  warning: ${w}`);
     }
-    const summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
+    let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
+    if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
     (failures.length > 0 ? io.err : io.out)(summary);
   }
   return failures.length > 0 ? 1 : 0;
+}
+function points(n) {
+  return `${n} point${n === 1 ? "" : "s"}`;
+}
+function describeSkipped(skipped) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const s of skipped) counts.set(s.operation, (counts.get(s.operation) ?? 0) + 1);
+  return [...counts].map(([op, n]) => `${n} ${op}${n === 1 ? "" : "s"}`).join(" and ");
 }
 function isMain() {
   if (!process.argv[1]) return false;

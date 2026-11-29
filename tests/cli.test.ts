@@ -1,5 +1,5 @@
 // Runs the CLI function directly (no shell) and checks exit codes and output.
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -116,10 +116,6 @@ describe("usage and input errors exit 2", () => {
     expect(r.code).toBe(2);
     expect(r.err).toContain("bad.graphql");
   });
-  it("mutation", () => {
-    const f = tempQueries({ "m.graphql": `mutation { x { id } }` });
-    expect(run("check", f["m.graphql"]!).err).toContain("Only queries");
-  });
   it("--help exits 0", () => expect(run("--help").code).toBe(0));
 });
 
@@ -168,5 +164,143 @@ describe("review fixes", () => {
     expect(r.code).toBe(1);
     expect(r.err).toContain("13 points");
     expect(r.err).toContain("warning:");
+  });
+});
+
+describe("real-app fixes (v0.2.0)", () => {
+  const mutation = `mutation UpdateProduct($input: ProductInput!) { productUpdate(input: $input) { product { id } } }`;
+
+  it("skips mutations instead of failing, and still prices the queries next to them", () => {
+    const f = tempQueries({ "q.graphql": medium, "m.graphql": mutation });
+    const r = run("check", f["q.graphql"]!, f["m.graphql"]!, "--max", "300");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("1 query checked, 0 over budget (max 300). Skipped 1 mutation");
+  });
+
+  it("estimate lists skipped mutations by name", () => {
+    const f = tempQueries({ "m.graphql": mutation });
+    const r = run("estimate", f["m.graphql"]!);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("(UpdateProduct): skipped (mutation; qpc prices queries only)");
+  });
+
+  it("a query and a mutation in the same file: the query is priced", () => {
+    const f = tempQueries({ "both.graphql": `${medium}\n${mutation}` });
+    const r = run("estimate", f["both.graphql"]!);
+    expect(r.out).toContain("(Medium): 6 points");
+    expect(r.out).toContain("(UpdateProduct): skipped");
+  });
+
+  it("check --json lists skipped operations", () => {
+    const f = tempQueries({ "q.graphql": medium, "m.graphql": mutation });
+    const json = JSON.parse(run("check", f["q.graphql"]!, f["m.graphql"]!, "--json").out);
+    expect(json.checked).toBe(1);
+    expect(json.skipped).toEqual([{ query: expect.stringContaining("(UpdateProduct)"), operation: "mutation" }]);
+  });
+
+  it("reads #graphql queries written inline in a .tsx route (Shopify app template style)", () => {
+    const f = tempQueries({
+      "route.tsx": [
+        `import { authenticate } from "../shopify.server";`,
+        `export async function loader({ request }) {`,
+        `  const { admin } = await authenticate.admin(request);`,
+        "  const res = await admin.graphql(`#graphql",
+        `    query HomeProducts { products(first: 10) { nodes { id title } } }\`);`,
+        `  return res.json();`,
+        `}`,
+      ].join("\n"),
+    });
+    const r = run("estimate", f["route.tsx"]!);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("route.tsx:4 (HomeProducts): 6 points");
+  });
+
+  it("reads gql-tagged templates, resolving a fragment interpolated with ${...}", () => {
+    const f = tempQueries({
+      "queries.ts": [
+        "const CARD = gql`fragment Card on Product { title featuredImage { url } }`;",
+        "export const Q = gql`",
+        '  query One { product(id: "1") { ...Card } }',
+        "  ${CARD}",
+        "`;",
+      ].join("\n"),
+    });
+    const r = run("estimate", f["queries.ts"]!);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("queries.ts:2 (One): 2 points");
+  });
+
+  it("ignores ordinary template strings and backticks inside comments and strings", () => {
+    const f = tempQueries({
+      "util.ts": [
+        "// a comment with a ` backtick",
+        "const s = 'it`s fine';",
+        "const msg = `hello ${name}`;",
+        "const q = /* graphql */ `#graphql",
+        "  query Shop { shop { name } }`;",
+      ].join("\n"),
+    });
+    const r = run("estimate", f["util.ts"]!);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("util.ts:4 (Shop): 1 point");
+    expect(r.out).not.toContain("hello");
+  });
+
+  it("skips (with a note) an inline query that can't be read without its ${...} values", () => {
+    const f = tempQueries({
+      "dyn.ts": "const q = gql`query D { products(first: ${n}) { nodes { id } } }`;\nconst ok = gql`query Ok { shop { name } }`;",
+    });
+    const r = run("estimate", f["dyn.ts"]!);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("(Ok): 1 point");
+    expect(r.err).toContain("note: ");
+    expect(r.err).toContain("dyn.ts:1");
+  });
+
+  it("a folder is searched for .graphql, .gql and JS/TS files but not node_modules", () => {
+    const dir = mkdtempSync(join(tmpdir(), "qpc-dir-"));
+    mkdirSync(join(dir, "routes"));
+    mkdirSync(join(dir, "node_modules", "pkg"), { recursive: true });
+    writeFileSync(join(dir, "a.graphql"), cheap);
+    writeFileSync(join(dir, "b.gql"), medium);
+    writeFileSync(join(dir, "routes", "r.ts"), "const q = `#graphql\nquery R { shop { name } }`;");
+    writeFileSync(join(dir, "node_modules", "pkg", "x.graphql"), huge);
+    const r = run("check", dir, "--max", "300");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("3 queries checked");
+  });
+
+  it("a folder with files but no queries is an error, not a silent pass", () => {
+    const f = tempQueries({ "plain.ts": "export const x = 1;" });
+    const r = run("check", f["plain.ts"]!);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("No GraphQL queries found");
+  });
+
+  it("with --schema, a misspelled field is an error instead of being priced", () => {
+    const f = tempQueries({ "typo.graphql": `query Typo { prodcts(first: 10) { nodes { id } } }` });
+    const r = run("estimate", f["typo.graphql"]!, "--schema", "fixtures/schema.json");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain('Cannot query field "prodcts"');
+    expect(r.err).toContain("not in the --schema");
+  });
+
+  it("with --schema, valid queries using fragments from another file still pass", () => {
+    const f = tempQueries({
+      "frag.graphql": `fragment P on Product { title }`,
+      "q.graphql": `query Q { product(id: "1") { ...P } }`,
+    });
+    expect(run("estimate", f["frag.graphql"]!, f["q.graphql"]!, "--schema", "fixtures/schema.json").code).toBe(0);
+  });
+
+  it("an unknown fragment says how to fix it", () => {
+    const f = tempQueries({ "q.graphql": `query Q { product(id: "1") { ...Missing } }` });
+    expect(run("estimate", f["q.graphql"]!).err).toContain("pass that file or its folder too");
+  });
+
+  it("--version prints the package version", () => {
+    const r = run("--version");
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });
