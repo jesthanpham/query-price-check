@@ -9380,7 +9380,7 @@ function buildClientSchema(introspection, options) {
 // package.json
 var package_default = {
   name: "query-price-check",
-  version: "0.2.1",
+  version: "0.2.2",
   description: "Predict a Shopify Admin GraphQL query's cost before you send it, and fail CI when a query goes over budget.",
   type: "module",
   private: true,
@@ -10047,8 +10047,9 @@ searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
---schema uses an Admin API introspection JSON for type-aware pricing, and reports fields,
-arguments and types that don't exist in it.`;
+--schema uses an Admin API introspection JSON for type-aware pricing, and reports what
+Shopify would reject: unknown fields, arguments and types, wrong argument values, and
+missing required arguments.`;
 var TOP_N = 5;
 var SKIPPED_FOLDERS = /* @__PURE__ */ new Set(["node_modules", "build", "dist", "coverage"]);
 function runCli(argv, io) {
@@ -10209,8 +10210,14 @@ function schemaProblems(schema, queries, ownFragments, sharedFragments) {
   const own = new Set(ownFragments.map((f) => f.name.value));
   const others = [...sharedFragments.values()].filter((f) => !own.has(f.name.value));
   const document = { kind: kinds_exports.DOCUMENT, definitions: [...queries, ...ownFragments, ...others] };
-  return validate(schema, document, [FieldsOnCorrectTypeRule, KnownArgumentNamesRule, KnownTypeNamesRule]).map(
-    (e) => `${e.message} (not in the --schema)`
+  return validate(schema, document, [
+    FieldsOnCorrectTypeRule,
+    KnownArgumentNamesRule,
+    KnownTypeNamesRule,
+    ValuesOfCorrectTypeRule,
+    ProvidedRequiredArgumentsRule
+  ]).map(
+    (e) => `${e.message} (checked against --schema)`
   );
 }
 function expandPatterns(patterns) {

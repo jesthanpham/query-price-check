@@ -19,6 +19,8 @@ import {
   Kind,
   KnownArgumentNamesRule,
   KnownTypeNamesRule,
+  ProvidedRequiredArgumentsRule,
+  ValuesOfCorrectTypeRule,
   parse,
   print,
   validate,
@@ -55,8 +57,9 @@ searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
---schema uses an Admin API introspection JSON for type-aware pricing, and reports fields,
-arguments and types that don't exist in it.`;
+--schema uses an Admin API introspection JSON for type-aware pricing, and reports what
+Shopify would reject: unknown fields, arguments and types, wrong argument values, and
+missing required arguments.`;
 
 /** How many of the most expensive fields `estimate` lists per query. */
 const TOP_N = 5;
@@ -253,8 +256,9 @@ export function runCli(argv: string[], io: Output): number {
 }
 
 /**
- * With a schema, reports fields, arguments and types the query uses that don't exist, so a
- * typo fails loudly instead of being priced as if it were real.
+ * With a schema, reports what Shopify would reject: fields, arguments and types that don't
+ * exist, argument values of the wrong type (e.g. an enum value like `sortKey: PRICE` that
+ * isn't allowed) and missing required arguments. A typo fails loudly instead of being priced.
  */
 function schemaProblems(
   schema: GraphQLSchema,
@@ -265,8 +269,14 @@ function schemaProblems(
   const own = new Set(ownFragments.map((f) => (f as FragmentDefinitionNode).name.value));
   const others = [...sharedFragments.values()].filter((f) => !own.has(f.name.value));
   const document: DocumentNode = { kind: Kind.DOCUMENT, definitions: [...queries, ...ownFragments, ...others] };
-  return validate(schema, document, [FieldsOnCorrectTypeRule, KnownArgumentNamesRule, KnownTypeNamesRule]).map(
-    (e) => `${e.message} (not in the --schema)`,
+  return validate(schema, document, [
+    FieldsOnCorrectTypeRule,
+    KnownArgumentNamesRule,
+    KnownTypeNamesRule,
+    ValuesOfCorrectTypeRule,
+    ProvidedRequiredArgumentsRule,
+  ]).map(
+    (e) => `${e.message} (checked against --schema)`,
   );
 }
 

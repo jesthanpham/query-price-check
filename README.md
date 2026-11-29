@@ -14,12 +14,12 @@ goes over a budget you set. It reads `.graphql` files and queries written inline
 ## Try it in 30 seconds
 
 Needs Node 24+. No clone, no API key, no network calls to Shopify. The tool is a small
-package attached to the [v0.2.1 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.1).
+package attached to the [v0.2.2 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.2).
 
 **1. Price any query.** Put your own Admin API query between the single quotes:
 
 ```bash
-QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.1/query-price-check-0.2.1.tgz
+QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.2/query-price-check-0.2.2.tgz
 
 npx --yes $QPC estimate --query '{ products(first: 50) { nodes { title variants(first: 10) { nodes { price } } } } }'
 ```
@@ -127,7 +127,7 @@ in the same shape as Shopify's own debug output.
 ### More accurate: `--schema`
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.1/fixtures/schema.json
+curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.2/fixtures/schema.json
 qpc estimate app --schema schema.json
 ```
 
@@ -137,8 +137,9 @@ for the API version your app targets. With the schema,
 `qpc` knows each field's real type instead of guessing from the query's shape. It then
 prices whole types (every money value is free), handles interface fragments exactly, and is
 more accurate on fields that were never measured (92% vs 86% on the fresh holdout).
-It also reports fields, arguments and types that don't exist in the schema (exit code 2), so
-a typo like `prodcts` fails instead of being priced.
+It also reports what Shopify would reject (exit code 2): fields, arguments and types that
+don't exist (a typo like `prodcts`), argument values of the wrong type (like `sortKey: PRICE`,
+which isn't a product sort key), and missing required arguments.
 
 ### Check (for CI)
 
@@ -154,7 +155,7 @@ FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points,
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
 1,000-point limit, `2` usage or input error (a path or glob that matches nothing, files with
-no queries at all, a syntax error, or a field the `--schema` doesn't have). `--max` defaults to 1,000.
+no queries at all, a syntax error, or anything the `--schema` check says Shopify would reject). `--max` defaults to 1,000.
 
 `check` is deliberately pessimistic about variables: it ignores declared defaults, so a
 variable page size counts as 250 and `@include`/`@skip` on a variable counts as included.
@@ -165,7 +166,7 @@ Failures print the warnings that explain such guesses.
 One step, no install:
 
 ```yaml
-- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.1/query-price-check-0.2.1.tgz check app --max 300
+- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.2/query-price-check-0.2.2.tgz check app --max 300
 ```
 
 The full workflow is in [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml):

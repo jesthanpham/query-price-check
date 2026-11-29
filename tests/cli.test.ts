@@ -287,7 +287,7 @@ describe("real-app fixes (v0.2.0)", () => {
     const r = run("estimate", f["typo.graphql"]!, "--schema", "fixtures/schema.json");
     expect(r.code).toBe(2);
     expect(r.err).toContain('Cannot query field "prodcts"');
-    expect(r.err).toContain("not in the --schema");
+    expect(r.err).toContain("checked against --schema");
   });
 
   it("with --schema, valid queries using fragments from another file still pass", () => {
@@ -363,5 +363,30 @@ describe("your own query, typed or piped (v0.2.1)", () => {
     const r = run("check", "--query", "mutation M { x { id } }");
     expect(r.code).toBe(0);
     expect(r.out).toContain("Skipped 1 mutation");
+  });
+});
+
+describe("--schema catches what Shopify would reject (v0.2.2)", () => {
+  it("a wrong enum value", () => {
+    const r = run("estimate", "--schema", "fixtures/schema.json", "--query", "{ products(first: 5, sortKey: PRICE) { nodes { title } } }");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("PRICE");
+    expect(r.err).toContain("checked against --schema");
+  });
+
+  it("a value of the wrong type", () => {
+    const r = run("estimate", "--schema", "fixtures/schema.json", "--query", '{ products(first: "ten") { nodes { title } } }');
+    expect(r.code).toBe(2);
+  });
+
+  it("a missing required argument", () => {
+    const r = run("estimate", "--schema", "fixtures/schema.json", "--query", "{ product { title } }");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("product(id:)");
+  });
+
+  it("valid values and variables still pass", () => {
+    const ok = `query Q($n: Int!, $id: ID!) { products(first: $n, sortKey: TITLE) { nodes { title } } product(id: $id) { title } }`;
+    expect(run("check", "--schema", "fixtures/schema.json", "--query", ok).code).toBe(0);
   });
 });
