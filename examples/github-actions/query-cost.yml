@@ -26,7 +26,7 @@ jobs:
       - name: Check out query-price-check
         uses: actions/checkout@v4
         with:
-          repository: OWNER/query-price-check
+          repository: jesthanpham/query-price-check
           path: .qpc
 
       - name: Install query-price-check
