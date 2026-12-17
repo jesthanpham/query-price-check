@@ -93,7 +93,8 @@ In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](#try-it-in-30-
   passed in the same command.
 - **Files, folders and globs**: `qpc check app`, `qpc check "app/**/*.{graphql,ts,tsx}"`.
   Folders are searched recursively, skipping `node_modules`, `build`, `dist`, `coverage` and
-  dot-folders. A path or glob that matches nothing is an error, so a typo can't skip files.
+  dot-folders. A path or glob that matches nothing is an error, and so is a file named directly
+  that isn't `.graphql`/`.gql` or JS/TS, so a typo can't skip files.
 - **`.graphql` and `.gql` files.**
 - **Queries inline in JS/TS** (`.ts .tsx .js .jsx .mjs .cjs .mts .cts`): template strings that
   start with the `#graphql` marker, or are tagged `gql`/`graphql`. Results point at

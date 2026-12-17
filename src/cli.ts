@@ -10,7 +10,7 @@
 // `runCli` takes the arguments and output functions as parameters so tests can call it
 // directly, without spawning a shell.
 
-import { globSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, globSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -178,7 +178,8 @@ export function runCli(argv: string[], io: Output): number {
     try {
       snippets.push(...snippetsIn(file, readFileSync(file, "utf8")));
     } catch (e) {
-      errors.push(`${file}: ${(e as Error).message}`);
+      const err = e as NodeJS.ErrnoException;
+      errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
     }
   }
   for (const snippet of snippets) {
@@ -283,8 +284,9 @@ function schemaProblems(
 /**
  * Turns file names, folders and globs into a sorted list of files that can hold queries:
  * .graphql/.gql, and JS/TS files (searched for inline queries). Folders skip node_modules,
- * build output and dot-folders. Throws if a glob or folder matches nothing: in CI a typo in a
- * path should fail loudly, not silently check fewer files.
+ * build output and dot-folders. Throws if a glob or folder matches nothing, or if a file named
+ * directly can't hold queries: in CI a typo in a path should fail loudly, not silently check
+ * fewer files.
  */
 export function expandPatterns(patterns: string[]): string[] {
   const files = new Set<string>();
@@ -300,6 +302,10 @@ export function expandPatterns(patterns: string[]): string[] {
           return SKIPPED_FOLDERS.has(name) || (name.startsWith(".") && name.length > 1);
         },
       }).filter(canHoldQueries);
+    } else if (existsSync(pattern) && !canHoldQueries(pattern)) {
+      // Named on purpose, so don't drop it quietly: `qpc check q.txt app` would otherwise
+      // check every file except the one asked for.
+      throw new Error(`"${pattern}" is not a .graphql, .gql or JS/TS file, so it can't hold queries.`);
     } else {
       matches = [pattern]; // a missing file is reported when we try to read it
     }

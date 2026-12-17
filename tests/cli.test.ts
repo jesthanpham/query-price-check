@@ -114,7 +114,18 @@ describe("usage and input errors exit 2", () => {
     expect(run("check", f["a.graphql"]!, "--max", "lots").code).toBe(2);
   });
   it("no matching files", () => expect(run("estimate", "nothing/*.graphql").code).toBe(2));
-  it("missing file", () => expect(run("estimate", "does-not-exist.graphql").err).toContain("does-not-exist"));
+  it("missing file", () => {
+    const r = run("estimate", "does-not-exist.graphql");
+    expect(r.code).toBe(2);
+    expect(r.err).toBe("does-not-exist.graphql: file not found");
+  });
+  it("a file named directly that can't hold queries is an error, not silently skipped", () => {
+    const f = tempQueries({ "a.graphql": cheap, "notes.txt": cheap });
+    const r = run("check", f["a.graphql"]!, f["notes.txt"]!);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("notes.txt");
+    expect(r.err).toContain("not a .graphql, .gql or JS/TS file");
+  });
   it("syntax error", () => {
     const f = tempQueries({ "bad.graphql": "{ shop { " });
     const r = run("estimate", f["bad.graphql"]!);

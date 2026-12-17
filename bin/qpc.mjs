@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/cli.ts
-import { globSync, readFileSync as readFileSync2, realpathSync, statSync } from "node:fs";
+import { existsSync, globSync, readFileSync as readFileSync2, realpathSync, statSync } from "node:fs";
 import { basename, join as join2 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -10144,7 +10144,8 @@ ${USAGE}`);
     try {
       snippets.push(...snippetsIn(file, readFileSync2(file, "utf8")));
     } catch (e) {
-      errors.push(`${file}: ${e.message}`);
+      const err = e;
+      errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
     }
   }
   for (const snippet of snippets) {
@@ -10234,6 +10235,8 @@ function expandPatterns(patterns) {
           return SKIPPED_FOLDERS.has(name) || name.startsWith(".") && name.length > 1;
         }
       }).filter(canHoldQueries);
+    } else if (existsSync(pattern) && !canHoldQueries(pattern)) {
+      throw new Error(`"${pattern}" is not a .graphql, .gql or JS/TS file, so it can't hold queries.`);
     } else {
       matches = [pattern];
     }
