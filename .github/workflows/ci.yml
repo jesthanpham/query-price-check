@@ -26,3 +26,10 @@ jobs:
           if node bin/qpc.mjs check examples/queries/too-expensive.graphql; then
             echo "expected check to fail on an over-limit query"; exit 1
           fi
+          # The README's first example: a query typed with --query, then the same one on stdin.
+          q='{ products(first: 50) { nodes { title variants(first: 10) { nodes { price } } } } }'
+          node bin/qpc.mjs estimate --query "$q" | grep -q '^--query: 51 points$'
+          echo "$q" | node bin/qpc.mjs estimate - | grep -q '^stdin: 51 points$'
+          if node bin/qpc.mjs check --max 50 --query "$q"; then
+            echo "expected check --max 50 to fail on a 51-point query"; exit 1
+          fi
