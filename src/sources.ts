@@ -61,10 +61,19 @@ export function templateStrings(source: string): TemplateString[] {
   let i = 0;
   const n = source.length;
 
+  // Where each line starts, so finding a template's line is a binary search instead of a scan
+  // from the top of the file (which made big files quadratic in their number of templates).
+  const lineStarts = [0];
+  for (let k = 0; k < n; k++) if (source[k] === "\n") lineStarts.push(k + 1);
   const lineAt = (pos: number) => {
-    let line = 1;
-    for (let k = 0; k < pos; k++) if (source[k] === "\n") line++;
-    return line;
+    let lo = 0;
+    let hi = lineStarts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (lineStarts[mid]! <= pos) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
   };
 
   // Reads a template string whose opening backtick is at `start`; returns the index after it.

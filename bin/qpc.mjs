@@ -9961,10 +9961,17 @@ function templateStrings(source) {
   const found = [];
   let i = 0;
   const n = source.length;
+  const lineStarts = [0];
+  for (let k = 0; k < n; k++) if (source[k] === "\n") lineStarts.push(k + 1);
   const lineAt = (pos) => {
-    let line = 1;
-    for (let k = 0; k < pos; k++) if (source[k] === "\n") line++;
-    return line;
+    let lo = 0;
+    let hi = lineStarts.length - 1;
+    while (lo < hi) {
+      const mid = lo + hi + 1 >> 1;
+      if (lineStarts[mid] <= pos) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
   };
   const readTemplate = (start) => {
     const before = source.slice(Math.max(0, start - 20), start);
