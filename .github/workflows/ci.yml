@@ -14,7 +14,8 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      # Runs every test, and fails if coverage of src/ drops below the floor in vitest.config.ts.
+      - run: npm run test:coverage
       # bin/qpc.mjs is the only code in the release package, so it must match src/.
       - name: Check the bundled CLI is up to date
         run: |

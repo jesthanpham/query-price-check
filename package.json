@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "qpc": "tsx src/cli.ts",
     "generate": "tsx scripts/generate.ts",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "dotenv": "^18.0.10",
     "esbuild": "0.28.2",
     "graphql": "^17.1.0",
