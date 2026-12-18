@@ -22,6 +22,37 @@ function tempDir(files: Record<string, string>): string {
   return dir;
 }
 
+describe("check warns when Shopify will likely reject a passing query", () => {
+  const tooBig = "query Big { products(first: 99999) { nodes { id } } }";
+  const both = "query Both { products(first: 5, last: 5) { nodes { id } } }";
+
+  it("prints the warning and keeps exit code 0", () => {
+    const r = run("check", "--query", tooBig, "--query", both);
+    expect(r.code).toBe(0);
+    expect(r.out).toBe("2 queries checked, 0 over budget (max 1000).");
+    expect(r.err).toMatch(/WARN --query \(Big\): .*outside 0-250/);
+    expect(r.err).toMatch(/WARN --query \(Both\): .*rejects "first" and "last" together/);
+  });
+
+  it("stays quiet about guesses, including first/last pagination variables", () => {
+    const q = "query P($f: Int, $l: Int) { products(first: $f, last: $l) { nodes { id } } }";
+    expect(run("check", "--query", q).err).toBe("");
+    expect(run("check", "--query", "{ products(first: null, last: 5) { nodes { id } } }").err).toBe("");
+  });
+
+  it("--json lists them under a new key and keeps the old ones", () => {
+    const r = run("check", "--json", "--query", tooBig, "--query", "{ shop { name } }");
+    expect(r.err).toBe("");
+    expect(JSON.parse(r.out)).toEqual({
+      budget: 1000,
+      checked: 2,
+      failures: [],
+      skipped: [],
+      warnings: [{ query: "--query (Big)", warnings: [expect.stringContaining("outside 0-250")] }],
+    });
+  });
+});
+
 describe("paths with brackets", () => {
   const route = "const q = gql`query R { shop { name } }`;";
 

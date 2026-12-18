@@ -355,6 +355,8 @@ function printEstimates(results: FileResult[], json: boolean, io: Output): numbe
 
 function check(results: FileResult[], budget: number, json: boolean, io: Output): number {
   const failures: { query: string; total: number; reason: string; warnings: string[] }[] = [];
+  // Passing queries print only what Shopify will likely reject, not every guess we made.
+  const warnings: { query: string; warnings: string[] }[] = [];
   let count = 0;
   for (const { file, estimates } of results) {
     for (const est of estimates) {
@@ -373,18 +375,23 @@ function check(results: FileResult[], budget: number, json: boolean, io: Output)
           reason: `over budget of ${budget}`,
           warnings: est.warnings,
         });
+      } else if (est.likelyRejected.length > 0) {
+        warnings.push({ query: label(file, est), warnings: est.likelyRejected });
       }
     }
   }
 
   const skipped = results.flatMap((r) => r.skipped ?? []);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped }, null, 2));
+    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings }, null, 2));
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
       // Warnings explain guesses (e.g. a page size assumed to be 250) that may cause the failure.
       for (const w of f.warnings) io.err(`  warning: ${w}`);
+    }
+    for (const { query, warnings: reasons } of warnings) {
+      for (const w of reasons) io.err(`WARN ${query}: ${w}`);
     }
     let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
     if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
