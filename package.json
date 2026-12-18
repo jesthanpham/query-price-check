@@ -16,6 +16,7 @@
     "accuracy": "tsx scripts/accuracy.ts",
     "generate:fresh": "tsx scripts/generate-fresh.ts",
     "sweep": "tsx scripts/sweep.ts",
+    "bench": "tsx scripts/bench.ts",
     "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=bin/qpc.mjs --banner:js='#!/usr/bin/env node' --log-level=warning && node -e \"require('fs').chmodSync('bin/qpc.mjs', 0o755)\""
   },
   "engines": {
