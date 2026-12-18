@@ -9386,6 +9386,7 @@ var package_default = {
   private: true,
   scripts: {
     test: "vitest run",
+    "test:coverage": "vitest run --coverage",
     typecheck: "tsc --noEmit",
     qpc: "tsx src/cli.ts",
     generate: "tsx scripts/generate.ts",
@@ -9395,6 +9396,7 @@ var package_default = {
     accuracy: "tsx scripts/accuracy.ts",
     "generate:fresh": "tsx scripts/generate-fresh.ts",
     sweep: "tsx scripts/sweep.ts",
+    bench: "tsx scripts/bench.ts",
     build: `esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=bin/qpc.mjs --banner:js='#!/usr/bin/env node' --log-level=warning && node -e "require('fs').chmodSync('bin/qpc.mjs', 0o755)"`
   },
   engines: {
@@ -9402,6 +9404,7 @@ var package_default = {
   },
   devDependencies: {
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
     dotenv: "^18.0.10",
     esbuild: "0.28.2",
     graphql: "^17.1.0",
@@ -9821,14 +9824,16 @@ function definedCost(field, kind, parentKind, manualCosts = MANUAL_COSTS, types)
       return CONNECTION_COST;
   }
 }
-function pageSize(args, warnings, path) {
+function pageSize(args, warnings, path, likelyRejected = []) {
   const sizes = [];
   for (const name of ["first", "last"]) {
     if (!(name in args)) continue;
     const value = args[name];
     if (typeof value === "number") {
       if (value < 0 || value > MAX_PAGE_SIZE) {
-        warnings.push(`${path}: "${name}: ${value}" is outside 0-${MAX_PAGE_SIZE}; Shopify will likely reject it.`);
+        const warning = `${path}: "${name}: ${value}" is outside 0-${MAX_PAGE_SIZE}; Shopify will likely reject it.`;
+        warnings.push(warning);
+        likelyRejected.push(warning);
       }
       sizes.push(value);
     } else if (value !== null) {
@@ -9837,7 +9842,9 @@ function pageSize(args, warnings, path) {
     }
   }
   if ("first" in args && "last" in args) {
-    warnings.push(`${path}: Shopify rejects "first" and "last" together.`);
+    const warning = `${path}: Shopify rejects "first" and "last" together.`;
+    warnings.push(warning);
+    if (typeof args.first === "number" && typeof args.last === "number") likelyRejected.push(warning);
   }
   if (sizes.length === 0) {
     warnings.push(`${path}: connection without first/last; assuming ${MAX_PAGE_SIZE}.`);
@@ -9876,7 +9883,8 @@ function estimateQuery(source, options = {}) {
     const pricer = new Pricer(options.manualCosts ?? MANUAL_COSTS, options.schema);
     const rootType = options.schema?.getQueryType()?.name;
     const total = pricer.combine(op.fields, "root", rootType);
-    return { operationName: op.name, total, fields: pricer.fields, warnings: pricer.warnings };
+    const { fields, warnings, likelyRejected } = pricer;
+    return { operationName: op.name, total, fields, warnings, likelyRejected };
   });
 }
 var Pricer = class {
@@ -9888,6 +9896,7 @@ var Pricer = class {
   schema;
   fields = [];
   warnings = [];
+  likelyRejected = [];
   /** Prices sibling fields, taking type conditions (interfaces/unions) into account. */
   combine(fields, parentKind, parentType, path = "query") {
     const conditions = new Set(fields.map((f) => f.onType).filter((t) => t !== void 0));
@@ -9917,7 +9926,7 @@ var Pricer = class {
     let children = 0;
     let total = own;
     if (kind === "connection") {
-      const size = pageSize(field.args, this.warnings, field.path.join("."));
+      const size = pageSize(field.args, this.warnings, field.path.join("."), this.likelyRejected);
       let perItem = 0;
       let once = 0;
       for (const child of field.children) {
@@ -9942,6 +9951,84 @@ var Pricer = class {
   }
 };
 
+// src/fragments.ts
+var FragmentIndex = class {
+  all = [];
+  byName = /* @__PURE__ */ new Map();
+  constructor(documents, unreadable = []) {
+    for (const source of documents) {
+      for (const node of source.document.definitions) {
+        if (node.kind !== kinds_exports.FRAGMENT_DEFINITION) continue;
+        const where = source.label === source.file ? `${source.file}:${node.loc?.startToken.line ?? 1}` : source.label;
+        this.add({ name: node.name.value, where, file: source.file, node, source, text: print(node) });
+      }
+    }
+    for (const { label: label2, file, text } of unreadable) {
+      for (const [, name] of text.matchAll(/\bfragment\s+(\w+)\s+on\b/g)) this.add({ name, where: label2, file });
+    }
+  }
+  /**
+   * The fragments a document's queries use, directly or through other fragments. A fragment
+   * defined nowhere is left out. Throws if a name is ambiguous or its definition is unreadable.
+   */
+  usedBy(query) {
+    const chosen = /* @__PURE__ */ new Map();
+    const visited = /* @__PURE__ */ new Set();
+    const follow = (node, from) => {
+      for (const name of spreadsIn(node)) {
+        for (const candidate of this.nearest(name, from, query)) {
+          if (!candidate.node || !candidate.source) {
+            throw new Error(`Fragment "${name}" (${candidate.where}) can't be read without its \${...} values.`);
+          }
+          const first = chosen.get(name) ?? candidate;
+          chosen.set(name, first);
+          if (first.text !== candidate.text) {
+            throw new Error(
+              `Fragment "${name}" is defined differently in ${first.where} and ${candidate.where}, so it's unclear which one this query uses. Rename one of them.`
+            );
+          }
+          if (visited.has(candidate)) continue;
+          visited.add(candidate);
+          follow(candidate.node, candidate.source);
+        }
+      }
+    };
+    for (const def of query.document.definitions) {
+      if (def.kind === kinds_exports.OPERATION_DEFINITION && def.operation === "query") follow(def, query);
+    }
+    return [...visited];
+  }
+  nearest(name, from, query) {
+    const all = this.byName.get(name) ?? [];
+    const places = [
+      (f) => f.source === query,
+      (f) => f.source === from,
+      (f) => f.file === from.file,
+      (f) => f.file === query.file
+    ];
+    for (const isHere of places) {
+      const found = all.filter(isHere);
+      if (found.length > 0) return found;
+    }
+    return all;
+  }
+  add(fragment) {
+    this.all.push(fragment);
+    const sameName = this.byName.get(fragment.name);
+    if (sameName) sameName.push(fragment);
+    else this.byName.set(fragment.name, [fragment]);
+  }
+};
+function spreadsIn(node) {
+  const names = /* @__PURE__ */ new Set();
+  visit(node, {
+    FragmentSpread(spread) {
+      names.add(spread.name.value);
+    }
+  });
+  return names;
+}
+
 // src/sources.ts
 import { extname } from "node:path";
 var GRAPHQL_EXTENSIONS = [".graphql", ".gql"];
@@ -9957,9 +10044,12 @@ function snippetsIn(file, text) {
   if (!isCodeFile(file)) return [];
   return templateStrings(text).filter((t) => t.tagged || /^\s*#graphql\b/.test(t.body)).map((t) => ({ label: `${file}:${t.line}`, text: t.body, hadPlaceholders: t.hadPlaceholders }));
 }
+var BEFORE_EXPRESSION = new Set(
+  "return typeof instanceof in of new delete void throw case do else yield await default extends".split(" ")
+);
+var STATEMENT_HEADS = /* @__PURE__ */ new Set(["if", "while", "for", "with"]);
 function templateStrings(source) {
   const found = [];
-  let i = 0;
   const n = source.length;
   const lineStarts = [0];
   for (let k = 0; k < n; k++) if (source[k] === "\n") lineStarts.push(k + 1);
@@ -9997,45 +10087,113 @@ function templateStrings(source) {
     }
     return n;
   };
-  const skipExpression = (start) => {
-    let depth = 1;
-    let k = start;
-    while (k < n && depth > 0) {
-      const c = source[k];
-      if (c === "{") depth++;
-      else if (c === "}") depth--;
-      else if (c === "'" || c === '"') {
-        k = skipQuoted(k);
-        continue;
-      } else if (c === "`") {
-        k = readTemplate(k);
-        continue;
-      }
-      k++;
-    }
-    return k;
-  };
+  const skipExpression = (start) => scanCode(start, true);
+  const afterEscape = (k) => k + (source[k + 1] === "\r" && source[k + 2] === "\n" ? 3 : 2);
+  const unclosedUntil = { "'": 0, '"': 0 };
   const skipQuoted = (start) => {
     const quote = source[start];
+    if (start < unclosedUntil[quote]) return start + 1;
     let k = start + 1;
-    while (k < n && source[k] !== quote && source[k] !== "\n") k += source[k] === "\\" ? 2 : 1;
-    return k + 1;
+    while (k < n && source[k] !== quote && source[k] !== "\n") k = source[k] === "\\" ? afterEscape(k) : k + 1;
+    if (source[k] === quote) return k + 1;
+    unclosedUntil[quote] = k;
+    return start + 1;
   };
-  while (i < n) {
-    const c = source[i];
-    if (c === "/" && source[i + 1] === "/") {
-      while (i < n && source[i] !== "\n") i++;
-    } else if (c === "/" && source[i + 1] === "*") {
-      const end = source.indexOf("*/", i + 2);
-      i = end === -1 ? n : end + 2;
-    } else if (c === "'" || c === '"') {
-      i = skipQuoted(i);
-    } else if (c === "`") {
-      i = readTemplate(i);
-    } else {
-      i++;
+  let noRegexUntil = 0;
+  const regexEnd = (start) => {
+    if (start < noRegexUntil) return -1;
+    let inClass = false;
+    let k = start + 1;
+    for (; k < n && source[k] !== "\n"; k++) {
+      const c = source[k];
+      if (c === "\\" && source[k + 1] !== "\n") k++;
+      else if (c === "[") inClass = true;
+      else if (c === "]") inClass = false;
+      else if (c === "/" && !inClass) {
+        k++;
+        while (k < n && /[a-z]/.test(source[k])) k++;
+        return k;
+      }
     }
-  }
+    noRegexUntil = k;
+    return -1;
+  };
+  let notAmbiguousUntil = 0;
+  const scanCode = (start, inExpression) => {
+    let slash = "regex";
+    let depth = 1;
+    let word = "";
+    const parens = [];
+    const wordAt = /[\w$\u0080-\uffff]+/y;
+    let k = start;
+    while (k < n) {
+      const c = source[k];
+      const next = source[k + 1];
+      if (c === " " || c === "	" || c === "\r" || c === "\n") {
+        k++;
+        continue;
+      }
+      if (c === "/" && next === "/") {
+        while (k < n && source[k] !== "\n") k++;
+        continue;
+      }
+      if (c === "/" && next === "*") {
+        const end = source.indexOf("*/", k + 2);
+        k = end === -1 ? n : end + 2;
+        continue;
+      }
+      wordAt.lastIndex = k;
+      const name = wordAt.exec(source)?.[0];
+      if (name !== void 0) {
+        const isProperty = source[k - 1] === "." && source[k - 2] !== ".";
+        slash = !isProperty && BEFORE_EXPRESSION.has(name) ? "regex" : "divide";
+        word = isProperty ? "" : name === "await" && word === "for" ? "for" : name;
+        k += name.length;
+        continue;
+      }
+      const head = STATEMENT_HEADS.has(word);
+      word = "";
+      if (c === "'" || c === '"') {
+        k = skipQuoted(k);
+        slash = "divide";
+      } else if (c === "`") {
+        k = readTemplate(k);
+        slash = "divide";
+      } else if (c === "/") {
+        let end = -1;
+        if (slash === "regex") end = regexEnd(k);
+        else if (slash === "ambiguous" && k >= notAmbiguousUntil) {
+          end = regexEnd(k);
+          if (end !== -1 && source[end] !== ".") {
+            notAmbiguousUntil = end;
+            end = -1;
+          }
+        }
+        slash = end === -1 ? "regex" : "divide";
+        k = end === -1 ? k + 1 : end;
+      } else if ((c === "+" || c === "-") && next === c) {
+        slash = "divide";
+        k += 2;
+      } else if (c === "." && next === "." && source[k + 2] === ".") {
+        slash = "regex";
+        k += 3;
+      } else if (c === "=" && next === ">") {
+        slash = "regex";
+        k += 2;
+      } else {
+        if (c === "(") parens.push(head);
+        if (c === "{") depth++;
+        if (c === "}" && --depth === 0 && inExpression) return k + 1;
+        if (c === ")") slash = parens.pop() ? "regex" : "divide";
+        else if (c === "}") slash = "ambiguous";
+        else if (c === "]" || c === "<" || c === ">" || c === ".") slash = "divide";
+        else if (!(c === "!" && slash === "divide" && /[\w$)\]]/.test(source[k - 1] ?? ""))) slash = "regex";
+        k++;
+      }
+    }
+    return n;
+  };
+  scanCode(0, false);
   return found.sort((a, b) => a.line - b.line);
 }
 
@@ -10055,8 +10213,8 @@ searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
 --schema uses an Admin API introspection JSON for type-aware pricing, and reports what
-Shopify would reject: unknown fields, arguments and types, wrong argument values, and
-missing required arguments.`;
+Shopify would reject: anything that isn't valid GraphQL for that schema, such as unknown
+fields, wrong argument values, undeclared variables and objects without a selection.`;
 var TOP_N = 5;
 var SKIPPED_FOLDERS = /* @__PURE__ */ new Set(["node_modules", "build", "dist", "coverage"]);
 function runCli(argv, io) {
@@ -10146,10 +10304,11 @@ ${USAGE}`);
   const errors = [];
   const notes = [];
   const docs = [];
-  const snippets = [...typed];
+  const unreadable = [];
+  const snippets = typed.map((t) => ({ ...t, file: t.label }));
   for (const file of files) {
     try {
-      snippets.push(...snippetsIn(file, readFileSync2(file, "utf8")));
+      for (const s of snippetsIn(file, readFileSync2(file, "utf8"))) snippets.push({ ...s, file });
     } catch (e) {
       const err = e;
       errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
@@ -10157,22 +10316,22 @@ ${USAGE}`);
   }
   for (const snippet of snippets) {
     try {
-      docs.push({ label: snippet.label, document: parse(snippet.text) });
+      const { label: label2, file, hadPlaceholders } = snippet;
+      docs.push({ label: label2, file, hadPlaceholders, document: parse(snippet.text) });
     } catch (e) {
       const message = e.message;
-      if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
-      else errors.push(`${snippet.label}: ${message}`);
+      if (snippet.hadPlaceholders) {
+        notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+        unreadable.push(snippet);
+      } else errors.push(`${snippet.label}: ${message}`);
     }
   }
-  const sharedFragments = /* @__PURE__ */ new Map();
-  for (const { document } of docs) {
-    for (const def of document.definitions) {
-      if (def.kind === kinds_exports.FRAGMENT_DEFINITION) sharedFragments.set(def.name.value, def);
-    }
-  }
+  const fragments = new FragmentIndex(docs, unreadable);
+  const usedFragments = /* @__PURE__ */ new Set();
   const results = [];
   let queryCount = 0;
-  for (const { label: where, document } of docs) {
+  for (const doc of docs) {
+    const { label: where, document } = doc;
     const operations = document.definitions.filter(
       (d) => d.kind === kinds_exports.OPERATION_DEFINITION
     );
@@ -10184,8 +10343,16 @@ ${USAGE}`);
     }
     queryCount += queries.length;
     const ownFragments = document.definitions.filter((d) => d.kind === kinds_exports.FRAGMENT_DEFINITION);
+    let used;
+    try {
+      used = fragments.usedBy(doc);
+    } catch (e) {
+      errors.push(`${where}: ${e.message}`);
+      continue;
+    }
+    for (const f of used) usedFragments.add(f);
     if (schema) {
-      const problems = schemaProblems(schema, queries, ownFragments, sharedFragments);
+      const problems = schemaProblems(schema, doc, queries, used);
       if (problems.length > 0) {
         for (const p of problems) errors.push(`${where}: ${p}`);
         continue;
@@ -10195,12 +10362,18 @@ ${USAGE}`);
       const text = print({ kind: kinds_exports.DOCUMENT, definitions: [...queries, ...ownFragments] });
       const estimates = estimateQuery(text, {
         schema,
-        sharedFragments,
+        sharedFragments: new Map(used.map((f) => [f.name, f.node])),
         useVariableDefaults: command === "estimate"
       });
       results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
     } catch (e) {
       errors.push(`${where}: ${e.message}`);
+    }
+  }
+  if (schema && queryCount > 0) {
+    for (const f of fragments.all) {
+      if (!f.node || usedFragments.has(f)) continue;
+      for (const p of unusedFragmentProblems(schema, f.node)) errors.push(`${f.where}: ${p}`);
     }
   }
   if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
@@ -10214,17 +10387,21 @@ ${USAGE}`);
   for (const e of errors) io.err(e);
   return errors.length > 0 ? 2 : code;
 }
-function schemaProblems(schema, queries, ownFragments, sharedFragments) {
-  const own = new Set(ownFragments.map((f) => f.name.value));
-  const others = [...sharedFragments.values()].filter((f) => !own.has(f.name.value));
-  const document = { kind: kinds_exports.DOCUMENT, definitions: [...queries, ...ownFragments, ...others] };
-  return validate(schema, document, [
-    FieldsOnCorrectTypeRule,
-    KnownArgumentNamesRule,
-    KnownTypeNamesRule,
-    ValuesOfCorrectTypeRule,
-    ProvidedRequiredArgumentsRule
-  ]).map(
+var SCHEMA_RULES = specifiedRules.filter((r) => r !== NoUnusedFragmentsRule);
+function schemaProblems(schema, doc, queries, used) {
+  const own = used.filter((f) => f.source === doc);
+  const others = new Map(used.filter((f) => f.source !== doc).map((f) => [f.name, f]));
+  const definitions = [...queries, ...[...own, ...others.values()].map((f) => f.node)];
+  const incomplete = doc.hadPlaceholders || used.some((f) => f.source?.hadPlaceholders);
+  const rules = incomplete ? SCHEMA_RULES.filter((r) => r !== NoUnusedVariablesRule) : SCHEMA_RULES;
+  return validate(schema, { kind: kinds_exports.DOCUMENT, definitions }, rules).map((e) => {
+    const hint = /^Unknown fragment /.test(e.message) ? " If it is defined in another file, pass that file or its folder too." : "";
+    return `${e.message}${hint} (checked against --schema)`;
+  });
+}
+function unusedFragmentProblems(schema, node) {
+  const rules = SCHEMA_RULES.filter((r) => r !== KnownFragmentNamesRule);
+  return validate(schema, { kind: kinds_exports.DOCUMENT, definitions: [node] }, rules).map(
     (e) => `${e.message} (checked against --schema)`
   );
 }
@@ -10233,15 +10410,17 @@ function expandPatterns(patterns) {
   const canHoldQueries = (f) => (isGraphqlFile(f) || isCodeFile(f)) && !isDirectory(f);
   for (const pattern of patterns) {
     let matches;
-    if (/[*?[{]/.test(pattern)) {
+    if (/[*?[{]/.test(pattern) && !existsSync(pattern)) {
       matches = globSync(pattern).filter((f) => canHoldQueries(f) && !f.split(/[\\/]/).includes("node_modules"));
     } else if (isDirectory(pattern)) {
-      matches = globSync(join2(pattern, "**/*"), {
+      matches = globSync("**/*", {
+        cwd: pattern,
+        // not part of the glob: the folder's own name may contain brackets
         exclude: (entry) => {
           const name = basename(String(entry));
           return SKIPPED_FOLDERS.has(name) || name.startsWith(".") && name.length > 1;
         }
-      }).filter(canHoldQueries);
+      }).map((f) => join2(pattern, f)).filter(canHoldQueries);
     } else if (existsSync(pattern) && !canHoldQueries(pattern)) {
       throw new Error(`"${pattern}" is not a .graphql, .gql or JS/TS file, so it can't hold queries.`);
     } else {
@@ -10281,6 +10460,7 @@ function printEstimates(results, json, io) {
 }
 function check(results, budget, json, io) {
   const failures = [];
+  const warnings = [];
   let count = 0;
   for (const { file, estimates } of results) {
     for (const est of estimates) {
@@ -10299,16 +10479,21 @@ function check(results, budget, json, io) {
           reason: `over budget of ${budget}`,
           warnings: est.warnings
         });
+      } else if (est.likelyRejected.length > 0) {
+        warnings.push({ query: label(file, est), warnings: est.likelyRejected });
       }
     }
   }
   const skipped = results.flatMap((r) => r.skipped ?? []);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped }, null, 2));
+    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings }, null, 2));
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
       for (const w of f.warnings) io.err(`  warning: ${w}`);
+    }
+    for (const { query, warnings: reasons } of warnings) {
+      for (const w of reasons) io.err(`WARN ${query}: ${w}`);
     }
     let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
     if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;

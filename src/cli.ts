@@ -15,23 +15,22 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
-  FieldsOnCorrectTypeRule,
   Kind,
-  KnownArgumentNamesRule,
-  KnownTypeNamesRule,
-  ProvidedRequiredArgumentsRule,
-  ValuesOfCorrectTypeRule,
+  KnownFragmentNamesRule,
+  NoUnusedFragmentsRule,
+  NoUnusedVariablesRule,
   parse,
   print,
+  specifiedRules,
   validate,
-  type DefinitionNode,
-  type DocumentNode,
   type FragmentDefinitionNode,
   type GraphQLSchema,
   type OperationDefinitionNode,
+  type ValidationRule,
 } from "graphql";
 import pkg from "../package.json" with { type: "json" };
 import { estimateQuery, type Estimate } from "./estimate.ts";
+import { FragmentIndex, type FragmentSource, type SourceDocument, type UnreadableDocument } from "./fragments.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
 import { loadSchema } from "./schema.ts";
 import { isCodeFile, isGraphqlFile, snippetsIn, type Snippet } from "./sources.ts";
@@ -58,8 +57,8 @@ searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
 --schema uses an Admin API introspection JSON for type-aware pricing, and reports what
-Shopify would reject: unknown fields, arguments and types, wrong argument values, and
-missing required arguments.`;
+Shopify would reject: anything that isn't valid GraphQL for that schema, such as unknown
+fields, wrong argument values, undeclared variables and objects without a selection.`;
 
 /** How many of the most expensive fields `estimate` lists per query. */
 const TOP_N = 5;
@@ -172,11 +171,12 @@ export function runCli(argv: string[], io: Output): number {
   // Parse every document first, so a fragment defined in one file can be used in another.
   const errors: string[] = [];
   const notes: string[] = [];
-  const docs: { label: string; document: DocumentNode }[] = [];
-  const snippets: Snippet[] = [...typed];
+  const docs: SourceDocument[] = [];
+  const unreadable: UnreadableDocument[] = [];
+  const snippets: (Snippet & { file: string })[] = typed.map((t) => ({ ...t, file: t.label }));
   for (const file of files) {
     try {
-      snippets.push(...snippetsIn(file, readFileSync(file, "utf8")));
+      for (const s of snippetsIn(file, readFileSync(file, "utf8"))) snippets.push({ ...s, file });
     } catch (e) {
       const err = e as NodeJS.ErrnoException;
       errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
@@ -184,26 +184,26 @@ export function runCli(argv: string[], io: Output): number {
   }
   for (const snippet of snippets) {
     try {
-      docs.push({ label: snippet.label, document: parse(snippet.text) });
+      const { label, file, hadPlaceholders } = snippet;
+      docs.push({ label, file, hadPlaceholders, document: parse(snippet.text) });
     } catch (e) {
       const message = (e as Error).message;
       // ${...} can stand for anything (a page size, a field list); without it the text may
       // not parse. That's a limit of reading source code, not an error in the user's query.
-      if (snippet.hadPlaceholders) notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
-      else errors.push(`${snippet.label}: ${message}`);
+      if (snippet.hadPlaceholders) {
+        notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+        unreadable.push(snippet);
+      } else errors.push(`${snippet.label}: ${message}`);
     }
   }
 
-  const sharedFragments = new Map<string, FragmentDefinitionNode>();
-  for (const { document } of docs) {
-    for (const def of document.definitions) {
-      if (def.kind === Kind.FRAGMENT_DEFINITION) sharedFragments.set(def.name.value, def);
-    }
-  }
+  const fragments = new FragmentIndex(docs, unreadable);
+  const usedFragments = new Set<FragmentSource>();
 
   const results: FileResult[] = [];
   let queryCount = 0;
-  for (const { label: where, document } of docs) {
+  for (const doc of docs) {
+    const { label: where, document } = doc;
     const operations = document.definitions.filter(
       (d): d is OperationDefinitionNode => d.kind === Kind.OPERATION_DEFINITION,
     );
@@ -218,8 +218,17 @@ export function runCli(argv: string[], io: Output): number {
     queryCount += queries.length;
     const ownFragments = document.definitions.filter((d) => d.kind === Kind.FRAGMENT_DEFINITION);
 
+    let used: FragmentSource[];
+    try {
+      used = fragments.usedBy(doc);
+    } catch (e) {
+      errors.push(`${where}: ${(e as Error).message}`);
+      continue;
+    }
+    for (const f of used) usedFragments.add(f);
+
     if (schema) {
-      const problems = schemaProblems(schema, queries, ownFragments, sharedFragments);
+      const problems = schemaProblems(schema, doc, queries, used);
       if (problems.length > 0) {
         for (const p of problems) errors.push(`${where}: ${p}`);
         continue;
@@ -231,12 +240,20 @@ export function runCli(argv: string[], io: Output): number {
       // `check` prices variables at their worst case (see ParseOptions.useDefaults).
       const estimates = estimateQuery(text, {
         schema,
-        sharedFragments,
+        sharedFragments: new Map(used.map((f) => [f.name, f.node!])),
         useVariableDefaults: command === "estimate",
       });
       results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
     } catch (e) {
       errors.push(`${where}: ${(e as Error).message}`);
+    }
+  }
+
+  // Fragments no query uses aren't priced, but a typo in one is still worth reporting.
+  if (schema && queryCount > 0) {
+    for (const f of fragments.all) {
+      if (!f.node || usedFragments.has(f)) continue;
+      for (const p of unusedFragmentProblems(schema, f.node)) errors.push(`${f.where}: ${p}`);
     }
   }
 
@@ -256,34 +273,47 @@ export function runCli(argv: string[], io: Output): number {
   return errors.length > 0 ? 2 : code;
 }
 
+/** Every standard GraphQL check, except that shared fragments may go unused. */
+const SCHEMA_RULES: readonly ValidationRule[] = specifiedRules.filter((r) => r !== NoUnusedFragmentsRule);
+
 /**
- * With a schema, reports what Shopify would reject: fields, arguments and types that don't
- * exist, argument values of the wrong type (e.g. an enum value like `sortKey: PRICE` that
- * isn't allowed) and missing required arguments. A typo fails loudly instead of being priced.
+ * With a schema, reports what Shopify would reject: anything that isn't valid GraphQL, such as
+ * unknown fields, wrong argument values (e.g. an enum value like `sortKey: PRICE` that isn't
+ * allowed) and undeclared variables. A typo fails loudly instead of being priced.
  */
 function schemaProblems(
   schema: GraphQLSchema,
+  doc: SourceDocument,
   queries: OperationDefinitionNode[],
-  ownFragments: DefinitionNode[],
-  sharedFragments: Map<string, FragmentDefinitionNode>,
+  used: FragmentSource[],
 ): string[] {
-  const own = new Set(ownFragments.map((f) => (f as FragmentDefinitionNode).name.value));
-  const others = [...sharedFragments.values()].filter((f) => !own.has(f.name.value));
-  const document: DocumentNode = { kind: Kind.DOCUMENT, definitions: [...queries, ...ownFragments, ...others] };
-  return validate(schema, document, [
-    FieldsOnCorrectTypeRule,
-    KnownArgumentNamesRule,
-    KnownTypeNamesRule,
-    ValuesOfCorrectTypeRule,
-    ProvidedRequiredArgumentsRule,
-  ]).map(
+  // Identical copies from other files count once; two in the query's own document are an error.
+  const own = used.filter((f) => f.source === doc);
+  const others = new Map(used.filter((f) => f.source !== doc).map((f) => [f.name, f]));
+  const definitions = [...queries, ...[...own, ...others.values()].map((f) => f.node!)];
+  // A variable that looks unused may be used inside a ${...} we had to drop.
+  const incomplete = doc.hadPlaceholders || used.some((f) => f.source?.hadPlaceholders);
+  const rules = incomplete ? SCHEMA_RULES.filter((r) => r !== NoUnusedVariablesRule) : SCHEMA_RULES;
+  return validate(schema, { kind: Kind.DOCUMENT, definitions }, rules).map((e) => {
+    const hint = /^Unknown fragment /.test(e.message)
+      ? " If it is defined in another file, pass that file or its folder too."
+      : "";
+    return `${e.message}${hint} (checked against --schema)`;
+  });
+}
+
+/** The same for a fragment no query uses. Fragments it spreads are checked on their own. */
+function unusedFragmentProblems(schema: GraphQLSchema, node: FragmentDefinitionNode): string[] {
+  const rules = SCHEMA_RULES.filter((r) => r !== KnownFragmentNamesRule);
+  return validate(schema, { kind: Kind.DOCUMENT, definitions: [node] }, rules).map(
     (e) => `${e.message} (checked against --schema)`,
   );
 }
 
 /**
  * Turns file names, folders and globs into a sorted list of files that can hold queries:
- * .graphql/.gql, and JS/TS files (searched for inline queries). Folders skip node_modules,
+ * .graphql/.gql, and JS/TS files (searched for inline queries). A path that exists is taken
+ * literally, so a route like `routes/[id].tsx` is not read as a glob. Folders skip node_modules,
  * build output and dot-folders. Throws if a glob or folder matches nothing, or if a file named
  * directly can't hold queries: in CI a typo in a path should fail loudly, not silently check
  * fewer files.
@@ -293,15 +323,18 @@ export function expandPatterns(patterns: string[]): string[] {
   const canHoldQueries = (f: string) => (isGraphqlFile(f) || isCodeFile(f)) && !isDirectory(f);
   for (const pattern of patterns) {
     let matches: string[];
-    if (/[*?[{]/.test(pattern)) {
+    if (/[*?[{]/.test(pattern) && !existsSync(pattern)) {
       matches = globSync(pattern).filter((f) => canHoldQueries(f) && !f.split(/[\\/]/).includes("node_modules"));
     } else if (isDirectory(pattern)) {
-      matches = globSync(join(pattern, "**/*"), {
+      matches = globSync("**/*", {
+        cwd: pattern, // not part of the glob: the folder's own name may contain brackets
         exclude: (entry) => {
           const name = basename(String(entry));
           return SKIPPED_FOLDERS.has(name) || (name.startsWith(".") && name.length > 1);
         },
-      }).filter(canHoldQueries);
+      })
+        .map((f) => join(pattern, f))
+        .filter(canHoldQueries);
     } else if (existsSync(pattern) && !canHoldQueries(pattern)) {
       // Named on purpose, so don't drop it quietly: `qpc check q.txt app` would otherwise
       // check every file except the one asked for.
@@ -351,6 +384,8 @@ function printEstimates(results: FileResult[], json: boolean, io: Output): numbe
 
 function check(results: FileResult[], budget: number, json: boolean, io: Output): number {
   const failures: { query: string; total: number; reason: string; warnings: string[] }[] = [];
+  // Passing queries print only what Shopify will likely reject, not every guess we made.
+  const warnings: { query: string; warnings: string[] }[] = [];
   let count = 0;
   for (const { file, estimates } of results) {
     for (const est of estimates) {
@@ -369,18 +404,23 @@ function check(results: FileResult[], budget: number, json: boolean, io: Output)
           reason: `over budget of ${budget}`,
           warnings: est.warnings,
         });
+      } else if (est.likelyRejected.length > 0) {
+        warnings.push({ query: label(file, est), warnings: est.likelyRejected });
       }
     }
   }
 
   const skipped = results.flatMap((r) => r.skipped ?? []);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped }, null, 2));
+    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings }, null, 2));
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
       // Warnings explain guesses (e.g. a page size assumed to be 250) that may cause the failure.
       for (const w of f.warnings) io.err(`  warning: ${w}`);
+    }
+    for (const { query, warnings: reasons } of warnings) {
+      for (const w of reasons) io.err(`WARN ${query}: ${w}`);
     }
     let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
     if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;

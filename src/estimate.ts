@@ -43,6 +43,8 @@ export interface Estimate {
   fields: FieldCost[];
   /** Things the estimate had to guess about (e.g. an unknown page size). */
   warnings: string[];
+  /** The warnings above that say Shopify will likely reject the query, not just that we guessed. */
+  likelyRejected: string[];
 }
 
 export interface EstimateOptions {
@@ -67,13 +69,15 @@ export function estimateQuery(source: string, options: EstimateOptions = {}): Es
     const rootType = options.schema?.getQueryType()?.name;
     // The root query object itself is free; only the fields under it cost anything.
     const total = pricer.combine(op.fields, "root", rootType);
-    return { operationName: op.name, total, fields: pricer.fields, warnings: pricer.warnings };
+    const { fields, warnings, likelyRejected } = pricer;
+    return { operationName: op.name, total, fields, warnings, likelyRejected };
   });
 }
 
 class Pricer {
   readonly fields: FieldCost[] = [];
   readonly warnings: string[] = [];
+  readonly likelyRejected: string[] = [];
 
   constructor(
     private readonly manualCosts: Readonly<Record<string, number>>,
@@ -118,7 +122,7 @@ class Pricer {
     let children = 0;
     let total = own;
     if (kind === "connection") {
-      const size = pageSize(field.args, this.warnings, field.path.join("."));
+      const size = pageSize(field.args, this.warnings, field.path.join("."), this.likelyRejected);
       let perItem = 0;
       let once = 0;
       for (const child of field.children) {

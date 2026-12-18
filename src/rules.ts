@@ -357,16 +357,24 @@ export function definedCost(
  * without `before`, and rejects `first` and `last` together ("first and last cannot be used
  * together"; 9 test queries), so the larger-of-the-two fallback below never applies to a
  * query Shopify accepts; we warn instead. With neither, we assume MAX_PAGE_SIZE and warn
- * (Shopify rejects those too).
+ * (Shopify rejects those too). Warnings about values we know Shopify won't accept, as opposed
+ * to guesses, are also added to `likelyRejected`.
  */
-export function pageSize(args: Record<string, unknown>, warnings: string[], path: string): number {
+export function pageSize(
+  args: Record<string, unknown>,
+  warnings: string[],
+  path: string,
+  likelyRejected: string[] = [],
+): number {
   const sizes: number[] = [];
   for (const name of ["first", "last"]) {
     if (!(name in args)) continue;
     const value = args[name];
     if (typeof value === "number") {
       if (value < 0 || value > MAX_PAGE_SIZE) {
-        warnings.push(`${path}: "${name}: ${value}" is outside 0-${MAX_PAGE_SIZE}; Shopify will likely reject it.`);
+        const warning = `${path}: "${name}: ${value}" is outside 0-${MAX_PAGE_SIZE}; Shopify will likely reject it.`;
+        warnings.push(warning);
+        likelyRejected.push(warning);
       }
       sizes.push(value);
     }
@@ -376,7 +384,10 @@ export function pageSize(args: Record<string, unknown>, warnings: string[], path
     }
   }
   if ("first" in args && "last" in args) {
-    warnings.push(`${path}: Shopify rejects "first" and "last" together.`);
+    const warning = `${path}: Shopify rejects "first" and "last" together.`;
+    warnings.push(warning);
+    // With variables, usually only one of the two is sent (the common pagination pattern).
+    if (typeof args.first === "number" && typeof args.last === "number") likelyRejected.push(warning);
   }
   if (sizes.length === 0) {
     warnings.push(`${path}: connection without first/last; assuming ${MAX_PAGE_SIZE}.`);

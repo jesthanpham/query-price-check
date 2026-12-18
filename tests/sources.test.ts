@@ -38,6 +38,92 @@ describe("templateStrings", () => {
   });
 });
 
+// Anything the scanner misreads as an opening quote or backtick hides the queries after it, so
+// each case puts a query after the tricky line and checks it is still found, on the right line.
+describe("regex literals, division and JSX", () => {
+  const QUERY = "gql`{ shop { name } }`";
+  const linesFound = (source: string) => snippetsIn("a.tsx", source).map((s) => Number(s.label.split(":")[1]));
+
+  it.each([
+    ["a backtick", "s.replace(/`/g, '');"],
+    ["a double quote", 's.replace(/"/g, "");'],
+    ["a slash inside a character class", "s.replace(/[/`]/g, '');"],
+    ["a bracket and a slash escaped", "s.replace(/\\[\\/`/g, '');"],
+    ["an escaped bracket inside a class", "s.replace(/[\\]/`]/g, '');"],
+    ["after return", "function f() { return /`/; }"],
+    ["after =", "const re = /`/gi;"],
+    ["after a comma", "f(a, /`/);"],
+    ["after =>", "const f = () => /`/;"],
+    ["after !", "if (!/`/.test(s)) f();"],
+    ["after &&", "a && /`/.test(s);"],
+    ["after an if condition", "if (f(a)) /`/.test(s);"],
+    ["after a for await header", "for await (const x of y) /`/.test(x);"],
+    ["after a block", "if (a) { b(); } /`/.test(s);"],
+    ["after a comment", "x = /* ` */ /`/;"],
+    ["after a spread", "f(.../`/.exec(s));"],
+    ["at the start of the file", "/`/.test(s);"],
+  ])("skips a regex: %s", (_name, line) => {
+    expect(linesFound(`${line}\n\nconst Q = ${QUERY};`)).toEqual([3]);
+    expect(linesFound(`${line} const Q = ${QUERY};`)).toEqual([1]);
+    expect(linesFound(`const s = \`\${(() => { ${line}\n })()}\`;\nconst Q = ${QUERY};`)).toEqual([3]);
+  });
+
+  it.each([
+    ["identifiers", "a / b"],
+    ["postfix ++", "x++ / 2"],
+    ["postfix --", "x-- / 2"],
+    ["an index", "arr[0] / 2"],
+    ["a closing parenthesis", "(a + b) / 2"],
+    ["a call named like a keyword", "o.if(a) / 2"],
+    ["a property named like a keyword", "o.return / 2"],
+    ["a non-null assertion", "x! / 2"],
+    ["a number", "10 / 2"],
+    ["a string", "'10' / 2"],
+    ["a template", "`10` / 2"],
+    ["an object literal", "{ a: 1 } / 2"],
+  ])("does not take division for a regex: %s", (_name, expression) => {
+    // Read as a regex, the first slash would run to the second one and swallow the query.
+    expect(linesFound(`f(${expression}, ${QUERY}, 1 / 2);`)).toEqual([1]);
+    expect(linesFound(`\`\${f(${expression}, ${QUERY}, 1 / 2)}\``)).toEqual([1]);
+  });
+
+  it.each([
+    ["closing tags", `<b>{f(${QUERY})}</b>`],
+    ["self-closing tags", `<br /><A q={${QUERY}} /><A b="c" /><A {...p} />`],
+    ["a slash between expressions", `<b>{a} / {f(${QUERY})} / {c}</b>`],
+    ["a slash as text", `<b>/</b>{f(${QUERY})}<b>/ month</b>`],
+    ["an apostrophe in text", `<p>Don't {f(${QUERY})}</p>`],
+    ["a double quote in text", `<p>5" {f(${QUERY})}</p>`],
+  ])("reads past JSX: %s", (_name, jsx) => {
+    expect(linesFound(`const a = ${jsx};\nconst Q = ${QUERY};`)).toEqual([1, 2]);
+  });
+
+  it("keeps a multi-line query that opens after an apostrophe in JSX text", () => {
+    expect(linesFound(`<p>Don't {f(gql\`\n{ shop { name } }\`)}</p>\nconst Q = ${QUERY};`)).toEqual([1, 3]);
+  });
+
+  it("skips backticks, quotes and braces in comments, also inside ${...}", () => {
+    const source = ["// it's a `", "/* ` \" */", "const a = `${/* ` } */ b // ` }", "}`;", `const Q = ${QUERY};`].join("\n");
+    expect(linesFound(source)).toEqual([5]);
+  });
+
+  it("keeps strings that continue on the next line in one piece", () => {
+    for (const eol of ["\n", "\r\n"]) {
+      expect(linesFound(`const a = 'one \\${eol}two \`';${eol}const Q = ${QUERY};`)).toEqual([3]);
+    }
+  });
+
+  it.each([["/[", "("], ["\\'", ""], ["(/a", ""], ["a / b; ", ""], ["if (", ""], ["} /", ""]])(
+    "stays linear on one long line of %j",
+    (chunk, prefix) => {
+      const start = performance.now();
+      templateStrings(prefix + chunk.repeat(200_000));
+      // Rescanning the line at every slash or quote would take many seconds here.
+      expect(performance.now() - start).toBeLessThan(1000);
+    },
+  );
+});
+
 describe("snippetsIn", () => {
   it("keeps tagged templates and #graphql templates, and drops ordinary ones", () => {
     const source = [
