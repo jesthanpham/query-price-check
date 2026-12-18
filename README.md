@@ -5,9 +5,9 @@ Predicts what a **Shopify Admin GraphQL query will cost** against your rate limi
 goes over a budget you set. It reads `.graphql` files and queries written inline in JS/TS
 (`#graphql` or `gql` template strings, as in Shopify's app template).
 
-> **Accuracy (Admin API 2026-10):** on 82 real production queries from Microsoft's
-> open-source Shopify connector, `qpc` predicted Shopify's exact cost for **82/82** with
-> `--schema` and **79/82** without it. Across six held-out sets (fresh, adversarial, external,
+> **Accuracy (Admin API 2026-10):** on 82 production query files from Microsoft's
+> open-source Shopify connector (61 distinct queries), `qpc` predicted Shopify's exact cost for
+> **82/82** with `--schema` and **79/82** without it. Across six held-out sets (fresh, adversarial, external,
 > last, args and scopes: 361 queries, each committed before measuring and scored once) it was exact on **353/361 (98%)** with `--schema` and
 > **342/361 (95%)** without. See [Accuracy](#accuracy) and [RESULTS.md](RESULTS.md).
 
@@ -77,6 +77,9 @@ npm install
 npm test
 ```
 
+`npm run test:coverage` is what CI runs: the same tests, failing if coverage of `src/` drops
+below the floor in `vitest.config.ts`. `npm run bench` prints the [timings](#speed) for your machine.
+
 Inside a clone, `npm run --silent qpc -- <args>` runs the TypeScript source. The release package runs
 `bin/qpc.mjs`, a single-file build of the same CLI; rebuild it with `npm run build` after
 changing `src/` (CI fails if it is out of date), and `npm pack` builds the release package.
@@ -93,8 +96,7 @@ In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](#try-it-in-30-
   passed in the same command.
 - **Files, folders and globs**: `qpc check app`, `qpc check "app/**/*.{graphql,ts,tsx}"`.
   Folders are searched recursively, skipping `node_modules`, `build`, `dist`, `coverage` and
-  dot-folders. A path or glob that matches nothing is an error, and so is a file named directly
-  that isn't `.graphql`/`.gql` or JS/TS, so a typo can't skip files.
+  dot-folders. A path or glob that matches nothing is an error, so a typo can't skip files.
 - **`.graphql` and `.gql` files.**
 - **Queries inline in JS/TS** (`.ts .tsx .js .jsx .mjs .cjs .mts .cts`): template strings that
   start with the `#graphql` marker, or are tagged `gql`/`graphql`. Results point at
@@ -104,6 +106,20 @@ In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](#try-it-in-30-
 - **Fragments** can be defined in one file and used in another.
 - **Mutations and subscriptions are skipped and listed**, never priced or sent; `check` says
   how many it skipped.
+
+### Not released yet
+
+These work in a clone, but not in v0.2.2, which the `npx` commands run:
+
+- A file named directly that isn't `.graphql`/`.gql` or JS/TS is an error. v0.2.2 ignores it if
+  other files match.
+- A path that exists is used as written, so `'routes/[id].tsx'` isn't read as a glob.
+- A regex literal containing a backtick or quote no longer hides the queries after it.
+- When files define different fragments with the same name, the nearest one is used: same
+  document, then same file. If only other files define it and they differ, it's an error.
+- `check` prints a `WARN` for a passing query that Shopify will likely reject, such as
+  `first: 99999`. The exit code doesn't change.
+- `--schema` runs all of GraphQL's validation rules except the unused-fragment one.
 
 ### Estimate
 
@@ -175,6 +191,23 @@ it runs `qpc check` on every pull request.
 
 ## How the estimate works
 
+```mermaid
+flowchart TD
+  subgraph offline["qpc: offline, no API key"]
+    sources["Sources<br/>.graphql files, inline JS/TS, --query, stdin"] --> parse["Parse<br/>flatten fragments and variables"]
+    parse --> classify["Classify<br/>scalar, object or connection"]
+    schema["schema.json<br/>(optional, --schema)"] -.-> classify
+    classify --> rules["Rules<br/>price each field"]
+    rules --> estimate["qpc estimate<br/>total and breakdown"]
+    rules --> check["qpc check<br/>exit 1 if over budget"]
+  end
+  subgraph measuring["Measuring: development only, needs a dev store"]
+    corpus["Query corpora"] --> shopify["Shopify Admin API"]
+    shopify --> fixtures["fixtures/measured<br/>real costs"]
+  end
+  fixtures -. "rules written from these" .-> rules
+```
+
 1. **Parse** the query with the official `graphql` package and flatten fragments, aliases,
    variables and `@skip`/`@include` into a plain tree ([src/parse.ts](src/parse.ts)).
 2. **Classify** each field as scalar, object, or connection: from the query's shape alone
@@ -187,11 +220,30 @@ it runs `qpc check` on every pull request.
 
 The rules were learned by measuring queries on a practice store with Shopify's per-field
 cost breakdown: 297 in the original corpus (split 80/20 into train/holdout *before*
-measuring), plus 88 in a later fresh holdout. Rules were tuned on train only, and each
-holdout was scored once. The biggest finding is that page size isn't a straight multiplier:
+measuring), then 440 more in later held-out sets. Each held-out score was taken once, before
+any rule was changed because of that set; costs it missed were then added to the rules. The biggest finding is that page size isn't a straight multiplier:
 one item's cost is multiplied by `max(1, floor(2 ln(size)))`, so `first: 250` costs about 11
 items, not 250. That formula also predicted every new page size in the fresh holdout. The
 full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md).
+
+## Speed
+
+Measured with `npm run bench` on 2026-12-18: Apple M4 (10 cores, 16 GB), macOS 26.5.2,
+Node v24.19.0, on this repo's source, not the v0.2.2 release. The machine was busy with other
+work (load average about 32), so treat these as rough.
+
+| | Median | p95 |
+|---|---|---|
+| Estimate one query, without the schema | 8.8 µs | 23.1 µs |
+| Estimate one query, with the schema already loaded | 10.1 µs | 26.0 µs |
+| Load `fixtures/schema.json` | 35.6 ms | 45.4 ms |
+| `qpc estimate` on one file, whole process | 31.6 ms | 33.8 ms |
+| The same with `--schema` | 82.1 ms | 92.5 ms |
+| Node starting and doing nothing, for comparison | 22.3 ms | 27.4 ms |
+
+The first two rows time `estimateQuery` (parse, classify, price) on each of the 737 measured
+queries, 50 times each after 10 warm-up rounds. The others are 30 runs each. The process rows
+run `bin/qpc.mjs` directly, without `npx`. Speed is not checked in CI.
 
 ## Accuracy
 
@@ -208,11 +260,27 @@ full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md)
 | Scopes: 36 queries on roots opened by 14 extra read scopes | 36/36 | 36/36 |
 
 Measured 2026-11-27 on Admin API 2026-10. Every fresh-holdout miss was a field with a manual
-cost Shopify sets (e.g. `productComponentsCount` costs 10). To find the rest, a field sweep
-(`npm run sweep`) measured the own cost of every field the app can read: 5,563 fields on 866
-types (after a re-sweep with 14 more read scopes). Every non-default cost it found is now in `src/rules.ts`. Fresh2 was generated after that and scored
-once. Its 100% means the combining rules are exact once each field's cost is known. Fields
-the app can't read (they need other scopes) are unmeasured and can still surprise it. Details, caveats and confidence intervals are in [RESULTS.md](RESULTS.md).
+cost Shopify sets (e.g. `productComponentsCount` costs 10). To find more of them, a field sweep
+(`npm run sweep`) measured the own cost of 1,509 fields, and the non-default ones went into
+`src/rules.ts`. Fresh2 was generated after that and scored once. Its 100% means the combining
+rules are exact once each field's cost is known. Later sweeps, with 14 more read scopes, took
+the total to 5,563 fields on 866 types. Fields the app can't read (they need other scopes) are
+unmeasured and can still surprise it.
+
+The external set counts files. 21 of its 82 are the next-page version of another file and become
+the same query once the cursor is removed. Counting each query once, it scored 61/61 with
+`--schema` and 59/61 without.
+
+Details, caveats and confidence intervals are in [RESULTS.md](RESULTS.md).
+
+### Regression check
+
+`npm test` replays all 737 distinct measured queries and compares each total with the cost
+Shopify returned: 737/737 exact with the schema, 734/737 without. The three misses are listed by
+name in [tests/measured-regression.test.ts](tests/measured-regression.test.ts), and any other
+difference fails CI. **This is not an accuracy figure.** The rules have since been updated using
+some of these queries, so it only shows that a change didn't break prices already known. The
+held-out scores are in the table above.
 
 ## Limitations
 
@@ -231,7 +299,7 @@ the app can't read (they need other scopes) are unmeasured and can still surpris
   type that implements it are priced as alternatives (too low) with a warning.
 - **`last` without `before` is untested:** Shopify 2026-10 rejects it.
 - **Lightly tested against Shopify:** variables, `@skip`/`@include` and interface fragments
-  were checked by four probe queries (`fixtures/probes.json`), not by the corpus.
+  were checked by four probe queries (`fixtures/probes.json`) and a few corpus queries.
 - It predicts `requestedQueryCost` (what Shopify reserves before running the query), not
   `actualQueryCost` (which depends on how much data comes back).
 
@@ -242,13 +310,15 @@ the app can't read (they need other scopes) are unmeasured and can still surpris
 | `src/parse.ts`, `classify.ts`, `rules.ts`, `estimate.ts` | The offline estimator |
 | `src/schema.ts` | Optional schema lookups for `--schema` |
 | `src/cli.ts` | `qpc estimate` / `qpc check` |
+| `src/fragments.ts` | Decides which file's fragment a query uses |
 | `src/sources.ts` | Finds queries in `.graphql`/`.gql` files and inline in JS/TS |
 | `bin/qpc.mjs` | Single-file build of the CLI, the only code in the release package (`npm run build`) |
 | `src/shopify.ts` | The only code that touches the network (used only for measuring) |
 | `src/corpus.ts`, `src/compare.ts` | Corpus hashing, train/holdout split, scoring |
-| `scripts/` | `generate`, `split`, `measure`, `compare`, `accuracy`, `generate-fresh` |
+| `scripts/` | Generating, splitting, measuring and scoring the corpora, the field sweep, and `bench.ts` |
 | `corpus/` | The original query corpus and its `split.json` |
-| `corpus-fresh/` | The fresh holdout (generated from the schema) |
+| `corpus-*/` | The later held-out sets, one folder per set in the [Accuracy](#accuracy) table |
+| `tests/` | Unit tests, and the replay of every measured query |
 | `fixtures/` | Measured costs, the 2026-10 schema, probe results, test responses |
 | `docs/` | Write-up and lab notebook |
 
