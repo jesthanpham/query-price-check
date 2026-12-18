@@ -283,7 +283,8 @@ function schemaProblems(
 
 /**
  * Turns file names, folders and globs into a sorted list of files that can hold queries:
- * .graphql/.gql, and JS/TS files (searched for inline queries). Folders skip node_modules,
+ * .graphql/.gql, and JS/TS files (searched for inline queries). A path that exists is taken
+ * literally, so a route like `routes/[id].tsx` is not read as a glob. Folders skip node_modules,
  * build output and dot-folders. Throws if a glob or folder matches nothing, or if a file named
  * directly can't hold queries: in CI a typo in a path should fail loudly, not silently check
  * fewer files.
@@ -293,15 +294,18 @@ export function expandPatterns(patterns: string[]): string[] {
   const canHoldQueries = (f: string) => (isGraphqlFile(f) || isCodeFile(f)) && !isDirectory(f);
   for (const pattern of patterns) {
     let matches: string[];
-    if (/[*?[{]/.test(pattern)) {
+    if (/[*?[{]/.test(pattern) && !existsSync(pattern)) {
       matches = globSync(pattern).filter((f) => canHoldQueries(f) && !f.split(/[\\/]/).includes("node_modules"));
     } else if (isDirectory(pattern)) {
-      matches = globSync(join(pattern, "**/*"), {
+      matches = globSync("**/*", {
+        cwd: pattern, // not part of the glob: the folder's own name may contain brackets
         exclude: (entry) => {
           const name = basename(String(entry));
           return SKIPPED_FOLDERS.has(name) || (name.startsWith(".") && name.length > 1);
         },
-      }).filter(canHoldQueries);
+      })
+        .map((f) => join(pattern, f))
+        .filter(canHoldQueries);
     } else if (existsSync(pattern) && !canHoldQueries(pattern)) {
       // Named on purpose, so don't drop it quietly: `qpc check q.txt app` would otherwise
       // check every file except the one asked for.
