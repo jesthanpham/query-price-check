@@ -51,14 +51,20 @@ interface TemplateString {
   hadPlaceholders: boolean;
 }
 
+/** Keywords that an expression follows, so a slash after one starts a regex, not a division. */
+const BEFORE_EXPRESSION = new Set(
+  "return typeof instanceof in of new delete void throw case do else yield await default extends".split(" "),
+);
+/** Keywords whose `(...)` is followed by a statement, so a slash after it starts a regex. */
+const STATEMENT_HEADS = new Set(["if", "while", "for", "with"]);
+
 /**
  * Every template string in a JS/TS source. A small scanner, not a full parser: it skips
- * comments and ordinary strings so a backtick inside them is not mistaken for a template,
- * and it handles nested templates inside `${...}`.
+ * comments, ordinary strings and regex literals so a backtick inside them is not mistaken for
+ * a template, and it handles nested templates inside `${...}`.
  */
 export function templateStrings(source: string): TemplateString[] {
   const found: TemplateString[] = [];
-  let i = 0;
   const n = source.length;
 
   // Where each line starts, so finding a template's line is a binary search instead of a scan
@@ -102,48 +108,137 @@ export function templateStrings(source: string): TemplateString[] {
     return n; // unterminated: ignore
   };
 
-  // Skips a `${ ... }` expression (which may contain strings and templates); returns the
-  // index after its closing brace.
-  const skipExpression = (start: number): number => {
-    let depth = 1;
-    let k = start;
-    while (k < n && depth > 0) {
+  // Skips a `${ ... }` expression; returns the index after its closing brace.
+  const skipExpression = (start: number): number => scanCode(start, true);
+
+  // Where a backslash escape at `k` ends. A Windows line ending counts as one character.
+  const afterEscape = (k: number): number => k + (source[k + 1] === "\r" && source[k + 2] === "\n" ? 3 : 2);
+
+  // Reads a '...' or "..." string; returns the index after it. A quote that is not closed on its
+  // line is not a string but text, such as the apostrophe in <p>Don't</p>: step over it alone.
+  // No later quote of that kind on the line can open a string either, so none is scanned again.
+  const unclosedUntil: Record<string, number> = { "'": 0, '"': 0 };
+  const skipQuoted = (start: number): number => {
+    const quote = source[start]!;
+    if (start < unclosedUntil[quote]!) return start + 1;
+    let k = start + 1;
+    while (k < n && source[k] !== quote && source[k] !== "\n") k = source[k] === "\\" ? afterEscape(k) : k + 1;
+    if (source[k] === quote) return k + 1;
+    unclosedUntil[quote] = k;
+    return start + 1;
+  };
+
+  // The index after the regex literal (and its flags) at `start`, or -1 if it is not closed on
+  // its line. As with quotes, one failure settles the rest of the line, which keeps this linear.
+  let noRegexUntil = 0;
+  const regexEnd = (start: number): number => {
+    if (start < noRegexUntil) return -1;
+    let inClass = false;
+    let k = start + 1;
+    for (; k < n && source[k] !== "\n"; k++) {
       const c = source[k];
-      if (c === "{") depth++;
-      else if (c === "}") depth--;
-      else if (c === "'" || c === '"') {
-        k = skipQuoted(k);
-        continue;
-      } else if (c === "`") {
-        k = readTemplate(k);
+      if (c === "\\" && source[k + 1] !== "\n") k++;
+      else if (c === "[") inClass = true;
+      else if (c === "]") inClass = false;
+      else if (c === "/" && !inClass) {
+        k++;
+        while (k < n && /[a-z]/.test(source[k]!)) k++;
+        return k;
+      }
+    }
+    noRegexUntil = k;
+    return -1;
+  };
+
+  // Scans code from `start`: to the end of the source, or inside `${...}` to the index after
+  // the closing brace. A slash is a regex or a division depending on what comes before it:
+  //   "regex"     an operator, `(`, `,`, `=>`, `return`, the `)` of `if (...)`, ...
+  //   "divide"    a value: a name, a number, a string, `]`, any other `)`, `x++`, `x!`.
+  //               Also `<` and `>`, where a slash is almost always part of JSX: </b>, <b>/</b>.
+  //   "ambiguous" `}`, which ends a block (then a regex) or an object or JSX expression (then a
+  //               division); only a parser can tell. It is taken for a regex only when a method
+  //               call follows, as in /x/.test(s): the only use of a regex that starts a
+  //               statement. Otherwise {a} / {gql`...`} / {b} would hide its query.
+  let notAmbiguousUntil = 0;
+  const scanCode = (start: number, inExpression: boolean): number => {
+    let slash: "regex" | "divide" | "ambiguous" = "regex";
+    let depth = 1;
+    let word = ""; // the keyword or name just read, or "" after anything else
+    const parens: boolean[] = []; // for each open `(`, whether it belongs to an `if` or the like
+    const wordAt = /[\w$\u0080-\uffff]+/y;
+    let k = start;
+    while (k < n) {
+      const c = source[k]!;
+      const next = source[k + 1];
+      if (c === " " || c === "\t" || c === "\r" || c === "\n") {
+        k++;
         continue;
       }
-      k++;
+      if (c === "/" && next === "/") {
+        while (k < n && source[k] !== "\n") k++;
+        continue;
+      }
+      if (c === "/" && next === "*") {
+        const end = source.indexOf("*/", k + 2);
+        k = end === -1 ? n : end + 2;
+        continue;
+      }
+
+      wordAt.lastIndex = k;
+      const name = wordAt.exec(source)?.[0];
+      if (name !== undefined) {
+        const isProperty = source[k - 1] === "." && source[k - 2] !== ".";
+        slash = !isProperty && BEFORE_EXPRESSION.has(name) ? "regex" : "divide";
+        // `for await (` opens the same kind of parenthesis as `for (`.
+        word = isProperty ? "" : name === "await" && word === "for" ? "for" : name;
+        k += name.length;
+        continue;
+      }
+      const head = STATEMENT_HEADS.has(word);
+      word = "";
+
+      if (c === "'" || c === '"') {
+        k = skipQuoted(k);
+        slash = "divide";
+      } else if (c === "`") {
+        k = readTemplate(k);
+        slash = "divide";
+      } else if (c === "/") {
+        let end = -1;
+        if (slash === "regex") end = regexEnd(k);
+        else if (slash === "ambiguous" && k >= notAmbiguousUntil) {
+          end = regexEnd(k);
+          if (end !== -1 && source[end] !== ".") {
+            notAmbiguousUntil = end; // don't look ahead over the same text again
+            end = -1;
+          }
+        }
+        slash = end === -1 ? "regex" : "divide";
+        k = end === -1 ? k + 1 : end;
+      } else if ((c === "+" || c === "-") && next === c) {
+        slash = "divide"; // `x++ / 2`; a regex can't follow a prefix `++`
+        k += 2;
+      } else if (c === "." && next === "." && source[k + 2] === ".") {
+        slash = "regex";
+        k += 3;
+      } else if (c === "=" && next === ">") {
+        slash = "regex";
+        k += 2;
+      } else {
+        if (c === "(") parens.push(head);
+        if (c === "{") depth++;
+        if (c === "}" && --depth === 0 && inExpression) return k + 1;
+        if (c === ")") slash = parens.pop() ? "regex" : "divide";
+        else if (c === "}") slash = "ambiguous";
+        else if (c === "]" || c === "<" || c === ">" || c === ".") slash = "divide";
+        // TypeScript's `x!` is still a value; any other `!` is an operator.
+        else if (!(c === "!" && slash === "divide" && /[\w$)\]]/.test(source[k - 1] ?? ""))) slash = "regex";
+        k++;
+      }
     }
-    return k;
+    return n;
   };
 
-  const skipQuoted = (start: number): number => {
-    const quote = source[start];
-    let k = start + 1;
-    while (k < n && source[k] !== quote && source[k] !== "\n") k += source[k] === "\\" ? 2 : 1;
-    return k + 1;
-  };
-
-  while (i < n) {
-    const c = source[i];
-    if (c === "/" && source[i + 1] === "/") {
-      while (i < n && source[i] !== "\n") i++;
-    } else if (c === "/" && source[i + 1] === "*") {
-      const end = source.indexOf("*/", i + 2);
-      i = end === -1 ? n : end + 2;
-    } else if (c === "'" || c === '"') {
-      i = skipQuoted(i);
-    } else if (c === "`") {
-      i = readTemplate(i);
-    } else {
-      i++;
-    }
-  }
+  scanCode(0, false);
   return found.sort((a, b) => a.line - b.line);
 }
