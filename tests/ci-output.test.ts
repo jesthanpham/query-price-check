@@ -207,3 +207,27 @@ describe("output without --format is unchanged", () => {
     );
   });
 });
+
+describe("check --json when it stops before reading any query", () => {
+  const cases: [string, string[]][] = [
+    ["a schema that can't be loaded", ["check", "--query", "{ shop { name } }", "--json", "--schema", "no-such-schema.json"]],
+    ["a --max that isn't a number", ["check", "--query", "{ shop { name } }", "--json", "--max", "abc"]],
+    ["an empty --query", ["check", "--query", " ", "--json"]],
+    ["nothing to check", ["check", "--json"]],
+  ];
+  for (const [name, argv] of cases) {
+    it(`prints a document with the reason for ${name}`, () => {
+      const r = run(...argv);
+      expect(r.code).toBe(2);
+      const json = JSON.parse(r.out);
+      expect(json.checked).toBe(0);
+      expect(json.errors).toHaveLength(1);
+      expect(json.errors[0]).toMatchObject({ file: null, line: null });
+      expect(r.err).not.toBe("");
+    });
+  }
+
+  it("prints nothing on stdout for the same stops without --json", () => {
+    expect(run("check", "--max", "abc", "--query", "{ shop { name } }").out).toBe("");
+  });
+});

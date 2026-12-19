@@ -158,12 +158,21 @@ export function runCli(argv: string[], io: Output): number {
     return 2;
   }
 
+  // For `check --json`, a run that stops early still prints a document, so stdout is never empty.
+  const stop = (message: string, shown = message): number => {
+    if (command === "check" && parsed.values.json) {
+      const budget = /^\d+$/.test(parsed.values.max ?? "") ? Number(parsed.values.max) : MAX_QUERY_COST;
+      io.out(JSON.stringify(checkReport(budget, 0, [], [], [], [], [{ where: "", file: null, line: null, message }]), null, 2));
+    }
+    io.err(shown);
+    return 2;
+  };
+
   let budget = MAX_QUERY_COST;
   if (parsed.values.max !== undefined) {
     // A strict check: Number("") is 0, so an unset $BUDGET in CI would otherwise fail everything.
     if (!/^\d+$/.test(parsed.values.max)) {
-      io.err(`--max must be a whole number of points, got "${parsed.values.max}".`);
-      return 2;
+      return stop(`--max must be a whole number of points, got "${parsed.values.max}".`);
     }
     budget = Number(parsed.values.max);
   }
@@ -173,8 +182,7 @@ export function runCli(argv: string[], io: Output): number {
     try {
       schema = loadSchema(parsed.values.schema);
     } catch (e) {
-      io.err(`Could not load schema "${parsed.values.schema}": ${(e as Error).message}`);
-      return 2;
+      return stop(`Could not load schema "${parsed.values.schema}": ${(e as Error).message}`);
     }
   }
 
@@ -185,29 +193,23 @@ export function runCli(argv: string[], io: Output): number {
     try {
       text = (io.readStdin ?? (() => readFileSync(0, "utf8")))();
     } catch (e) {
-      io.err(`Could not read standard input: ${(e as Error).message}`);
-      return 2;
+      return stop(`Could not read standard input: ${(e as Error).message}`);
     }
     typed.push({ label: "stdin", text, hadPlaceholders: false });
   }
 
   const empty = typed.find((t) => t.text.trim() === "");
   if (empty) {
-    io.err(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
-    return 2;
+    return stop(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
   }
 
   let files: string[];
   try {
     files = expandPatterns(patterns.filter((p) => p !== "-"));
   } catch (e) {
-    io.err((e as Error).message);
-    return 2;
+    return stop((e as Error).message);
   }
-  if (files.length === 0 && typed.length === 0) {
-    io.err(USAGE);
-    return 2;
-  }
+  if (files.length === 0 && typed.length === 0) return stop("No files or queries given.", USAGE);
 
   // Parse every document first, so a fragment defined in one file can be used in another.
   const errors: Problem[] = [];

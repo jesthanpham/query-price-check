@@ -1,0 +1,2309 @@
+{
+  "budget": 5,
+  "checked": 352,
+  "failures": [
+    {
+      "query": "corpus/generated/q0001.graphql (Generated0001)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0001.graphql",
+      "line": 2,
+      "operation": "Generated0001"
+    },
+    {
+      "query": "corpus/generated/q0002.graphql (Generated0002)",
+      "total": 19,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0002.graphql",
+      "line": 2,
+      "operation": "Generated0002"
+    },
+    {
+      "query": "corpus/generated/q0005.graphql (Generated0005)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0005.graphql",
+      "line": 2,
+      "operation": "Generated0005"
+    },
+    {
+      "query": "corpus/generated/q0006.graphql (Generated0006)",
+      "total": 37,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0006.graphql",
+      "line": 2,
+      "operation": "Generated0006"
+    },
+    {
+      "query": "corpus/generated/q0008.graphql (Generated0008)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0008.graphql",
+      "line": 2,
+      "operation": "Generated0008"
+    },
+    {
+      "query": "corpus/generated/q0010.graphql (Generated0010)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0010.graphql",
+      "line": 2,
+      "operation": "Generated0010"
+    },
+    {
+      "query": "corpus/generated/q0011.graphql (Generated0011)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0011.graphql",
+      "line": 2,
+      "operation": "Generated0011"
+    },
+    {
+      "query": "corpus/generated/q0013.graphql (Generated0013)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0013.graphql",
+      "line": 2,
+      "operation": "Generated0013"
+    },
+    {
+      "query": "corpus/generated/q0014.graphql (Generated0014)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0014.graphql",
+      "line": 2,
+      "operation": "Generated0014"
+    },
+    {
+      "query": "corpus/generated/q0016.graphql (Generated0016)",
+      "total": 80,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0016.graphql",
+      "line": 2,
+      "operation": "Generated0016"
+    },
+    {
+      "query": "corpus/generated/q0017.graphql (Generated0017)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0017.graphql",
+      "line": 2,
+      "operation": "Generated0017"
+    },
+    {
+      "query": "corpus/generated/q0018.graphql (Generated0018)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0018.graphql",
+      "line": 2,
+      "operation": "Generated0018"
+    },
+    {
+      "query": "corpus/generated/q0019.graphql (Generated0019)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0019.graphql",
+      "line": 2,
+      "operation": "Generated0019"
+    },
+    {
+      "query": "corpus/generated/q0021.graphql (Generated0021)",
+      "total": 56,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0021.graphql",
+      "line": 2,
+      "operation": "Generated0021"
+    },
+    {
+      "query": "corpus/generated/q0022.graphql (Generated0022)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0022.graphql",
+      "line": 2,
+      "operation": "Generated0022"
+    },
+    {
+      "query": "corpus/generated/q0023.graphql (Generated0023)",
+      "total": 25,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0023.graphql",
+      "line": 2,
+      "operation": "Generated0023"
+    },
+    {
+      "query": "corpus/generated/q0024.graphql (Generated0024)",
+      "total": 31,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0024.graphql",
+      "line": 2,
+      "operation": "Generated0024"
+    },
+    {
+      "query": "corpus/generated/q0026.graphql (Generated0026)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0026.graphql",
+      "line": 2,
+      "operation": "Generated0026"
+    },
+    {
+      "query": "corpus/generated/q0027.graphql (Generated0027)",
+      "total": 26,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0027.graphql",
+      "line": 2,
+      "operation": "Generated0027"
+    },
+    {
+      "query": "corpus/generated/q0028.graphql (Generated0028)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0028.graphql",
+      "line": 2,
+      "operation": "Generated0028"
+    },
+    {
+      "query": "corpus/generated/q0029.graphql (Generated0029)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0029.graphql",
+      "line": 2,
+      "operation": "Generated0029"
+    },
+    {
+      "query": "corpus/generated/q0030.graphql (Generated0030)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0030.graphql",
+      "line": 2,
+      "operation": "Generated0030"
+    },
+    {
+      "query": "corpus/generated/q0031.graphql (Generated0031)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0031.graphql",
+      "line": 2,
+      "operation": "Generated0031"
+    },
+    {
+      "query": "corpus/generated/q0032.graphql (Generated0032)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0032.graphql",
+      "line": 2,
+      "operation": "Generated0032"
+    },
+    {
+      "query": "corpus/generated/q0033.graphql (Generated0033)",
+      "total": 15,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0033.graphql",
+      "line": 2,
+      "operation": "Generated0033"
+    },
+    {
+      "query": "corpus/generated/q0034.graphql (Generated0034)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0034.graphql",
+      "line": 2,
+      "operation": "Generated0034"
+    },
+    {
+      "query": "corpus/generated/q0035.graphql (Generated0035)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0035.graphql",
+      "line": 2,
+      "operation": "Generated0035"
+    },
+    {
+      "query": "corpus/generated/q0036.graphql (Generated0036)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0036.graphql",
+      "line": 2,
+      "operation": "Generated0036"
+    },
+    {
+      "query": "corpus/generated/q0037.graphql (Generated0037)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0037.graphql",
+      "line": 2,
+      "operation": "Generated0037"
+    },
+    {
+      "query": "corpus/generated/q0038.graphql (Generated0038)",
+      "total": 59,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0038.graphql",
+      "line": 2,
+      "operation": "Generated0038"
+    },
+    {
+      "query": "corpus/generated/q0039.graphql (Generated0039)",
+      "total": 86,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0039.graphql",
+      "line": 2,
+      "operation": "Generated0039"
+    },
+    {
+      "query": "corpus/generated/q0041.graphql (Generated0041)",
+      "total": 26,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0041.graphql",
+      "line": 2,
+      "operation": "Generated0041"
+    },
+    {
+      "query": "corpus/generated/q0043.graphql (Generated0043)",
+      "total": 18,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0043.graphql",
+      "line": 2,
+      "operation": "Generated0043"
+    },
+    {
+      "query": "corpus/generated/q0045.graphql (Generated0045)",
+      "total": 68,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0045.graphql",
+      "line": 2,
+      "operation": "Generated0045"
+    },
+    {
+      "query": "corpus/generated/q0046.graphql (Generated0046)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0046.graphql",
+      "line": 2,
+      "operation": "Generated0046"
+    },
+    {
+      "query": "corpus/generated/q0047.graphql (Generated0047)",
+      "total": 62,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0047.graphql",
+      "line": 2,
+      "operation": "Generated0047"
+    },
+    {
+      "query": "corpus/generated/q0048.graphql (Generated0048)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0048.graphql",
+      "line": 2,
+      "operation": "Generated0048"
+    },
+    {
+      "query": "corpus/generated/q0049.graphql (Generated0049)",
+      "total": 47,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0049.graphql",
+      "line": 2,
+      "operation": "Generated0049"
+    },
+    {
+      "query": "corpus/generated/q0050.graphql (Generated0050)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0050.graphql",
+      "line": 2,
+      "operation": "Generated0050"
+    },
+    {
+      "query": "corpus/generated/q0051.graphql (Generated0051)",
+      "total": 18,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0051.graphql",
+      "line": 2,
+      "operation": "Generated0051"
+    },
+    {
+      "query": "corpus/generated/q0052.graphql (Generated0052)",
+      "total": 26,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0052.graphql",
+      "line": 2,
+      "operation": "Generated0052"
+    },
+    {
+      "query": "corpus/generated/q0053.graphql (Generated0053)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0053.graphql",
+      "line": 2,
+      "operation": "Generated0053"
+    },
+    {
+      "query": "corpus/generated/q0054.graphql (Generated0054)",
+      "total": 29,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0054.graphql",
+      "line": 2,
+      "operation": "Generated0054"
+    },
+    {
+      "query": "corpus/generated/q0056.graphql (Generated0056)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0056.graphql",
+      "line": 2,
+      "operation": "Generated0056"
+    },
+    {
+      "query": "corpus/generated/q0057.graphql (Generated0057)",
+      "total": 57,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0057.graphql",
+      "line": 2,
+      "operation": "Generated0057"
+    },
+    {
+      "query": "corpus/generated/q0058.graphql (Generated0058)",
+      "total": 12,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0058.graphql",
+      "line": 2,
+      "operation": "Generated0058"
+    },
+    {
+      "query": "corpus/generated/q0059.graphql (Generated0059)",
+      "total": 18,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0059.graphql",
+      "line": 2,
+      "operation": "Generated0059"
+    },
+    {
+      "query": "corpus/generated/q0060.graphql (Generated0060)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0060.graphql",
+      "line": 2,
+      "operation": "Generated0060"
+    },
+    {
+      "query": "corpus/generated/q0062.graphql (Generated0062)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0062.graphql",
+      "line": 2,
+      "operation": "Generated0062"
+    },
+    {
+      "query": "corpus/generated/q0065.graphql (Generated0065)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0065.graphql",
+      "line": 2,
+      "operation": "Generated0065"
+    },
+    {
+      "query": "corpus/generated/q0066.graphql (Generated0066)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0066.graphql",
+      "line": 2,
+      "operation": "Generated0066"
+    },
+    {
+      "query": "corpus/generated/q0067.graphql (Generated0067)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0067.graphql",
+      "line": 2,
+      "operation": "Generated0067"
+    },
+    {
+      "query": "corpus/generated/q0068.graphql (Generated0068)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0068.graphql",
+      "line": 2,
+      "operation": "Generated0068"
+    },
+    {
+      "query": "corpus/generated/q0071.graphql (Generated0071)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0071.graphql",
+      "line": 2,
+      "operation": "Generated0071"
+    },
+    {
+      "query": "corpus/generated/q0072.graphql (Generated0072)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0072.graphql",
+      "line": 2,
+      "operation": "Generated0072"
+    },
+    {
+      "query": "corpus/generated/q0073.graphql (Generated0073)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0073.graphql",
+      "line": 2,
+      "operation": "Generated0073"
+    },
+    {
+      "query": "corpus/generated/q0074.graphql (Generated0074)",
+      "total": 36,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0074.graphql",
+      "line": 2,
+      "operation": "Generated0074"
+    },
+    {
+      "query": "corpus/generated/q0075.graphql (Generated0075)",
+      "total": 31,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0075.graphql",
+      "line": 2,
+      "operation": "Generated0075"
+    },
+    {
+      "query": "corpus/generated/q0076.graphql (Generated0076)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0076.graphql",
+      "line": 2,
+      "operation": "Generated0076"
+    },
+    {
+      "query": "corpus/generated/q0078.graphql (Generated0078)",
+      "total": 65,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0078.graphql",
+      "line": 2,
+      "operation": "Generated0078"
+    },
+    {
+      "query": "corpus/generated/q0079.graphql (Generated0079)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0079.graphql",
+      "line": 2,
+      "operation": "Generated0079"
+    },
+    {
+      "query": "corpus/generated/q0081.graphql (Generated0081)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0081.graphql",
+      "line": 2,
+      "operation": "Generated0081"
+    },
+    {
+      "query": "corpus/generated/q0084.graphql (Generated0084)",
+      "total": 23,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0084.graphql",
+      "line": 2,
+      "operation": "Generated0084"
+    },
+    {
+      "query": "corpus/generated/q0086.graphql (Generated0086)",
+      "total": 116,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0086.graphql",
+      "line": 2,
+      "operation": "Generated0086"
+    },
+    {
+      "query": "corpus/generated/q0088.graphql (Generated0088)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0088.graphql",
+      "line": 2,
+      "operation": "Generated0088"
+    },
+    {
+      "query": "corpus/generated/q0089.graphql (Generated0089)",
+      "total": 29,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0089.graphql",
+      "line": 2,
+      "operation": "Generated0089"
+    },
+    {
+      "query": "corpus/generated/q0091.graphql (Generated0091)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0091.graphql",
+      "line": 2,
+      "operation": "Generated0091"
+    },
+    {
+      "query": "corpus/generated/q0092.graphql (Generated0092)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0092.graphql",
+      "line": 2,
+      "operation": "Generated0092"
+    },
+    {
+      "query": "corpus/generated/q0093.graphql (Generated0093)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0093.graphql",
+      "line": 2,
+      "operation": "Generated0093"
+    },
+    {
+      "query": "corpus/generated/q0094.graphql (Generated0094)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0094.graphql",
+      "line": 2,
+      "operation": "Generated0094"
+    },
+    {
+      "query": "corpus/generated/q0096.graphql (Generated0096)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0096.graphql",
+      "line": 2,
+      "operation": "Generated0096"
+    },
+    {
+      "query": "corpus/generated/q0097.graphql (Generated0097)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0097.graphql",
+      "line": 2,
+      "operation": "Generated0097"
+    },
+    {
+      "query": "corpus/generated/q0098.graphql (Generated0098)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0098.graphql",
+      "line": 2,
+      "operation": "Generated0098"
+    },
+    {
+      "query": "corpus/generated/q0099.graphql (Generated0099)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0099.graphql",
+      "line": 2,
+      "operation": "Generated0099"
+    },
+    {
+      "query": "corpus/generated/q0102.graphql (Generated0102)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0102.graphql",
+      "line": 2,
+      "operation": "Generated0102"
+    },
+    {
+      "query": "corpus/generated/q0103.graphql (Generated0103)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0103.graphql",
+      "line": 2,
+      "operation": "Generated0103"
+    },
+    {
+      "query": "corpus/generated/q0104.graphql (Generated0104)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0104.graphql",
+      "line": 2,
+      "operation": "Generated0104"
+    },
+    {
+      "query": "corpus/generated/q0107.graphql (Generated0107)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0107.graphql",
+      "line": 2,
+      "operation": "Generated0107"
+    },
+    {
+      "query": "corpus/generated/q0109.graphql (Generated0109)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0109.graphql",
+      "line": 2,
+      "operation": "Generated0109"
+    },
+    {
+      "query": "corpus/generated/q0110.graphql (Generated0110)",
+      "total": 7,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0110.graphql",
+      "line": 2,
+      "operation": "Generated0110"
+    },
+    {
+      "query": "corpus/generated/q0111.graphql (Generated0111)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0111.graphql",
+      "line": 2,
+      "operation": "Generated0111"
+    },
+    {
+      "query": "corpus/generated/q0113.graphql (Generated0113)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0113.graphql",
+      "line": 2,
+      "operation": "Generated0113"
+    },
+    {
+      "query": "corpus/generated/q0115.graphql (Generated0115)",
+      "total": 102,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0115.graphql",
+      "line": 2,
+      "operation": "Generated0115"
+    },
+    {
+      "query": "corpus/generated/q0118.graphql (Generated0118)",
+      "total": 37,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0118.graphql",
+      "line": 2,
+      "operation": "Generated0118"
+    },
+    {
+      "query": "corpus/generated/q0119.graphql (Generated0119)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0119.graphql",
+      "line": 2,
+      "operation": "Generated0119"
+    },
+    {
+      "query": "corpus/generated/q0120.graphql (Generated0120)",
+      "total": 65,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0120.graphql",
+      "line": 2,
+      "operation": "Generated0120"
+    },
+    {
+      "query": "corpus/generated/q0121.graphql (Generated0121)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0121.graphql",
+      "line": 2,
+      "operation": "Generated0121"
+    },
+    {
+      "query": "corpus/generated/q0122.graphql (Generated0122)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0122.graphql",
+      "line": 2,
+      "operation": "Generated0122"
+    },
+    {
+      "query": "corpus/generated/q0124.graphql (Generated0124)",
+      "total": 38,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0124.graphql",
+      "line": 2,
+      "operation": "Generated0124"
+    },
+    {
+      "query": "corpus/generated/q0127.graphql (Generated0127)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0127.graphql",
+      "line": 2,
+      "operation": "Generated0127"
+    },
+    {
+      "query": "corpus/generated/q0130.graphql (Generated0130)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0130.graphql",
+      "line": 2,
+      "operation": "Generated0130"
+    },
+    {
+      "query": "corpus/generated/q0131.graphql (Generated0131)",
+      "total": 19,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0131.graphql",
+      "line": 2,
+      "operation": "Generated0131"
+    },
+    {
+      "query": "corpus/generated/q0133.graphql (Generated0133)",
+      "total": 23,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0133.graphql",
+      "line": 2,
+      "operation": "Generated0133"
+    },
+    {
+      "query": "corpus/generated/q0134.graphql (Generated0134)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0134.graphql",
+      "line": 2,
+      "operation": "Generated0134"
+    },
+    {
+      "query": "corpus/generated/q0136.graphql (Generated0136)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0136.graphql",
+      "line": 2,
+      "operation": "Generated0136"
+    },
+    {
+      "query": "corpus/generated/q0137.graphql (Generated0137)",
+      "total": 25,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0137.graphql",
+      "line": 2,
+      "operation": "Generated0137"
+    },
+    {
+      "query": "corpus/generated/q0139.graphql (Generated0139)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0139.graphql",
+      "line": 2,
+      "operation": "Generated0139"
+    },
+    {
+      "query": "corpus/generated/q0140.graphql (Generated0140)",
+      "total": 26,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0140.graphql",
+      "line": 2,
+      "operation": "Generated0140"
+    },
+    {
+      "query": "corpus/generated/q0141.graphql (Generated0141)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0141.graphql",
+      "line": 2,
+      "operation": "Generated0141"
+    },
+    {
+      "query": "corpus/generated/q0143.graphql (Generated0143)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0143.graphql",
+      "line": 2,
+      "operation": "Generated0143"
+    },
+    {
+      "query": "corpus/generated/q0144.graphql (Generated0144)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0144.graphql",
+      "line": 2,
+      "operation": "Generated0144"
+    },
+    {
+      "query": "corpus/generated/q0145.graphql (Generated0145)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0145.graphql",
+      "line": 2,
+      "operation": "Generated0145"
+    },
+    {
+      "query": "corpus/generated/q0146.graphql (Generated0146)",
+      "total": 22,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0146.graphql",
+      "line": 2,
+      "operation": "Generated0146"
+    },
+    {
+      "query": "corpus/generated/q0150.graphql (Generated0150)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0150.graphql",
+      "line": 2,
+      "operation": "Generated0150"
+    },
+    {
+      "query": "corpus/generated/q0151.graphql (Generated0151)",
+      "total": 25,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0151.graphql",
+      "line": 2,
+      "operation": "Generated0151"
+    },
+    {
+      "query": "corpus/generated/q0152.graphql (Generated0152)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0152.graphql",
+      "line": 2,
+      "operation": "Generated0152"
+    },
+    {
+      "query": "corpus/generated/q0153.graphql (Generated0153)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0153.graphql",
+      "line": 2,
+      "operation": "Generated0153"
+    },
+    {
+      "query": "corpus/generated/q0154.graphql (Generated0154)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0154.graphql",
+      "line": 2,
+      "operation": "Generated0154"
+    },
+    {
+      "query": "corpus/generated/q0155.graphql (Generated0155)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0155.graphql",
+      "line": 2,
+      "operation": "Generated0155"
+    },
+    {
+      "query": "corpus/generated/q0157.graphql (Generated0157)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0157.graphql",
+      "line": 2,
+      "operation": "Generated0157"
+    },
+    {
+      "query": "corpus/generated/q0158.graphql (Generated0158)",
+      "total": 29,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0158.graphql",
+      "line": 2,
+      "operation": "Generated0158"
+    },
+    {
+      "query": "corpus/generated/q0161.graphql (Generated0161)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0161.graphql",
+      "line": 2,
+      "operation": "Generated0161"
+    },
+    {
+      "query": "corpus/generated/q0162.graphql (Generated0162)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0162.graphql",
+      "line": 2,
+      "operation": "Generated0162"
+    },
+    {
+      "query": "corpus/generated/q0165.graphql (Generated0165)",
+      "total": 42,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0165.graphql",
+      "line": 2,
+      "operation": "Generated0165"
+    },
+    {
+      "query": "corpus/generated/q0167.graphql (Generated0167)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0167.graphql",
+      "line": 2,
+      "operation": "Generated0167"
+    },
+    {
+      "query": "corpus/generated/q0168.graphql (Generated0168)",
+      "total": 74,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0168.graphql",
+      "line": 2,
+      "operation": "Generated0168"
+    },
+    {
+      "query": "corpus/generated/q0169.graphql (Generated0169)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0169.graphql",
+      "line": 2,
+      "operation": "Generated0169"
+    },
+    {
+      "query": "corpus/generated/q0170.graphql (Generated0170)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0170.graphql",
+      "line": 2,
+      "operation": "Generated0170"
+    },
+    {
+      "query": "corpus/generated/q0173.graphql (Generated0173)",
+      "total": 24,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0173.graphql",
+      "line": 2,
+      "operation": "Generated0173"
+    },
+    {
+      "query": "corpus/generated/q0174.graphql (Generated0174)",
+      "total": 128,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0174.graphql",
+      "line": 2,
+      "operation": "Generated0174"
+    },
+    {
+      "query": "corpus/generated/q0175.graphql (Generated0175)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0175.graphql",
+      "line": 2,
+      "operation": "Generated0175"
+    },
+    {
+      "query": "corpus/generated/q0178.graphql (Generated0178)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0178.graphql",
+      "line": 2,
+      "operation": "Generated0178"
+    },
+    {
+      "query": "corpus/generated/q0180.graphql (Generated0180)",
+      "total": 38,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0180.graphql",
+      "line": 2,
+      "operation": "Generated0180"
+    },
+    {
+      "query": "corpus/generated/q0181.graphql (Generated0181)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0181.graphql",
+      "line": 2,
+      "operation": "Generated0181"
+    },
+    {
+      "query": "corpus/generated/q0182.graphql (Generated0182)",
+      "total": 48,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0182.graphql",
+      "line": 2,
+      "operation": "Generated0182"
+    },
+    {
+      "query": "corpus/generated/q0184.graphql (Generated0184)",
+      "total": 65,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0184.graphql",
+      "line": 2,
+      "operation": "Generated0184"
+    },
+    {
+      "query": "corpus/generated/q0185.graphql (Generated0185)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0185.graphql",
+      "line": 2,
+      "operation": "Generated0185"
+    },
+    {
+      "query": "corpus/generated/q0186.graphql (Generated0186)",
+      "total": 28,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0186.graphql",
+      "line": 2,
+      "operation": "Generated0186"
+    },
+    {
+      "query": "corpus/generated/q0187.graphql (Generated0187)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0187.graphql",
+      "line": 2,
+      "operation": "Generated0187"
+    },
+    {
+      "query": "corpus/generated/q0190.graphql (Generated0190)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0190.graphql",
+      "line": 2,
+      "operation": "Generated0190"
+    },
+    {
+      "query": "corpus/generated/q0192.graphql (Generated0192)",
+      "total": 50,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0192.graphql",
+      "line": 2,
+      "operation": "Generated0192"
+    },
+    {
+      "query": "corpus/generated/q0194.graphql (Generated0194)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0194.graphql",
+      "line": 2,
+      "operation": "Generated0194"
+    },
+    {
+      "query": "corpus/generated/q0195.graphql (Generated0195)",
+      "total": 24,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0195.graphql",
+      "line": 2,
+      "operation": "Generated0195"
+    },
+    {
+      "query": "corpus/generated/q0196.graphql (Generated0196)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0196.graphql",
+      "line": 2,
+      "operation": "Generated0196"
+    },
+    {
+      "query": "corpus/generated/q0198.graphql (Generated0198)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0198.graphql",
+      "line": 2,
+      "operation": "Generated0198"
+    },
+    {
+      "query": "corpus/generated/q0199.graphql (Generated0199)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0199.graphql",
+      "line": 2,
+      "operation": "Generated0199"
+    },
+    {
+      "query": "corpus/generated/q0200.graphql (Generated0200)",
+      "total": 27,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0200.graphql",
+      "line": 2,
+      "operation": "Generated0200"
+    },
+    {
+      "query": "corpus/generated/q0201.graphql (Generated0201)",
+      "total": 23,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0201.graphql",
+      "line": 2,
+      "operation": "Generated0201"
+    },
+    {
+      "query": "corpus/generated/q0202.graphql (Generated0202)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0202.graphql",
+      "line": 2,
+      "operation": "Generated0202"
+    },
+    {
+      "query": "corpus/generated/q0203.graphql (Generated0203)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0203.graphql",
+      "line": 2,
+      "operation": "Generated0203"
+    },
+    {
+      "query": "corpus/generated/q0204.graphql (Generated0204)",
+      "total": 45,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0204.graphql",
+      "line": 2,
+      "operation": "Generated0204"
+    },
+    {
+      "query": "corpus/generated/q0205.graphql (Generated0205)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0205.graphql",
+      "line": 2,
+      "operation": "Generated0205"
+    },
+    {
+      "query": "corpus/generated/q0206.graphql (Generated0206)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0206.graphql",
+      "line": 2,
+      "operation": "Generated0206"
+    },
+    {
+      "query": "corpus/generated/q0208.graphql (Generated0208)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0208.graphql",
+      "line": 2,
+      "operation": "Generated0208"
+    },
+    {
+      "query": "corpus/generated/q0209.graphql (Generated0209)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0209.graphql",
+      "line": 2,
+      "operation": "Generated0209"
+    },
+    {
+      "query": "corpus/generated/q0210.graphql (Generated0210)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0210.graphql",
+      "line": 2,
+      "operation": "Generated0210"
+    },
+    {
+      "query": "corpus/generated/q0211.graphql (Generated0211)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0211.graphql",
+      "line": 2,
+      "operation": "Generated0211"
+    },
+    {
+      "query": "corpus/generated/q0213.graphql (Generated0213)",
+      "total": 32,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0213.graphql",
+      "line": 2,
+      "operation": "Generated0213"
+    },
+    {
+      "query": "corpus/generated/q0214.graphql (Generated0214)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0214.graphql",
+      "line": 2,
+      "operation": "Generated0214"
+    },
+    {
+      "query": "corpus/generated/q0215.graphql (Generated0215)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0215.graphql",
+      "line": 2,
+      "operation": "Generated0215"
+    },
+    {
+      "query": "corpus/generated/q0216.graphql (Generated0216)",
+      "total": 44,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0216.graphql",
+      "line": 2,
+      "operation": "Generated0216"
+    },
+    {
+      "query": "corpus/generated/q0218.graphql (Generated0218)",
+      "total": 22,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0218.graphql",
+      "line": 2,
+      "operation": "Generated0218"
+    },
+    {
+      "query": "corpus/generated/q0219.graphql (Generated0219)",
+      "total": 24,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0219.graphql",
+      "line": 2,
+      "operation": "Generated0219"
+    },
+    {
+      "query": "corpus/generated/q0220.graphql (Generated0220)",
+      "total": 42,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0220.graphql",
+      "line": 2,
+      "operation": "Generated0220"
+    },
+    {
+      "query": "corpus/generated/q0221.graphql (Generated0221)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0221.graphql",
+      "line": 2,
+      "operation": "Generated0221"
+    },
+    {
+      "query": "corpus/generated/q0223.graphql (Generated0223)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0223.graphql",
+      "line": 2,
+      "operation": "Generated0223"
+    },
+    {
+      "query": "corpus/generated/q0224.graphql (Generated0224)",
+      "total": 18,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0224.graphql",
+      "line": 2,
+      "operation": "Generated0224"
+    },
+    {
+      "query": "corpus/generated/q0225.graphql (Generated0225)",
+      "total": 50,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0225.graphql",
+      "line": 2,
+      "operation": "Generated0225"
+    },
+    {
+      "query": "corpus/generated/q0227.graphql (Generated0227)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0227.graphql",
+      "line": 2,
+      "operation": "Generated0227"
+    },
+    {
+      "query": "corpus/generated/q0228.graphql (Generated0228)",
+      "total": 42,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0228.graphql",
+      "line": 2,
+      "operation": "Generated0228"
+    },
+    {
+      "query": "corpus/generated/q0229.graphql (Generated0229)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0229.graphql",
+      "line": 2,
+      "operation": "Generated0229"
+    },
+    {
+      "query": "corpus/generated/q0230.graphql (Generated0230)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0230.graphql",
+      "line": 2,
+      "operation": "Generated0230"
+    },
+    {
+      "query": "corpus/generated/q0231.graphql (Generated0231)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0231.graphql",
+      "line": 2,
+      "operation": "Generated0231"
+    },
+    {
+      "query": "corpus/generated/q0232.graphql (Generated0232)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0232.graphql",
+      "line": 2,
+      "operation": "Generated0232"
+    },
+    {
+      "query": "corpus/generated/q0233.graphql (Generated0233)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0233.graphql",
+      "line": 2,
+      "operation": "Generated0233"
+    },
+    {
+      "query": "corpus/generated/q0234.graphql (Generated0234)",
+      "total": 66,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0234.graphql",
+      "line": 2,
+      "operation": "Generated0234"
+    },
+    {
+      "query": "corpus/generated/q0235.graphql (Generated0235)",
+      "total": 32,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0235.graphql",
+      "line": 2,
+      "operation": "Generated0235"
+    },
+    {
+      "query": "corpus/generated/q0236.graphql (Generated0236)",
+      "total": 23,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0236.graphql",
+      "line": 2,
+      "operation": "Generated0236"
+    },
+    {
+      "query": "corpus/generated/q0237.graphql (Generated0237)",
+      "total": 23,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0237.graphql",
+      "line": 2,
+      "operation": "Generated0237"
+    },
+    {
+      "query": "corpus/generated/q0238.graphql (Generated0238)",
+      "total": 41,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0238.graphql",
+      "line": 2,
+      "operation": "Generated0238"
+    },
+    {
+      "query": "corpus/generated/q0239.graphql (Generated0239)",
+      "total": 23,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0239.graphql",
+      "line": 2,
+      "operation": "Generated0239"
+    },
+    {
+      "query": "corpus/generated/q0241.graphql (Generated0241)",
+      "total": 51,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0241.graphql",
+      "line": 2,
+      "operation": "Generated0241"
+    },
+    {
+      "query": "corpus/generated/q0242.graphql (Generated0242)",
+      "total": 22,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0242.graphql",
+      "line": 2,
+      "operation": "Generated0242"
+    },
+    {
+      "query": "corpus/generated/q0243.graphql (Generated0243)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0243.graphql",
+      "line": 2,
+      "operation": "Generated0243"
+    },
+    {
+      "query": "corpus/generated/q0245.graphql (Generated0245)",
+      "total": 58,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0245.graphql",
+      "line": 2,
+      "operation": "Generated0245"
+    },
+    {
+      "query": "corpus/generated/q0247.graphql (Generated0247)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0247.graphql",
+      "line": 2,
+      "operation": "Generated0247"
+    },
+    {
+      "query": "corpus/generated/q0248.graphql (Generated0248)",
+      "total": 68,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0248.graphql",
+      "line": 2,
+      "operation": "Generated0248"
+    },
+    {
+      "query": "corpus/generated/q0249.graphql (Generated0249)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0249.graphql",
+      "line": 2,
+      "operation": "Generated0249"
+    },
+    {
+      "query": "corpus/generated/q0250.graphql (Generated0250)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0250.graphql",
+      "line": 2,
+      "operation": "Generated0250"
+    },
+    {
+      "query": "corpus/generated/q0251.graphql (Generated0251)",
+      "total": 24,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0251.graphql",
+      "line": 2,
+      "operation": "Generated0251"
+    },
+    {
+      "query": "corpus/generated/q0252.graphql (Generated0252)",
+      "total": 47,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0252.graphql",
+      "line": 2,
+      "operation": "Generated0252"
+    },
+    {
+      "query": "corpus/generated/q0253.graphql (Generated0253)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0253.graphql",
+      "line": 2,
+      "operation": "Generated0253"
+    },
+    {
+      "query": "corpus/generated/q0254.graphql (Generated0254)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0254.graphql",
+      "line": 2,
+      "operation": "Generated0254"
+    },
+    {
+      "query": "corpus/generated/q0255.graphql (Generated0255)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0255.graphql",
+      "line": 2,
+      "operation": "Generated0255"
+    },
+    {
+      "query": "corpus/generated/q0256.graphql (Generated0256)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0256.graphql",
+      "line": 2,
+      "operation": "Generated0256"
+    },
+    {
+      "query": "corpus/generated/q0257.graphql (Generated0257)",
+      "total": 29,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0257.graphql",
+      "line": 2,
+      "operation": "Generated0257"
+    },
+    {
+      "query": "corpus/generated/q0258.graphql (Generated0258)",
+      "total": 30,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0258.graphql",
+      "line": 2,
+      "operation": "Generated0258"
+    },
+    {
+      "query": "corpus/generated/q0259.graphql (Generated0259)",
+      "total": 32,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0259.graphql",
+      "line": 2,
+      "operation": "Generated0259"
+    },
+    {
+      "query": "corpus/generated/q0262.graphql (Generated0262)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0262.graphql",
+      "line": 2,
+      "operation": "Generated0262"
+    },
+    {
+      "query": "corpus/generated/q0263.graphql (Generated0263)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0263.graphql",
+      "line": 2,
+      "operation": "Generated0263"
+    },
+    {
+      "query": "corpus/generated/q0264.graphql (Generated0264)",
+      "total": 29,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0264.graphql",
+      "line": 2,
+      "operation": "Generated0264"
+    },
+    {
+      "query": "corpus/generated/q0265.graphql (Generated0265)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0265.graphql",
+      "line": 2,
+      "operation": "Generated0265"
+    },
+    {
+      "query": "corpus/generated/q0267.graphql (Generated0267)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0267.graphql",
+      "line": 2,
+      "operation": "Generated0267"
+    },
+    {
+      "query": "corpus/generated/q0272.graphql (Generated0272)",
+      "total": 36,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0272.graphql",
+      "line": 2,
+      "operation": "Generated0272"
+    },
+    {
+      "query": "corpus/generated/q0273.graphql (Generated0273)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0273.graphql",
+      "line": 2,
+      "operation": "Generated0273"
+    },
+    {
+      "query": "corpus/generated/q0275.graphql (Generated0275)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0275.graphql",
+      "line": 2,
+      "operation": "Generated0275"
+    },
+    {
+      "query": "corpus/generated/q0277.graphql (Generated0277)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0277.graphql",
+      "line": 2,
+      "operation": "Generated0277"
+    },
+    {
+      "query": "corpus/generated/q0278.graphql (Generated0278)",
+      "total": 37,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0278.graphql",
+      "line": 2,
+      "operation": "Generated0278"
+    },
+    {
+      "query": "corpus/generated/q0279.graphql (Generated0279)",
+      "total": 56,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0279.graphql",
+      "line": 2,
+      "operation": "Generated0279"
+    },
+    {
+      "query": "corpus/generated/q0281.graphql (Generated0281)",
+      "total": 57,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0281.graphql",
+      "line": 2,
+      "operation": "Generated0281"
+    },
+    {
+      "query": "corpus/generated/q0282.graphql (Generated0282)",
+      "total": 15,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0282.graphql",
+      "line": 2,
+      "operation": "Generated0282"
+    },
+    {
+      "query": "corpus/generated/q0288.graphql (Generated0288)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0288.graphql",
+      "line": 2,
+      "operation": "Generated0288"
+    },
+    {
+      "query": "corpus/generated/q0291.graphql (Generated0291)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0291.graphql",
+      "line": 2,
+      "operation": "Generated0291"
+    },
+    {
+      "query": "corpus/generated/q0292.graphql (Generated0292)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0292.graphql",
+      "line": 2,
+      "operation": "Generated0292"
+    },
+    {
+      "query": "corpus/generated/q0294.graphql (Generated0294)",
+      "total": 29,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0294.graphql",
+      "line": 2,
+      "operation": "Generated0294"
+    },
+    {
+      "query": "corpus/generated/q0295.graphql (Generated0295)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0295.graphql",
+      "line": 2,
+      "operation": "Generated0295"
+    },
+    {
+      "query": "corpus/generated/q0296.graphql (Generated0296)",
+      "total": 31,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0296.graphql",
+      "line": 2,
+      "operation": "Generated0296"
+    },
+    {
+      "query": "corpus/generated/q0297.graphql (Generated0297)",
+      "total": 35,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0297.graphql",
+      "line": 2,
+      "operation": "Generated0297"
+    },
+    {
+      "query": "corpus/generated/q0298.graphql (Generated0298)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0298.graphql",
+      "line": 2,
+      "operation": "Generated0298"
+    },
+    {
+      "query": "corpus/generated/q0300.graphql (Generated0300)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0300.graphql",
+      "line": 2,
+      "operation": "Generated0300"
+    },
+    {
+      "query": "corpus/generated/q0302.graphql (Generated0302)",
+      "total": 11,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0302.graphql",
+      "line": 2,
+      "operation": "Generated0302"
+    },
+    {
+      "query": "corpus/generated/q0303.graphql (Generated0303)",
+      "total": 51,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0303.graphql",
+      "line": 2,
+      "operation": "Generated0303"
+    },
+    {
+      "query": "corpus/generated/q0304.graphql (Generated0304)",
+      "total": 22,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0304.graphql",
+      "line": 2,
+      "operation": "Generated0304"
+    },
+    {
+      "query": "corpus/generated/q0305.graphql (Generated0305)",
+      "total": 38,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0305.graphql",
+      "line": 2,
+      "operation": "Generated0305"
+    },
+    {
+      "query": "corpus/generated/q0306.graphql (Generated0306)",
+      "total": 10,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0306.graphql",
+      "line": 2,
+      "operation": "Generated0306"
+    },
+    {
+      "query": "corpus/generated/q0308.graphql (Generated0308)",
+      "total": 62,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0308.graphql",
+      "line": 2,
+      "operation": "Generated0308"
+    },
+    {
+      "query": "corpus/generated/q0309.graphql (Generated0309)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0309.graphql",
+      "line": 2,
+      "operation": "Generated0309"
+    },
+    {
+      "query": "corpus/generated/q0310.graphql (Generated0310)",
+      "total": 31,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0310.graphql",
+      "line": 2,
+      "operation": "Generated0310"
+    },
+    {
+      "query": "corpus/generated/q0311.graphql (Generated0311)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0311.graphql",
+      "line": 2,
+      "operation": "Generated0311"
+    },
+    {
+      "query": "corpus/generated/q0313.graphql (Generated0313)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0313.graphql",
+      "line": 2,
+      "operation": "Generated0313"
+    },
+    {
+      "query": "corpus/generated/q0314.graphql (Generated0314)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0314.graphql",
+      "line": 2,
+      "operation": "Generated0314"
+    },
+    {
+      "query": "corpus/generated/q0315.graphql (Generated0315)",
+      "total": 30,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0315.graphql",
+      "line": 2,
+      "operation": "Generated0315"
+    },
+    {
+      "query": "corpus/generated/q0316.graphql (Generated0316)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0316.graphql",
+      "line": 2,
+      "operation": "Generated0316"
+    },
+    {
+      "query": "corpus/generated/q0319.graphql (Generated0319)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0319.graphql",
+      "line": 2,
+      "operation": "Generated0319"
+    },
+    {
+      "query": "corpus/generated/q0320.graphql (Generated0320)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/generated/q0320.graphql",
+      "line": 2,
+      "operation": "Generated0320"
+    },
+    {
+      "query": "corpus/handwritten/02-product-list.graphql (ProductList)",
+      "total": 7,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/02-product-list.graphql",
+      "line": 1,
+      "operation": "ProductList"
+    },
+    {
+      "query": "corpus/handwritten/03-products-with-variants.graphql (ProductsWithVariants)",
+      "total": 30,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/03-products-with-variants.graphql",
+      "line": 1,
+      "operation": "ProductsWithVariants"
+    },
+    {
+      "query": "corpus/handwritten/04-product-detail.graphql (ProductDetail)",
+      "total": 19,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/04-product-detail.graphql",
+      "line": 1,
+      "operation": "ProductDetail"
+    },
+    {
+      "query": "corpus/handwritten/05-product-media.graphql (ProductMedia)",
+      "total": 47,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/05-product-media.graphql",
+      "line": 1,
+      "operation": "ProductMedia"
+    },
+    {
+      "query": "corpus/handwritten/06-recent-orders.graphql (RecentOrders)",
+      "total": 8,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/06-recent-orders.graphql",
+      "line": 1,
+      "operation": "RecentOrders"
+    },
+    {
+      "query": "corpus/handwritten/07-orders-with-line-items.graphql (OrdersWithLineItems)",
+      "total": 34,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/07-orders-with-line-items.graphql",
+      "line": 1,
+      "operation": "OrdersWithLineItems"
+    },
+    {
+      "query": "corpus/handwritten/08-order-detail.graphql (OrderDetail)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/08-order-detail.graphql",
+      "line": 1,
+      "operation": "OrderDetail"
+    },
+    {
+      "query": "corpus/handwritten/09-customers.graphql (Customers)",
+      "total": 9,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/09-customers.graphql",
+      "line": 1,
+      "operation": "Customers"
+    },
+    {
+      "query": "corpus/handwritten/10-customer-with-orders.graphql (CustomerWithOrders)",
+      "total": 27,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/10-customer-with-orders.graphql",
+      "line": 1,
+      "operation": "CustomerWithOrders"
+    },
+    {
+      "query": "corpus/handwritten/11-collections.graphql (Collections)",
+      "total": 20,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/11-collections.graphql",
+      "line": 1,
+      "operation": "Collections"
+    },
+    {
+      "query": "corpus/handwritten/12-collection-products.graphql (CollectionProducts)",
+      "total": 41,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/12-collection-products.graphql",
+      "line": 1,
+      "operation": "CollectionProducts"
+    },
+    {
+      "query": "corpus/handwritten/13-inventory-levels.graphql (InventoryLevels)",
+      "total": 74,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/13-inventory-levels.graphql",
+      "line": 1,
+      "operation": "InventoryLevels"
+    },
+    {
+      "query": "corpus/handwritten/14-inventory-items.graphql (InventoryItems)",
+      "total": 44,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/14-inventory-items.graphql",
+      "line": 1,
+      "operation": "InventoryItems"
+    },
+    {
+      "query": "corpus/handwritten/15-locations.graphql (Locations)",
+      "total": 6,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/15-locations.graphql",
+      "line": 1,
+      "operation": "Locations"
+    },
+    {
+      "query": "corpus/handwritten/16-product-metafields.graphql (ProductMetafields)",
+      "total": 30,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/16-product-metafields.graphql",
+      "line": 1,
+      "operation": "ProductMetafields"
+    },
+    {
+      "query": "corpus/handwritten/17-single-metafield.graphql (SingleMetafield)",
+      "total": 14,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/17-single-metafield.graphql",
+      "line": 1,
+      "operation": "SingleMetafield"
+    },
+    {
+      "query": "corpus/handwritten/18-three-level-nesting.graphql (ThreeLevels)",
+      "total": 44,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/18-three-level-nesting.graphql",
+      "line": 2,
+      "operation": "ThreeLevels"
+    },
+    {
+      "query": "corpus/handwritten/19-fragments.graphql (WithFragments)",
+      "total": 42,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/19-fragments.graphql",
+      "line": 1,
+      "operation": "WithFragments"
+    },
+    {
+      "query": "corpus/handwritten/20-aliases.graphql (Aliases)",
+      "total": 12,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/20-aliases.graphql",
+      "line": 1,
+      "operation": "Aliases"
+    },
+    {
+      "query": "corpus/handwritten/21-last-instead-of-first.graphql (LastOrders)",
+      "total": 12,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/21-last-instead-of-first.graphql",
+      "line": 1,
+      "operation": "LastOrders"
+    },
+    {
+      "query": "corpus/handwritten/22-last-nested.graphql (LastNested)",
+      "total": 17,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/22-last-nested.graphql",
+      "line": 1,
+      "operation": "LastNested"
+    },
+    {
+      "query": "corpus/handwritten/23-node-interface.graphql (NodeLookup)",
+      "total": 7,
+      "reason": "over budget of 5",
+      "warnings": [
+        "node: fragments on Product, Collection priced as alternatives; if one is an interface the others implement, use --schema to add them correctly."
+      ],
+      "file": "corpus/handwritten/23-node-interface.graphql",
+      "line": 1,
+      "operation": "NodeLookup"
+    },
+    {
+      "query": "corpus/handwritten/25-product-variants-root.graphql (ProductVariants)",
+      "total": 23,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/25-product-variants-root.graphql",
+      "line": 1,
+      "operation": "ProductVariants"
+    },
+    {
+      "query": "corpus/handwritten/26-variables-with-defaults.graphql (PagedProducts)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [
+        "products: \"first\" has no known value; assuming 250."
+      ],
+      "file": "corpus/handwritten/26-variables-with-defaults.graphql",
+      "line": 1,
+      "operation": "PagedProducts"
+    },
+    {
+      "query": "corpus/handwritten/27-dashboard.graphql (Dashboard)",
+      "total": 16,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/27-dashboard.graphql",
+      "line": 2,
+      "operation": "Dashboard"
+    },
+    {
+      "query": "corpus/handwritten/28-order-line-item-products.graphql (OrderLineItemProducts)",
+      "total": 83,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/28-order-line-item-products.graphql",
+      "line": 1,
+      "operation": "OrderLineItemProducts"
+    },
+    {
+      "query": "corpus/handwritten/29-big-page.graphql (BigPage)",
+      "total": 13,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/29-big-page.graphql",
+      "line": 1,
+      "operation": "BigPage"
+    },
+    {
+      "query": "corpus/handwritten/30-collection-metafields-and-seo.graphql (CollectionMetafields)",
+      "total": 30,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/30-collection-metafields-and-seo.graphql",
+      "line": 1,
+      "operation": "CollectionMetafields"
+    },
+    {
+      "query": "corpus/handwritten/31-customer-addresses.graphql (CustomerAddresses)",
+      "total": 7,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/31-customer-addresses.graphql",
+      "line": 1,
+      "operation": "CustomerAddresses"
+    },
+    {
+      "query": "corpus/handwritten/32-variant-metafields.graphql (VariantMetafields)",
+      "total": 52,
+      "reason": "over budget of 5",
+      "warnings": [],
+      "file": "corpus/handwritten/32-variant-metafields.graphql",
+      "line": 1,
+      "operation": "VariantMetafields"
+    }
+  ],
+  "skipped": [],
+  "warnings": [],
+  "unchecked": [],
+  "errors": []
+}

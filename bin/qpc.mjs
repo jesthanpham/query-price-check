@@ -10376,11 +10376,18 @@ ${USAGE}`);
     io.err("--format github can't be combined with --json: pick one output format.");
     return 2;
   }
+  const stop = (message, shown = message) => {
+    if (command === "check" && parsed.values.json) {
+      const budget2 = /^\d+$/.test(parsed.values.max ?? "") ? Number(parsed.values.max) : MAX_QUERY_COST;
+      io.out(JSON.stringify(checkReport(budget2, 0, [], [], [], [], [{ where: "", file: null, line: null, message }]), null, 2));
+    }
+    io.err(shown);
+    return 2;
+  };
   let budget = MAX_QUERY_COST;
   if (parsed.values.max !== void 0) {
     if (!/^\d+$/.test(parsed.values.max)) {
-      io.err(`--max must be a whole number of points, got "${parsed.values.max}".`);
-      return 2;
+      return stop(`--max must be a whole number of points, got "${parsed.values.max}".`);
     }
     budget = Number(parsed.values.max);
   }
@@ -10389,8 +10396,7 @@ ${USAGE}`);
     try {
       schema = loadSchema(parsed.values.schema);
     } catch (e) {
-      io.err(`Could not load schema "${parsed.values.schema}": ${e.message}`);
-      return 2;
+      return stop(`Could not load schema "${parsed.values.schema}": ${e.message}`);
     }
   }
   const typed = (parsed.values.query ?? []).map((text) => ({ label: "--query", text, hadPlaceholders: false }));
@@ -10399,27 +10405,21 @@ ${USAGE}`);
     try {
       text = (io.readStdin ?? (() => readFileSync2(0, "utf8")))();
     } catch (e) {
-      io.err(`Could not read standard input: ${e.message}`);
-      return 2;
+      return stop(`Could not read standard input: ${e.message}`);
     }
     typed.push({ label: "stdin", text, hadPlaceholders: false });
   }
   const empty = typed.find((t) => t.text.trim() === "");
   if (empty) {
-    io.err(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
-    return 2;
+    return stop(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
   }
   let files;
   try {
     files = expandPatterns(patterns.filter((p) => p !== "-"));
   } catch (e) {
-    io.err(e.message);
-    return 2;
+    return stop(e.message);
   }
-  if (files.length === 0 && typed.length === 0) {
-    io.err(USAGE);
-    return 2;
-  }
+  if (files.length === 0 && typed.length === 0) return stop("No files or queries given.", USAGE);
   const errors = [];
   const problem = (where, file, line, message) => errors.push({ where, file, line, message });
   const notes = [];
