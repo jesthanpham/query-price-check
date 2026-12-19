@@ -24,6 +24,7 @@ import {
   specifiedRules,
   validate,
   type FragmentDefinitionNode,
+  type GraphQLError,
   type GraphQLSchema,
   type OperationDefinitionNode,
   type ValidationRule,
@@ -31,6 +32,8 @@ import {
 import pkg from "../package.json" with { type: "json" };
 import { estimateQuery, type Estimate } from "./estimate.ts";
 import { FragmentIndex, type FragmentSource, type SourceDocument, type UnreadableDocument } from "./fragments.ts";
+import { annotation } from "./github.ts";
+import { checkNesting, NestingError } from "./nesting.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
 import { loadSchema } from "./schema.ts";
 import { documentsIn, isCodeFile, isGraphqlFile, type Snippet } from "./sources.ts";
@@ -44,7 +47,7 @@ export interface Output {
 
 const USAGE = `Usage:
   qpc estimate <files, folders or globs...> [--json] [--schema <schema.json>]
-  qpc check <files, folders or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc check <files, folders or globs...> [--max <points>] [--json | --format github] [--schema <schema.json>]
   qpc estimate --query '{ products(first: 50) { nodes { title } } }'
   qpc estimate -            (reads a query from standard input)
   qpc --version
@@ -55,6 +58,7 @@ gql/graphql or after a /* GraphQL */ comment, and strings passed to graphql(...)
 that look like queries get a warning and are not priced. Mutations and subscriptions are skipped; only queries are priced. Folders are
 searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
+'check --format github' prints GitHub Actions annotations (::error, ::warning) instead; it can't be combined with --json.
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
 --schema uses an Admin API introspection JSON for type-aware pricing, and reports what
@@ -77,6 +81,26 @@ interface FileResult {
   skipped?: Skipped[];
 }
 
+/** Something that stopped a file or query from being checked (syntax, schema, unreadable...). */
+interface Problem {
+  /** The label printed on stderr: the file, or `file:line` for an inline query. */
+  where: string;
+  file: string | null;
+  line: number | null;
+  message: string;
+}
+
+/** The file and the start line of each query, in the order of the result's estimates. */
+interface Place {
+  file: string;
+  lines: (number | null)[];
+}
+
+/** The line in the file for a 1-based line in a document (inline documents start mid-file). */
+function lineIn(doc: SourceDocument, line: number | undefined): number | null {
+  return line === undefined ? null : (doc.line ?? 1) + line - 1;
+}
+
 /** Folders never searched when a folder is passed (globs are taken as written). */
 const SKIPPED_FOLDERS = new Set(["node_modules", "build", "dist", "coverage"]);
 
@@ -88,6 +112,7 @@ export function runCli(argv: string[], io: Output): number {
       allowPositionals: true,
       options: {
         json: { type: "boolean", default: false },
+        format: { type: "string" },
         max: { type: "string" },
         schema: { type: "string" },
         query: { type: "string", short: "q", multiple: true },
@@ -118,12 +143,36 @@ export function runCli(argv: string[], io: Output): number {
     return 2;
   }
 
+  const format = parsed.values.format ?? "human";
+  if (format !== "human" && format !== "github") {
+    io.err(`--format must be "human" or "github", got "${format}".`);
+    return 2;
+  }
+  const github = format === "github";
+  if (github && command !== "check") {
+    io.err("--format github applies to check only.");
+    return 2;
+  }
+  if (github && parsed.values.json) {
+    io.err("--format github can't be combined with --json: pick one output format.");
+    return 2;
+  }
+
+  // For `check --json`, a run that stops early still prints a document, so stdout is never empty.
+  const stop = (message: string, shown = message): number => {
+    if (command === "check" && parsed.values.json) {
+      const budget = /^\d+$/.test(parsed.values.max ?? "") ? Number(parsed.values.max) : MAX_QUERY_COST;
+      io.out(JSON.stringify(checkReport(budget, 0, [], [], [], [], [{ where: "", file: null, line: null, message }]), null, 2));
+    }
+    io.err(shown);
+    return 2;
+  };
+
   let budget = MAX_QUERY_COST;
   if (parsed.values.max !== undefined) {
     // A strict check: Number("") is 0, so an unset $BUDGET in CI would otherwise fail everything.
     if (!/^\d+$/.test(parsed.values.max)) {
-      io.err(`--max must be a whole number of points, got "${parsed.values.max}".`);
-      return 2;
+      return stop(`--max must be a whole number of points, got "${parsed.values.max}".`);
     }
     budget = Number(parsed.values.max);
   }
@@ -133,8 +182,7 @@ export function runCli(argv: string[], io: Output): number {
     try {
       schema = loadSchema(parsed.values.schema);
     } catch (e) {
-      io.err(`Could not load schema "${parsed.values.schema}": ${(e as Error).message}`);
-      return 2;
+      return stop(`Could not load schema "${parsed.values.schema}": ${(e as Error).message}`);
     }
   }
 
@@ -145,32 +193,28 @@ export function runCli(argv: string[], io: Output): number {
     try {
       text = (io.readStdin ?? (() => readFileSync(0, "utf8")))();
     } catch (e) {
-      io.err(`Could not read standard input: ${(e as Error).message}`);
-      return 2;
+      return stop(`Could not read standard input: ${(e as Error).message}`);
     }
     typed.push({ label: "stdin", text, hadPlaceholders: false });
   }
 
   const empty = typed.find((t) => t.text.trim() === "");
   if (empty) {
-    io.err(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
-    return 2;
+    return stop(`${empty.label === "stdin" ? "Standard input" : "--query"} is empty: give it a GraphQL query.`);
   }
 
   let files: string[];
   try {
     files = expandPatterns(patterns.filter((p) => p !== "-"));
   } catch (e) {
-    io.err((e as Error).message);
-    return 2;
+    return stop((e as Error).message);
   }
-  if (files.length === 0 && typed.length === 0) {
-    io.err(USAGE);
-    return 2;
-  }
+  if (files.length === 0 && typed.length === 0) return stop("No files or queries given.", USAGE);
 
   // Parse every document first, so a fragment defined in one file can be used in another.
-  const errors: string[] = [];
+  const errors: Problem[] = [];
+  const problem = (where: string, file: string, line: number | null, message: string) =>
+    errors.push({ where, file, line, message });
   const notes: string[] = [];
   const docs: SourceDocument[] = [];
   const unreadable: UnreadableDocument[] = [];
@@ -183,25 +227,32 @@ export function runCli(argv: string[], io: Output): number {
       unmarked.push(...found.unmarked);
     } catch (e) {
       const err = e as NodeJS.ErrnoException;
-      errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
+      problem(file, file, null, err.code === "ENOENT" ? "file not found" : err.message);
     }
   }
   // Said before anything else can return: a query that wasn't checked must not go unnoticed.
-  for (const where of unmarked) {
+  for (const where of github ? [] : unmarked) {
     io.err(`WARN ${where}: looks like a GraphQL query, not checked. If it's for the Admin API, start its template string with #graphql.`);
   }
   for (const snippet of snippets) {
     try {
       const { label, file, hadPlaceholders } = snippet;
-      docs.push({ label, file, hadPlaceholders, document: parse(snippet.text) });
+      checkNesting(snippet.text); // before the recursive parser, and for placeholders too
+      docs.push({ label, file, hadPlaceholders, document: parse(snippet.text), line: snippet.line });
     } catch (e) {
       const message = (e as Error).message;
-      // ${...} can stand for anything (a page size, a field list); without it the text may
-      // not parse. That's a limit of reading source code, not an error in the user's query.
-      if (snippet.hadPlaceholders) {
+      // A syntax error says where it is; the text's first line is `snippet.line` in the file.
+      const at = (e as GraphQLError).locations?.[0]?.line;
+      const line = at !== undefined ? (snippet.line ?? 1) + at - 1 : (snippet.line ?? null);
+      if (e instanceof NestingError) {
+        // Always an error, even next to ${...} placeholders: more of them can't make it shallower.
+        problem(snippet.label, snippet.file, snippet.line ?? null, message);
+      } else if (snippet.hadPlaceholders) {
+        // ${...} can stand for anything (a page size, a field list); without it the text may
+        // not parse. That's a limit of reading source code, not an error in the user's query.
         notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
         unreadable.push(snippet);
-      } else errors.push(`${snippet.label}: ${message}`);
+      } else problem(snippet.label, snippet.file, line, message);
     }
   }
 
@@ -209,6 +260,8 @@ export function runCli(argv: string[], io: Output): number {
   const usedFragments = new Set<FragmentSource>();
 
   const results: FileResult[] = [];
+  // Where each result came from (not part of the JSON that `estimate` prints).
+  const places = new Map<FileResult, Place>();
   let queryCount = 0;
   for (const doc of docs) {
     const { label: where, document } = doc;
@@ -230,7 +283,7 @@ export function runCli(argv: string[], io: Output): number {
     try {
       used = fragments.usedBy(doc);
     } catch (e) {
-      errors.push(`${where}: ${(e as Error).message}`);
+      problem(where, doc.file, doc.line ?? null, (e as Error).message);
       continue;
     }
     for (const f of used) usedFragments.add(f);
@@ -238,7 +291,7 @@ export function runCli(argv: string[], io: Output): number {
     if (schema) {
       const problems = schemaProblems(schema, doc, queries, used);
       if (problems.length > 0) {
-        for (const p of problems) errors.push(`${where}: ${p}`);
+        for (const p of problems) problem(where, doc.file, p.line, p.message);
         continue;
       }
     }
@@ -251,9 +304,11 @@ export function runCli(argv: string[], io: Output): number {
         sharedFragments: new Map(used.map((f) => [f.name, f.node!])),
         useVariableDefaults: command === "estimate",
       });
-      results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
+      const result: FileResult = skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates };
+      results.push(result);
+      places.set(result, { file: doc.file, lines: queries.map((q) => lineIn(doc, q.loc?.startToken.line)) });
     } catch (e) {
-      errors.push(`${where}: ${(e as Error).message}`);
+      problem(where, doc.file, doc.line ?? null, (e as Error).message);
     }
   }
 
@@ -261,23 +316,33 @@ export function runCli(argv: string[], io: Output): number {
   if (schema && queryCount > 0) {
     for (const f of fragments.all) {
       if (!f.node || usedFragments.has(f)) continue;
-      for (const p of unusedFragmentProblems(schema, f.node)) errors.push(`${f.where}: ${p}`);
+      for (const p of unusedFragmentProblems(schema, f.node)) problem(f.where, f.file, null, p);
     }
   }
 
   if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
-    io.err(
+    const message =
       files.length > 0
         ? `No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.`
-        : "No GraphQL query found in the input.",
-    );
+        : "No GraphQL query found in the input.";
+    // With --json or --format github the CI step reads stdout, so say it there as well.
+    if (github) {
+      io.out(annotation({ level: "error", title: "No queries found", message }));
+      return 2;
+    }
+    if (command === "check" && parsed.values.json) {
+      io.out(JSON.stringify(checkReport(budget, 0, [], [], [], [], [{ where: "", file: null, line: null, message }]), null, 2));
+    }
+    io.err(message);
     return 2;
   }
 
   const code =
-    command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, budget, parsed.values.json, io);
+    command === "estimate"
+      ? printEstimates(results, parsed.values.json, io)
+      : check({ results, places, unmarked, errors, budget, json: parsed.values.json, github }, io);
   for (const n of notes) io.err(`note: ${n}`);
-  for (const e of errors) io.err(e);
+  if (!github) for (const e of errors) io.err(`${e.where}: ${e.message}`);
   return errors.length > 0 ? 2 : code;
 }
 
@@ -294,7 +359,7 @@ function schemaProblems(
   doc: SourceDocument,
   queries: OperationDefinitionNode[],
   used: FragmentSource[],
-): string[] {
+): { message: string; line: number | null }[] {
   // Identical copies from other files count once; two in the query's own document are an error.
   const own = used.filter((f) => f.source === doc);
   const others = new Map(used.filter((f) => f.source !== doc).map((f) => [f.name, f]));
@@ -306,7 +371,9 @@ function schemaProblems(
     const hint = /^Unknown fragment /.test(e.message)
       ? " If it is defined in another file, pass that file or its folder too."
       : "";
-    return `${e.message}${hint} (checked against --schema)`;
+    // Only a location in this document's own text is a line in this file.
+    const own = e.source !== undefined && e.source === doc.document.loc?.source;
+    return { message: `${e.message}${hint} (checked against --schema)`, line: own ? lineIn(doc, e.locations?.[0]?.line) : null };
   });
 }
 
@@ -390,20 +457,42 @@ function printEstimates(results: FileResult[], json: boolean, io: Output): numbe
   return 0;
 }
 
-function check(results: FileResult[], unmarked: string[], budget: number, json: boolean, io: Output): number {
-  const failures: { query: string; total: number; reason: string; warnings: string[] }[] = [];
+interface CheckInput {
+  results: FileResult[];
+  places: Map<FileResult, Place>;
+  unmarked: string[];
+  errors: Problem[];
+  budget: number;
+  json: boolean;
+  github: boolean;
+}
+
+/** Where one query is, for CI: its file (without `:line`), the line it starts on, its name. */
+interface Where {
+  file: string;
+  line: number | null;
+  operation: string | null;
+}
+
+function check({ results, places, unmarked, errors, budget, json, github }: CheckInput, io: Output): number {
+  const failures: { query: string; total: number; reason: string; warnings: string[]; level: "hard" | "budget"; where: Where }[] = [];
   // Passing queries print only what Shopify will likely reject, not every guess we made.
-  const warnings: { query: string; warnings: string[] }[] = [];
+  const warnings: { query: string; warnings: string[]; where: Where }[] = [];
   let count = 0;
-  for (const { file, estimates } of results) {
-    for (const est of estimates) {
+  for (const result of results) {
+    const { file, estimates } = result;
+    const place = places.get(result);
+    estimates.forEach((est, i) => {
       count++;
+      const where: Where = { file: place?.file ?? file, line: place?.lines[i] ?? null, operation: est.operationName ?? null };
       if (est.total > MAX_QUERY_COST) {
         failures.push({
           query: label(file, est),
           total: est.total,
           reason: `over Shopify's hard limit of ${MAX_QUERY_COST}; Shopify will reject it`,
           warnings: est.warnings,
+          level: "hard",
+          where,
         });
       } else if (est.total > budget) {
         failures.push({
@@ -411,16 +500,78 @@ function check(results: FileResult[], unmarked: string[], budget: number, json: 
           total: est.total,
           reason: `over budget of ${budget}`,
           warnings: est.warnings,
+          level: "budget",
+          where,
         });
       } else if (est.likelyRejected.length > 0) {
-        warnings.push({ query: label(file, est), warnings: est.likelyRejected });
+        warnings.push({ query: label(file, est), warnings: est.likelyRejected, where });
       }
-    }
+    });
   }
 
   const skipped = results.flatMap((r) => r.skipped ?? []);
+  let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
+  if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
+  if (unmarked.length > 0) {
+    summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
+  }
+
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked }, null, 2));
+    io.out(
+      JSON.stringify(
+        checkReport(
+          budget,
+          count,
+          failures.map(({ level: _level, where, ...f }) => ({ ...f, ...where })),
+          skipped,
+          warnings.map(({ where, ...w }) => ({ ...w, ...where })),
+          unmarked,
+          errors,
+        ),
+        null,
+        2,
+      ),
+    );
+  } else if (github) {
+    for (const f of failures) {
+      const detail = f.warnings.map((w) => `\nwarning: ${w}`).join("");
+      io.out(
+        annotation({
+          level: "error",
+          title: f.level === "hard" ? "Query over Shopify's limit" : "Query over budget",
+          message: `${f.where.operation ?? "query"}: ${points(f.total)}, ${f.reason}${detail}`,
+          file: f.where.file,
+          line: f.where.line,
+        }),
+      );
+    }
+    for (const w of warnings) {
+      io.out(
+        annotation({
+          level: "warning",
+          title: "Shopify will likely reject this query",
+          message: w.warnings.join("\n"),
+          file: w.where.file,
+          line: w.where.line,
+        }),
+      );
+    }
+    for (const where of unmarked) {
+      const [, file, line] = /^(.*):(\d+)$/.exec(where) ?? [undefined, where, undefined];
+      io.out(
+        annotation({
+          level: "warning",
+          title: "Possible query not checked",
+          message: "Looks like a GraphQL query, not checked. If it's for the Admin API, start its template string with #graphql.",
+          file,
+          line: line === undefined ? null : Number(line),
+        }),
+      );
+    }
+    for (const e of errors) {
+      io.out(annotation({ level: "error", title: "qpc could not check this", message: e.message, file: e.file, line: e.line }));
+    }
+    io.out(summary);
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
@@ -430,14 +581,34 @@ function check(results: FileResult[], unmarked: string[], budget: number, json: 
     for (const { query, warnings: reasons } of warnings) {
       for (const w of reasons) io.err(`WARN ${query}: ${w}`);
     }
-    let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
-    if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
-    if (unmarked.length > 0) {
-      summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
-    }
     (failures.length > 0 ? io.err : io.out)(summary);
   }
   return failures.length > 0 ? 1 : 0;
+}
+
+/**
+ * The JSON `check --json` prints. The first six keys are the original ones; every failure and
+ * warning also carries `file`, `line` and `operation`, and `errors` lists what stopped a file
+ * from being checked, so a red exit code never comes with a document that looks clean.
+ */
+function checkReport(
+  budget: number,
+  checked: number,
+  failures: object[],
+  skipped: Skipped[],
+  warnings: object[],
+  unchecked: string[],
+  errors: Problem[],
+) {
+  return {
+    budget,
+    checked,
+    failures,
+    skipped,
+    warnings,
+    unchecked,
+    errors: errors.map(({ file, line, message }) => ({ file, line, message })),
+  };
 }
 
 function points(n: number): string {

@@ -1,0 +1,62 @@
+name: Query price check
+description: >-
+  Predict the cost of Shopify Admin GraphQL queries and fail the job when one goes over
+  budget. Runs qpc check from this repository's bundled CLI; no network access, no API key.
+author: query-price-check
+branding:
+  icon: dollar-sign
+  color: green
+
+inputs:
+  paths:
+    description: >-
+      Files, folders or globs to check, one per line (for example "app" or "src/**/*.graphql").
+      Queries written inline in JS/TS are found too.
+    required: true
+  max:
+    description: >-
+      The most points a query may cost, as a whole number. Empty means qpc's default, which is
+      Shopify's own limit of 1000.
+    required: false
+    default: ""
+  schema:
+    description: Path to an Admin API introspection JSON, for type-aware pricing and validation.
+    required: false
+    default: ""
+  format:
+    description: >-
+      "github" (the default) shows failures as annotations on the pull request; "human" prints
+      the plain text output.
+    required: false
+    default: github
+
+runs:
+  using: composite
+  steps:
+    # qpc needs Node 24 or newer (see engines in package.json).
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+
+    # The inputs reach the script only as environment variables, and the script only ever
+    # expands them as quoted variables. Never write ${{ inputs.* }} inside `run:`; that would
+    # paste whatever the caller passed straight into the shell script.
+    - name: Run qpc check
+      shell: bash
+      env:
+        QPC_PATHS: ${{ inputs.paths }}
+        QPC_MAX: ${{ inputs.max }}
+        QPC_SCHEMA: ${{ inputs.schema }}
+        QPC_FORMAT: ${{ inputs.format }}
+        QPC_BIN: ${{ github.action_path }}/bin/qpc.mjs
+      run: |
+        args=(check)
+        if [ -n "$QPC_MAX" ]; then args+=(--max "$QPC_MAX"); fi
+        if [ -n "$QPC_SCHEMA" ]; then args+=(--schema "$QPC_SCHEMA"); fi
+        if [ -n "$QPC_FORMAT" ]; then args+=(--format "$QPC_FORMAT"); fi
+        args+=(--)
+        while IFS= read -r path; do
+          path="${path%$'\r'}"
+          if [ -n "$path" ]; then args+=("$path"); fi
+        done <<< "$QPC_PATHS"
+        exec node "$QPC_BIN" "${args[@]}"

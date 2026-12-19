@@ -163,22 +163,77 @@ FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points,
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
 1,000-point limit, `2` usage or input error (a path or glob that matches nothing, files with
-no queries at all, a syntax error, or anything the `--schema` check says Shopify would reject). `--max` defaults to 1,000.
+no queries at all, a syntax error, a query nested more than 100 levels deep (counting fragments), or
+anything the `--schema` check says Shopify would reject). `--max` defaults to 1,000.
 
 `check` is deliberately pessimistic about variables: it ignores declared defaults, so a
 variable page size counts as 250 and `@include`/`@skip` on a variable counts as included.
 Failures print the warnings that explain such guesses.
 
+### Output for CI
+
+`--json` prints one document. Besides `budget`, `checked`, `failures`, `skipped`, `warnings`
+and `unchecked`, each failure and warning has `file`, `line` (where the query starts) and
+`operation` (`null` for an anonymous query), and `errors` lists anything that stopped a file from
+being checked (a syntax error, a `--schema` error, a missing file) as `{ file, line, message }`.
+That way `"checked": 0, "failures": []` with exit code 2 is never the whole story: the reason is in
+`errors`. A failure's `query` key still holds the `file (operation)` label it always did.
+`line` is `null` when it isn't known; for a query inside a JS/TS file it is the line in that file,
+which is approximate if a `${...}` placeholder before the query spans several lines.
+
+`--format github` prints [workflow commands](https://docs.github.com/en/actions/reference/workflow-commands-for-github-actions)
+instead, which GitHub shows as annotations on the pull request:
+
+```
+::error file=app/queries/orders.graphql,line=2,title=Query over budget::RecentOrders: 56 points, over budget of 50
+```
+
+Each failure is an `::error`, each query Shopify will likely reject (but that is within budget)
+and each possible query that isn't marked is a `::warning`, and each error above is an `::error`.
+The summary line follows on standard output, and the `FAIL`/`WARN` lines on standard error are
+not printed, since the annotations carry them. `file` is the path as you passed it, so run `qpc`
+from the repository root. Exit codes don't change. `--format github` can't be combined with
+`--json` (that is a usage error, exit 2), and applies to `check` only. `--format human` is the default.
+
 ### In GitHub Actions
 
-One step, no install:
+This repository is also a composite action. It runs the bundled `bin/qpc.mjs`, so there is
+nothing to install:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: jesthanpham/query-price-check@main   # or a commit SHA, see below
+  with:
+    paths: app
+    max: 300
+```
+
+| Input | Meaning |
+|---|---|
+| `paths` | Files, folders or globs, one per line (required) |
+| `max` | The most points a query may cost; default is Shopify's 1,000 |
+| `schema` | Path to an Admin API introspection JSON, for `--schema` |
+| `format` | `github` (default, annotations) or `human` |
+
+Failures show up as annotations on the pull request and fail the job. The inputs reach `qpc`
+as environment variables, never inside the shell script, so a value such as a branch-derived path
+cannot run as a command.
+
+Pin what you trust: `@main` follows the latest commit, and a full commit SHA stays fixed. Use a
+release tag (`@v…`) only if that release contains `action.yml`; v0.2.3 and earlier don't. The
+action is exercised in this repository's CI with `uses: ./` ([`ci.yml`](.github/workflows/ci.yml)).
+
+Without the action, one step with `npx` does the same job. The URL pins a release, so it keeps
+working whatever happens to `main`:
 
 ```yaml
 - run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.3/query-price-check-0.2.3.tgz check app --max 300
 ```
 
-The full workflow is in [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml):
-it runs `qpc check` on every pull request.
+The full workflows are in [`examples/github-actions/`](examples/github-actions/):
+[`query-cost-action.yml`](examples/github-actions/query-cost-action.yml) uses the action and
+[`query-cost.yml`](examples/github-actions/query-cost.yml) uses `npx`. Both run `qpc check` on
+every pull request.
 
 ## How the estimate works
 
@@ -303,6 +358,9 @@ held-out scores are in the table above.
 | `src/cli.ts` | `qpc estimate` / `qpc check` |
 | `src/fragments.ts` | Decides which file's fragment a query uses |
 | `src/sources.ts` | Finds queries in `.graphql`/`.gql` files and inline in JS/TS |
+| `src/nesting.ts` | The 100-level nesting limit, so a very deep query is an error and not a stack overflow |
+| `src/github.ts` | `--format github`: workflow commands and their escaping |
+| `action.yml` | The composite GitHub Action that runs `bin/qpc.mjs` |
 | `bin/qpc.mjs` | Single-file build of the CLI, the only code in the release package (`npm run build`) |
 | `src/shopify.ts` | The only code that touches the network (used only for measuring) |
 | `src/corpus.ts`, `src/compare.ts` | Corpus hashing, train/holdout split, scoring |

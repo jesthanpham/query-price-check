@@ -7,6 +7,7 @@
 // cheap one would let an expensive query pass `qpc check`.
 
 import { Kind, print, visit, type ASTNode, type DocumentNode, type FragmentDefinitionNode } from "graphql";
+import { MAX_NESTING_DEPTH, NestingError } from "./nesting.ts";
 
 /** One parsed GraphQL document and where it came from. */
 export interface SourceDocument {
@@ -16,6 +17,8 @@ export interface SourceDocument {
   document: DocumentNode;
   /** True if `${...}` placeholders were removed from its text. */
   hadPlaceholders: boolean;
+  /** For an inline query, the line in `file` that line 1 of the document is on. */
+  line?: number;
 }
 
 /** A document that couldn't be parsed without its `${...}` values. */
@@ -62,7 +65,9 @@ export class FragmentIndex {
   usedBy(query: SourceDocument): FragmentSource[] {
     const chosen = new Map<string, FragmentSource>();
     const visited = new Set<FragmentSource>();
-    const follow = (node: ASTNode, from: SourceDocument): void => {
+    const follow = (node: ASTNode, from: SourceDocument, depth: number): void => {
+      // A chain of fragments this long would overflow the stack here, and in the walker.
+      if (depth > MAX_NESTING_DEPTH) throw new NestingError();
       for (const name of spreadsIn(node)) {
         // Follow identical copies too: their own spreads may lead to different fragments.
         for (const candidate of this.nearest(name, from, query)) {
@@ -79,12 +84,12 @@ export class FragmentIndex {
           }
           if (visited.has(candidate)) continue;
           visited.add(candidate);
-          follow(candidate.node, candidate.source);
+          follow(candidate.node, candidate.source, depth + 1);
         }
       }
     };
     for (const def of query.document.definitions) {
-      if (def.kind === Kind.OPERATION_DEFINITION && def.operation === "query") follow(def, query);
+      if (def.kind === Kind.OPERATION_DEFINITION && def.operation === "query") follow(def, query, 1);
     }
     return [...visited];
   }
