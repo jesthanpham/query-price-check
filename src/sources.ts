@@ -27,6 +27,8 @@ export interface Snippet {
   text: string;
   /** True if `${...}` placeholders were removed from the template string. */
   hadPlaceholders: boolean;
+  /** For an inline query, the line its string starts on; the text's first line is this line. */
+  line?: number;
 }
 
 export function isGraphqlFile(file: string): boolean {
@@ -51,7 +53,7 @@ export function documentsIn(file: string, text: string): FileDocuments {
   for (const s of stringsIn(text)) {
     const label = `${file}:${s.line}`;
     if (s.tagged || /^\s*#graphql\b/.test(s.body) || isMarkedByContext(text, s)) {
-      found.snippets.push({ label, text: s.body, hadPlaceholders: s.hadPlaceholders });
+      found.snippets.push({ label, text: s.body, hadPlaceholders: s.hadPlaceholders, line: s.line });
     } else if (looksLikeQuery(s)) {
       found.unmarked.push(label);
     }

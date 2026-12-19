@@ -17,6 +17,8 @@ export interface SourceDocument {
   document: DocumentNode;
   /** True if `${...}` placeholders were removed from its text. */
   hadPlaceholders: boolean;
+  /** For an inline query, the line in `file` that line 1 of the document is on. */
+  line?: number;
 }
 
 /** A document that couldn't be parsed without its `${...}` values. */

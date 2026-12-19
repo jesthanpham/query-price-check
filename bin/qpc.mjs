@@ -10072,6 +10072,21 @@ function spreadsIn(node) {
   return names;
 }
 
+// src/github.ts
+function escapeData(text) {
+  return text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+}
+function escapeProperty(text) {
+  return escapeData(text).replace(/:/g, "%3A").replace(/,/g, "%2C");
+}
+function annotation({ level, title, message, file, line }) {
+  const props = [];
+  if (file) props.push(`file=${escapeProperty(file)}`);
+  if (file && line) props.push(`line=${line}`);
+  props.push(`title=${escapeProperty(title)}`);
+  return `::${level} ${props.join(",")}::${escapeData(message)}`;
+}
+
 // src/sources.ts
 import { extname } from "node:path";
 var GRAPHQL_EXTENSIONS = [".graphql", ".gql"];
@@ -10089,7 +10104,7 @@ function documentsIn(file, text) {
   for (const s of stringsIn(text)) {
     const label2 = `${file}:${s.line}`;
     if (s.tagged || /^\s*#graphql\b/.test(s.body) || isMarkedByContext(text, s)) {
-      found.snippets.push({ label: label2, text: s.body, hadPlaceholders: s.hadPlaceholders });
+      found.snippets.push({ label: label2, text: s.body, hadPlaceholders: s.hadPlaceholders, line: s.line });
     } else if (looksLikeQuery(s)) {
       found.unmarked.push(label2);
     }
@@ -10284,7 +10299,7 @@ function stringsIn(source) {
 // src/cli.ts
 var USAGE = `Usage:
   qpc estimate <files, folders or globs...> [--json] [--schema <schema.json>]
-  qpc check <files, folders or globs...> [--max <points>] [--json] [--schema <schema.json>]
+  qpc check <files, folders or globs...> [--max <points>] [--json | --format github] [--schema <schema.json>]
   qpc estimate --query '{ products(first: 50) { nodes { title } } }'
   qpc estimate -            (reads a query from standard input)
   qpc --version
@@ -10295,12 +10310,16 @@ gql/graphql or after a /* GraphQL */ comment, and strings passed to graphql(...)
 that look like queries get a warning and are not priced. Mutations and subscriptions are skipped; only queries are priced. Folders are
 searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
+'check --format github' prints GitHub Actions annotations (::error, ::warning) instead; it can't be combined with --json.
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
 --schema uses an Admin API introspection JSON for type-aware pricing, and reports what
 Shopify would reject: anything that isn't valid GraphQL for that schema, such as unknown
 fields, wrong argument values, undeclared variables and objects without a selection.`;
 var TOP_N = 5;
+function lineIn(doc, line) {
+  return line === void 0 ? null : (doc.line ?? 1) + line - 1;
+}
 var SKIPPED_FOLDERS = /* @__PURE__ */ new Set(["node_modules", "build", "dist", "coverage"]);
 function runCli(argv, io) {
   let parsed;
@@ -10310,6 +10329,7 @@ function runCli(argv, io) {
       allowPositionals: true,
       options: {
         json: { type: "boolean", default: false },
+        format: { type: "string" },
         max: { type: "string" },
         schema: { type: "string" },
         query: { type: "string", short: "q", multiple: true },
@@ -10340,6 +10360,20 @@ ${USAGE}`);
     io.err(`Unknown command "${command}".
 
 ${USAGE}`);
+    return 2;
+  }
+  const format = parsed.values.format ?? "human";
+  if (format !== "human" && format !== "github") {
+    io.err(`--format must be "human" or "github", got "${format}".`);
+    return 2;
+  }
+  const github = format === "github";
+  if (github && command !== "check") {
+    io.err("--format github applies to check only.");
+    return 2;
+  }
+  if (github && parsed.values.json) {
+    io.err("--format github can't be combined with --json: pick one output format.");
     return 2;
   }
   let budget = MAX_QUERY_COST;
@@ -10387,6 +10421,7 @@ ${USAGE}`);
     return 2;
   }
   const errors = [];
+  const problem = (where, file, line, message) => errors.push({ where, file, line, message });
   const notes = [];
   const docs = [];
   const unreadable = [];
@@ -10399,30 +10434,33 @@ ${USAGE}`);
       unmarked.push(...found.unmarked);
     } catch (e) {
       const err = e;
-      errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
+      problem(file, file, null, err.code === "ENOENT" ? "file not found" : err.message);
     }
   }
-  for (const where of unmarked) {
+  for (const where of github ? [] : unmarked) {
     io.err(`WARN ${where}: looks like a GraphQL query, not checked. If it's for the Admin API, start its template string with #graphql.`);
   }
   for (const snippet of snippets) {
     try {
       const { label: label2, file, hadPlaceholders } = snippet;
       checkNesting(snippet.text);
-      docs.push({ label: label2, file, hadPlaceholders, document: parse(snippet.text) });
+      docs.push({ label: label2, file, hadPlaceholders, document: parse(snippet.text), line: snippet.line });
     } catch (e) {
       const message = e.message;
+      const at = e.locations?.[0]?.line;
+      const line = at !== void 0 ? (snippet.line ?? 1) + at - 1 : snippet.line ?? null;
       if (e instanceof NestingError) {
-        errors.push(`${snippet.label}: ${message}`);
+        problem(snippet.label, snippet.file, snippet.line ?? null, message);
       } else if (snippet.hadPlaceholders) {
         notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
         unreadable.push(snippet);
-      } else errors.push(`${snippet.label}: ${message}`);
+      } else problem(snippet.label, snippet.file, line, message);
     }
   }
   const fragments = new FragmentIndex(docs, unreadable);
   const usedFragments = /* @__PURE__ */ new Set();
   const results = [];
+  const places = /* @__PURE__ */ new Map();
   let queryCount = 0;
   for (const doc of docs) {
     const { label: where, document } = doc;
@@ -10441,14 +10479,14 @@ ${USAGE}`);
     try {
       used = fragments.usedBy(doc);
     } catch (e) {
-      errors.push(`${where}: ${e.message}`);
+      problem(where, doc.file, doc.line ?? null, e.message);
       continue;
     }
     for (const f of used) usedFragments.add(f);
     if (schema) {
       const problems = schemaProblems(schema, doc, queries, used);
       if (problems.length > 0) {
-        for (const p of problems) errors.push(`${where}: ${p}`);
+        for (const p of problems) problem(where, doc.file, p.line, p.message);
         continue;
       }
     }
@@ -10459,26 +10497,34 @@ ${USAGE}`);
         sharedFragments: new Map(used.map((f) => [f.name, f.node])),
         useVariableDefaults: command === "estimate"
       });
-      results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
+      const result = skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates };
+      results.push(result);
+      places.set(result, { file: doc.file, lines: queries.map((q) => lineIn(doc, q.loc?.startToken.line)) });
     } catch (e) {
-      errors.push(`${where}: ${e.message}`);
+      problem(where, doc.file, doc.line ?? null, e.message);
     }
   }
   if (schema && queryCount > 0) {
     for (const f of fragments.all) {
       if (!f.node || usedFragments.has(f)) continue;
-      for (const p of unusedFragmentProblems(schema, f.node)) errors.push(`${f.where}: ${p}`);
+      for (const p of unusedFragmentProblems(schema, f.node)) problem(f.where, f.file, null, p);
     }
   }
   if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
-    io.err(
-      files.length > 0 ? `No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.` : "No GraphQL query found in the input."
-    );
+    const message = files.length > 0 ? `No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.` : "No GraphQL query found in the input.";
+    if (github) {
+      io.out(annotation({ level: "error", title: "No queries found", message }));
+      return 2;
+    }
+    if (command === "check" && parsed.values.json) {
+      io.out(JSON.stringify(checkReport(budget, 0, [], [], [], [], [{ where: "", file: null, line: null, message }]), null, 2));
+    }
+    io.err(message);
     return 2;
   }
-  const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, budget, parsed.values.json, io);
+  const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check({ results, places, unmarked, errors, budget, json: parsed.values.json, github }, io);
   for (const n of notes) io.err(`note: ${n}`);
-  for (const e of errors) io.err(e);
+  if (!github) for (const e of errors) io.err(`${e.where}: ${e.message}`);
   return errors.length > 0 ? 2 : code;
 }
 var SCHEMA_RULES = specifiedRules.filter((r) => r !== NoUnusedFragmentsRule);
@@ -10490,7 +10536,8 @@ function schemaProblems(schema, doc, queries, used) {
   const rules = incomplete ? SCHEMA_RULES.filter((r) => r !== NoUnusedVariablesRule) : SCHEMA_RULES;
   return validate(schema, { kind: kinds_exports.DOCUMENT, definitions }, rules).map((e) => {
     const hint = /^Unknown fragment /.test(e.message) ? " If it is defined in another file, pass that file or its folder too." : "";
-    return `${e.message}${hint} (checked against --schema)`;
+    const own2 = e.source !== void 0 && e.source === doc.document.loc?.source;
+    return { message: `${e.message}${hint} (checked against --schema)`, line: own2 ? lineIn(doc, e.locations?.[0]?.line) : null };
   });
 }
 function unusedFragmentProblems(schema, node) {
@@ -10552,35 +10599,102 @@ function printEstimates(results, json, io) {
   }
   return 0;
 }
-function check(results, unmarked, budget, json, io) {
+function check({ results, places, unmarked, errors, budget, json, github }, io) {
   const failures = [];
   const warnings = [];
   let count = 0;
-  for (const { file, estimates } of results) {
-    for (const est of estimates) {
+  for (const result of results) {
+    const { file, estimates } = result;
+    const place = places.get(result);
+    estimates.forEach((est, i) => {
       count++;
+      const where = { file: place?.file ?? file, line: place?.lines[i] ?? null, operation: est.operationName ?? null };
       if (est.total > MAX_QUERY_COST) {
         failures.push({
           query: label(file, est),
           total: est.total,
           reason: `over Shopify's hard limit of ${MAX_QUERY_COST}; Shopify will reject it`,
-          warnings: est.warnings
+          warnings: est.warnings,
+          level: "hard",
+          where
         });
       } else if (est.total > budget) {
         failures.push({
           query: label(file, est),
           total: est.total,
           reason: `over budget of ${budget}`,
-          warnings: est.warnings
+          warnings: est.warnings,
+          level: "budget",
+          where
         });
       } else if (est.likelyRejected.length > 0) {
-        warnings.push({ query: label(file, est), warnings: est.likelyRejected });
+        warnings.push({ query: label(file, est), warnings: est.likelyRejected, where });
       }
-    }
+    });
   }
   const skipped = results.flatMap((r) => r.skipped ?? []);
+  let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
+  if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
+  if (unmarked.length > 0) {
+    summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
+  }
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked }, null, 2));
+    io.out(
+      JSON.stringify(
+        checkReport(
+          budget,
+          count,
+          failures.map(({ level: _level, where, ...f }) => ({ ...f, ...where })),
+          skipped,
+          warnings.map(({ where, ...w }) => ({ ...w, ...where })),
+          unmarked,
+          errors
+        ),
+        null,
+        2
+      )
+    );
+  } else if (github) {
+    for (const f of failures) {
+      const detail = f.warnings.map((w) => `
+warning: ${w}`).join("");
+      io.out(
+        annotation({
+          level: "error",
+          title: f.level === "hard" ? "Query over Shopify's limit" : "Query over budget",
+          message: `${f.where.operation ?? "query"}: ${points(f.total)}, ${f.reason}${detail}`,
+          file: f.where.file,
+          line: f.where.line
+        })
+      );
+    }
+    for (const w of warnings) {
+      io.out(
+        annotation({
+          level: "warning",
+          title: "Shopify will likely reject this query",
+          message: w.warnings.join("\n"),
+          file: w.where.file,
+          line: w.where.line
+        })
+      );
+    }
+    for (const where of unmarked) {
+      const [, file, line] = /^(.*):(\d+)$/.exec(where) ?? [void 0, where, void 0];
+      io.out(
+        annotation({
+          level: "warning",
+          title: "Possible query not checked",
+          message: "Looks like a GraphQL query, not checked. If it's for the Admin API, start its template string with #graphql.",
+          file,
+          line: line === void 0 ? null : Number(line)
+        })
+      );
+    }
+    for (const e of errors) {
+      io.out(annotation({ level: "error", title: "qpc could not check this", message: e.message, file: e.file, line: e.line }));
+    }
+    io.out(summary);
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
@@ -10589,14 +10703,20 @@ function check(results, unmarked, budget, json, io) {
     for (const { query, warnings: reasons } of warnings) {
       for (const w of reasons) io.err(`WARN ${query}: ${w}`);
     }
-    let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
-    if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
-    if (unmarked.length > 0) {
-      summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
-    }
     (failures.length > 0 ? io.err : io.out)(summary);
   }
   return failures.length > 0 ? 1 : 0;
+}
+function checkReport(budget, checked, failures, skipped, warnings, unchecked, errors) {
+  return {
+    budget,
+    checked,
+    failures,
+    skipped,
+    warnings,
+    unchecked,
+    errors: errors.map(({ file, line, message }) => ({ file, line, message }))
+  };
 }
 function points(n) {
   return `${n} point${n === 1 ? "" : "s"}`;
