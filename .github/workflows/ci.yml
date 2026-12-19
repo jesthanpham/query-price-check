@@ -34,3 +34,66 @@ jobs:
           if node bin/qpc.mjs check --max 50 --query "$q"; then
             echo "expected check --max 50 to fail on a 51-point query"; exit 1
           fi
+          # CI output: --json carries file, line, operation and errors; --format github prints annotations.
+          # (exit 1 is expected here, so read the output first: pipefail would fail the step.)
+          out=$(node bin/qpc.mjs check --max 50 --format github examples/queries || test $? = 1)
+          echo "$out" | grep -q '^::error file=examples/queries/orders-with-line-items.graphql,line=2,title=Query over budget::'
+          out=$(node bin/qpc.mjs check --json examples/queries/too-expensive.graphql || test $? = 1)
+          echo "$out" | grep -q '"operation": "EverythingEverywhere"'
+          # A syntax error exits 2, and says so in the JSON too, so stdout never looks green.
+          echo 'query Broken { shop { name }' > "$RUNNER_TEMP/broken.graphql"
+          set +e
+          node bin/qpc.mjs check --json "$RUNNER_TEMP/broken.graphql" > "$RUNNER_TEMP/broken.json" 2>/dev/null
+          code=$?
+          set -e
+          test "$code" = 2
+          grep -q '"message": "Syntax Error' "$RUNNER_TEMP/broken.json"
+
+  # Exercises action.yml through `uses: ./`. The passing and failing steps are real runs of the
+  # composite action; the last steps check the failing run failed and that an input with shell
+  # syntax in it was not executed.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Passing query
+        uses: ./
+        with:
+          paths: examples/queries/shop-info.graphql
+
+      - name: Several paths, a budget and a schema
+        uses: ./
+        with:
+          paths: |
+            examples/queries/shop-info.graphql
+            examples/queries/products-with-variants.graphql
+          max: "300"
+          schema: fixtures/schema.json
+
+      - name: Over-budget query (expected to fail)
+        id: over-budget
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: examples/queries
+          max: "50"
+
+      - name: Inputs containing shell syntax (expected to fail, without running it)
+        id: injection
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: |
+            $(touch "$RUNNER_TEMP/injected-path").graphql
+            "; touch "$RUNNER_TEMP/injected-path-2"; echo "
+          max: "1; touch $RUNNER_TEMP/injected-max"
+
+      - name: Check the outcomes
+        env:
+          OVER_BUDGET: ${{ steps.over-budget.outcome }}
+          INJECTION: ${{ steps.injection.outcome }}
+        run: |
+          test "$OVER_BUDGET" = failure
+          test "$INJECTION" = failure
+          ! ls "$RUNNER_TEMP"/injected-* 2>/dev/null
