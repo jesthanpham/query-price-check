@@ -16,6 +16,7 @@
 
 import { extname } from "node:path";
 import { Kind, parse } from "graphql";
+import { MAX_NESTING_DEPTH, nestingDepth } from "./nesting.ts";
 
 export const GRAPHQL_EXTENSIONS = [".graphql", ".gql"];
 export const CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
@@ -88,6 +89,8 @@ function looksLikeQuery(s: SourceString): boolean {
   const text = withoutLeadingComments(s.body);
   if (QUERY_START.test(text)) return true;
   if (!text.startsWith("{") && !DOCUMENT_START.test(text)) return false;
+  // Too deep to parse safely: say it is a query, so the CLI reports the nesting error.
+  if (nestingDepth(text) > MAX_NESTING_DEPTH) return true;
   try {
     // `{ value }` is valid GraphQL too, so an anonymous query must select something nested.
     return parse(text).definitions.some(

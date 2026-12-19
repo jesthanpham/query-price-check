@@ -163,7 +163,8 @@ FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points,
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
 1,000-point limit, `2` usage or input error (a path or glob that matches nothing, files with
-no queries at all, a syntax error, or anything the `--schema` check says Shopify would reject). `--max` defaults to 1,000.
+no queries at all, a syntax error, a query nested more than 100 levels deep (counting fragments), or
+anything the `--schema` check says Shopify would reject). `--max` defaults to 1,000.
 
 `check` is deliberately pessimistic about variables: it ignores declared defaults, so a
 variable page size counts as 250 and `@include`/`@skip` on a variable counts as included.

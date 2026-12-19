@@ -9431,6 +9431,37 @@ function classify(field, returnType) {
   return "object";
 }
 
+// src/nesting.ts
+var MAX_NESTING_DEPTH = 100;
+var NestingError = class extends Error {
+  constructor() {
+    super(
+      `nested more than ${MAX_NESTING_DEPTH} levels deep; qpc supports at most ${MAX_NESTING_DEPTH} levels (selections, fragments, list and object values, and list types all count).`
+    );
+    this.name = "NestingError";
+  }
+};
+function nestingDepth(text, limit = MAX_NESTING_DEPTH) {
+  const lexer = new Lexer(new Source(text));
+  let depth = 0;
+  let deepest = 0;
+  try {
+    for (let token = lexer.advance(); token.kind !== TokenKind.EOF; token = lexer.advance()) {
+      if (token.kind === TokenKind.BRACE_L || token.kind === TokenKind.BRACKET_L) {
+        deepest = Math.max(deepest, ++depth);
+        if (deepest > limit) return deepest;
+      } else if (token.kind === TokenKind.BRACE_R || token.kind === TokenKind.BRACKET_R) {
+        depth--;
+      }
+    }
+  } catch {
+  }
+  return deepest;
+}
+function checkNesting(text) {
+  if (nestingDepth(text) > MAX_NESTING_DEPTH) throw new NestingError();
+}
+
 // src/parse.ts
 function fragmentsIn(source) {
   const fragments = /* @__PURE__ */ new Map();
@@ -9440,6 +9471,7 @@ function fragmentsIn(source) {
   return fragments;
 }
 function parseQuery(source, variables = {}, options = {}) {
+  checkNesting(source);
   const document = parse(source);
   const fragments = new Map([...options.sharedFragments ?? [], ...fragmentsIn(source)]);
   const operations = document.definitions.filter(
@@ -9454,7 +9486,7 @@ function parseQuery(source, variables = {}, options = {}) {
     const defaults = options.useDefaults === false ? {} : defaultVariables(op);
     const vars = { ...defaults, ...variables };
     const walker = new Walker(fragments, vars);
-    return { name: op.name?.value, fields: walker.walk(op.selectionSet, []) };
+    return { name: op.name?.value, fields: walker.walk(op.selectionSet, [], [], 1) };
   });
 }
 function defaultVariables(op) {
@@ -9471,12 +9503,17 @@ var Walker = class {
   }
   fragments;
   variables;
-  /** Walks a `{ ... }` block and returns its fields, with fragments flattened in. */
-  walk(selectionSet, parentPath, seen = []) {
-    const collected = this.collect(selectionSet, parentPath, void 0, seen);
+  /**
+   * Walks a `{ ... }` block and returns its fields, with fragments flattened in. `depth` is how
+   * many selection sets are open, counting each field, inline fragment and fragment spread
+   * on the way down; past MAX_NESTING_DEPTH it throws before recursing further.
+   */
+  walk(selectionSet, parentPath, seen, depth) {
+    const collected = this.collect(selectionSet, parentPath, void 0, seen, depth);
     return normalizeTypeConditions(mergeSameKey(collected));
   }
-  collect(selectionSet, parentPath, onType, seen) {
+  collect(selectionSet, parentPath, onType, seen, depth) {
+    if (depth > MAX_NESTING_DEPTH) throw new NestingError();
     const out = [];
     for (const sel of selectionSet.selections) {
       if (!this.included(sel.directives)) continue;
@@ -9489,7 +9526,7 @@ var Walker = class {
           path,
           args: this.args(sel.arguments),
           hasSelectionSet: sel.selectionSet !== void 0,
-          children: sel.selectionSet ? this.walk(sel.selectionSet, path, seen) : []
+          children: sel.selectionSet ? this.walk(sel.selectionSet, path, seen, depth + 1) : []
         };
         if (onType !== void 0) {
           field.onType = onType;
@@ -9498,17 +9535,20 @@ var Walker = class {
         out.push(field);
       } else if (sel.kind === kinds_exports.INLINE_FRAGMENT) {
         const type = sel.typeCondition?.name.value ?? onType;
-        out.push(...this.collect(sel.selectionSet, parentPath, type, seen));
+        out.push(...this.collect(sel.selectionSet, parentPath, type, seen, depth + 1));
       } else {
         const name = sel.name.value;
         const fragment = this.fragments.get(name);
         if (!fragment) throw new Error(`Unknown fragment "${name}". If it is defined in another file, pass that file or its folder too.`);
         if (seen.includes(name)) throw new Error(`Fragment "${name}" includes itself.`);
         out.push(
-          ...this.collect(fragment.selectionSet, parentPath, fragment.typeCondition.name.value, [
-            ...seen,
-            name
-          ])
+          ...this.collect(
+            fragment.selectionSet,
+            parentPath,
+            fragment.typeCondition.name.value,
+            [...seen, name],
+            depth + 1
+          )
         );
       }
     }
@@ -9976,7 +10016,8 @@ var FragmentIndex = class {
   usedBy(query) {
     const chosen = /* @__PURE__ */ new Map();
     const visited = /* @__PURE__ */ new Set();
-    const follow = (node, from) => {
+    const follow = (node, from, depth) => {
+      if (depth > MAX_NESTING_DEPTH) throw new NestingError();
       for (const name of spreadsIn(node)) {
         for (const candidate of this.nearest(name, from, query)) {
           if (!candidate.node || !candidate.source) {
@@ -9991,12 +10032,12 @@ var FragmentIndex = class {
           }
           if (visited.has(candidate)) continue;
           visited.add(candidate);
-          follow(candidate.node, candidate.source);
+          follow(candidate.node, candidate.source, depth + 1);
         }
       }
     };
     for (const def of query.document.definitions) {
-      if (def.kind === kinds_exports.OPERATION_DEFINITION && def.operation === "query") follow(def, query);
+      if (def.kind === kinds_exports.OPERATION_DEFINITION && def.operation === "query") follow(def, query, 1);
     }
     return [...visited];
   }
@@ -10071,6 +10112,7 @@ function looksLikeQuery(s) {
   const text = withoutLeadingComments(s.body);
   if (QUERY_START.test(text)) return true;
   if (!text.startsWith("{") && !DOCUMENT_START.test(text)) return false;
+  if (nestingDepth(text) > MAX_NESTING_DEPTH) return true;
   try {
     return parse(text).definitions.some(
       (d) => d.kind === kinds_exports.FRAGMENT_DEFINITION || d.kind === kinds_exports.OPERATION_DEFINITION && d.operation === "query" && d.selectionSet.selections.some((f) => f.kind === kinds_exports.FIELD && f.selectionSet !== void 0)
@@ -10366,10 +10408,13 @@ ${USAGE}`);
   for (const snippet of snippets) {
     try {
       const { label: label2, file, hadPlaceholders } = snippet;
+      checkNesting(snippet.text);
       docs.push({ label: label2, file, hadPlaceholders, document: parse(snippet.text) });
     } catch (e) {
       const message = e.message;
-      if (snippet.hadPlaceholders) {
+      if (e instanceof NestingError) {
+        errors.push(`${snippet.label}: ${message}`);
+      } else if (snippet.hadPlaceholders) {
         notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
         unreadable.push(snippet);
       } else errors.push(`${snippet.label}: ${message}`);

@@ -31,6 +31,7 @@ import {
 import pkg from "../package.json" with { type: "json" };
 import { estimateQuery, type Estimate } from "./estimate.ts";
 import { FragmentIndex, type FragmentSource, type SourceDocument, type UnreadableDocument } from "./fragments.ts";
+import { checkNesting, NestingError } from "./nesting.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
 import { loadSchema } from "./schema.ts";
 import { documentsIn, isCodeFile, isGraphqlFile, type Snippet } from "./sources.ts";
@@ -193,12 +194,16 @@ export function runCli(argv: string[], io: Output): number {
   for (const snippet of snippets) {
     try {
       const { label, file, hadPlaceholders } = snippet;
+      checkNesting(snippet.text); // before the recursive parser, and for placeholders too
       docs.push({ label, file, hadPlaceholders, document: parse(snippet.text) });
     } catch (e) {
       const message = (e as Error).message;
-      // ${...} can stand for anything (a page size, a field list); without it the text may
-      // not parse. That's a limit of reading source code, not an error in the user's query.
-      if (snippet.hadPlaceholders) {
+      if (e instanceof NestingError) {
+        // Always an error, even next to ${...} placeholders: more of them can't make it shallower.
+        errors.push(`${snippet.label}: ${message}`);
+      } else if (snippet.hadPlaceholders) {
+        // ${...} can stand for anything (a page size, a field list); without it the text may
+        // not parse. That's a limit of reading source code, not an error in the user's query.
         notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
         unreadable.push(snippet);
       } else errors.push(`${snippet.label}: ${message}`);
