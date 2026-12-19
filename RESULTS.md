@@ -79,8 +79,9 @@ It removed pagination cursors and filled `{{placeholders}}` with fixed values. A
 used `1` for every string placeholder, which Shopify rejected for dates and some IDs. That was
 corrected in `fc0a5dd` before any cost was looked at. 115 queries were committed, and **82 could
 be measured**. The other 33 need scopes this app doesn't have (payments, returns, publications,
-markets, ...), or use an ID format the filler doesn't produce. Two files hold the same query
-once the cursor is removed.
+markets, ...), or use an ID format the filler doesn't produce. Once the cursor is removed, 21
+pairs of files hold the same query (a `GetX` and a `GetNextX`), so the 82 measured files are
+61 distinct queries (a recount of `corpus-external/queries/` against `fixtures/measured/`).
 
 Scored once with no rule changes: **82/82 schema-aware, 79/82 schema-free.** Both schema-free
 misses are money fields that only a type can identify: `PriceListPrice.compareAtPrice`
@@ -261,7 +262,8 @@ be quoted as accuracy. The held-out fresh numbers are the ones in the headline t
 - **Costs measured were mostly small**: up to 65 points on holdout 1, 173 on fresh, and 747
   on fresh2 (11 fresh2 queries cost more than 173). Nothing over the 1,000 limit was measured;
   the over-limit example in `examples/` is a prediction.
-- **`last` is untested**, since Shopify requires `before` with it.
+- **`last` without `before` can't be tested**, since Shopify requires `before` with it.
+  `last` with `before` was tested (31 of 31, above).
 - **Variables, `@skip`/`@include` and interface fragments** were checked only by the four
   probes, not by the corpus.
 - **One API version** (2026-10) and one store.
@@ -281,4 +283,4 @@ be quoted as accuracy. The held-out fresh numbers are the ones in the headline t
 - After holdout 1 was scored, a text-only check counted shared vocabulary (reported above).
   No rule was changed because of holdout 1.
 - `npm run accuracy` refuses to score a set twice without `--rescore`, and records a hash of
-  all estimator files. `fixtures/holdout-score.json` has exactly one entry per set.
+  all estimator files. `fixtures/holdout-score.json` has one entry per set, except adversarial, which has two (it was scored twice, after a rule change).
