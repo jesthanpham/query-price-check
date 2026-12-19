@@ -9380,8 +9380,9 @@ function buildClientSchema(introspection, options) {
 // package.json
 var package_default = {
   name: "query-price-check",
-  version: "0.2.2",
+  version: "0.2.3",
   description: "Predict a Shopify Admin GraphQL query's cost before you send it, and fail CI when a query goes over budget.",
+  license: "MIT",
   type: "module",
   private: true,
   scripts: {
@@ -9416,7 +9417,8 @@ var package_default = {
     qpc: "bin/qpc.mjs"
   },
   files: [
-    "bin/"
+    "bin/",
+    "THIRD_PARTY_NOTICES.md"
   ]
 };
 
@@ -10039,16 +10041,52 @@ function isGraphqlFile(file) {
 function isCodeFile(file) {
   return CODE_EXTENSIONS.includes(extname(file).toLowerCase());
 }
-function snippetsIn(file, text) {
-  if (isGraphqlFile(file)) return [{ label: file, text, hadPlaceholders: false }];
-  if (!isCodeFile(file)) return [];
-  return templateStrings(text).filter((t) => t.tagged || /^\s*#graphql\b/.test(t.body)).map((t) => ({ label: `${file}:${t.line}`, text: t.body, hadPlaceholders: t.hadPlaceholders }));
+function documentsIn(file, text) {
+  if (isGraphqlFile(file)) return { snippets: [{ label: file, text, hadPlaceholders: false }], unmarked: [] };
+  const found = { snippets: [], unmarked: [] };
+  if (!isCodeFile(file)) return found;
+  for (const s of stringsIn(text)) {
+    const label2 = `${file}:${s.line}`;
+    if (s.tagged || /^\s*#graphql\b/.test(s.body) || isMarkedByContext(text, s)) {
+      found.snippets.push({ label: label2, text: s.body, hadPlaceholders: s.hadPlaceholders });
+    } else if (looksLikeQuery(s)) {
+      found.unmarked.push(label2);
+    }
+  }
+  return found;
+}
+var DOCUMENT_START = /^(?:(?:query|mutation|subscription)(?:\s+\w+)?\s*(?:\(|@|\{)|fragment\s+\w+\s+on\s+\w+)/;
+var QUERY_START = /^(?:query(?:\s+\w+)?\s*(?:\(|@|\{)|fragment\s+\w+\s+on\s+\w+)/;
+function withoutLeadingComments(body) {
+  return body.replace(/^(?:\s+|#[^\n]*)+/, "");
+}
+function isMarkedByContext(source, s) {
+  if (/^\s*\+/.test(source.slice(s.end, s.end + 200))) return false;
+  const text = withoutLeadingComments(s.body);
+  if (!text.startsWith("{") && !DOCUMENT_START.test(text)) return false;
+  const before = source.slice(Math.max(0, s.start - 300), s.start).trimEnd();
+  return /\/\*\s*graphql\s*\*\/$/i.test(before) || /\bgraphql\s*(?:<[^()]*>)?\s*\($/.test(before);
+}
+function looksLikeQuery(s) {
+  const text = withoutLeadingComments(s.body);
+  if (QUERY_START.test(text)) return true;
+  if (!text.startsWith("{") && !DOCUMENT_START.test(text)) return false;
+  try {
+    return parse(text).definitions.some(
+      (d) => d.kind === kinds_exports.FRAGMENT_DEFINITION || d.kind === kinds_exports.OPERATION_DEFINITION && d.operation === "query" && d.selectionSet.selections.some((f) => f.kind === kinds_exports.FIELD && f.selectionSet !== void 0)
+    );
+  } catch {
+    return s.hadPlaceholders && /^\{\s*\w+(?:\s*:\s*\w+)?\s*\(/.test(text) && /\b(?:first|last)\s*:/.test(text);
+  }
 }
 var BEFORE_EXPRESSION = new Set(
   "return typeof instanceof in of new delete void throw case do else yield await default extends".split(" ")
 );
 var STATEMENT_HEADS = /* @__PURE__ */ new Set(["if", "while", "for", "with"]);
-function templateStrings(source) {
+function unescapeQuoted(text) {
+  return text.replace(/\\(\r\n|[^])/g, (_all, c) => c === "n" ? "\n" : /^[rt\r\n]/.test(c) ? " " : c);
+}
+function stringsIn(source) {
   const found = [];
   const n = source.length;
   const lineStarts = [0];
@@ -10075,7 +10113,7 @@ function templateStrings(source) {
         body += source[k + 1] ?? "";
         k += 2;
       } else if (c === "`") {
-        found.push({ line: lineAt(start), tagged, body, hadPlaceholders });
+        found.push({ start, end: k + 1, quoted: false, line: lineAt(start), tagged, body, hadPlaceholders });
         return k + 1;
       } else if (c === "$" && source[k + 1] === "{") {
         hadPlaceholders = true;
@@ -10095,7 +10133,11 @@ function templateStrings(source) {
     if (start < unclosedUntil[quote]) return start + 1;
     let k = start + 1;
     while (k < n && source[k] !== quote && source[k] !== "\n") k = source[k] === "\\" ? afterEscape(k) : k + 1;
-    if (source[k] === quote) return k + 1;
+    if (source[k] === quote) {
+      const body = unescapeQuoted(source.slice(start + 1, k));
+      found.push({ start, end: k + 1, quoted: true, line: lineAt(start), tagged: false, body, hadPlaceholders: false });
+      return k + 1;
+    }
     unclosedUntil[quote] = k;
     return start + 1;
   };
@@ -10206,8 +10248,9 @@ var USAGE = `Usage:
   qpc --version
 
 Predicts the requested cost of Shopify Admin GraphQL queries. Reads .graphql/.gql files and
-queries written inline in JS/TS files (template strings starting with #graphql, or tagged
-gql/graphql). Mutations and subscriptions are skipped; only queries are priced. Folders are
+queries written inline in JS/TS files: template strings starting with #graphql, tagged
+gql/graphql or after a /* GraphQL */ comment, and strings passed to graphql(...). Other strings
+that look like queries get a warning and are not priced. Mutations and subscriptions are skipped; only queries are priced. Folders are
 searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
@@ -10305,14 +10348,20 @@ ${USAGE}`);
   const notes = [];
   const docs = [];
   const unreadable = [];
+  const unmarked = [];
   const snippets = typed.map((t) => ({ ...t, file: t.label }));
   for (const file of files) {
     try {
-      for (const s of snippetsIn(file, readFileSync2(file, "utf8"))) snippets.push({ ...s, file });
+      const found = documentsIn(file, readFileSync2(file, "utf8"));
+      for (const s of found.snippets) snippets.push({ ...s, file });
+      unmarked.push(...found.unmarked);
     } catch (e) {
       const err = e;
       errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
     }
+  }
+  for (const where of unmarked) {
+    io.err(`WARN ${where}: looks like a GraphQL query, not checked. If it's for the Admin API, start its template string with #graphql.`);
   }
   for (const snippet of snippets) {
     try {
@@ -10382,7 +10431,7 @@ ${USAGE}`);
     );
     return 2;
   }
-  const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, budget, parsed.values.json, io);
+  const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, budget, parsed.values.json, io);
   for (const n of notes) io.err(`note: ${n}`);
   for (const e of errors) io.err(e);
   return errors.length > 0 ? 2 : code;
@@ -10458,7 +10507,7 @@ function printEstimates(results, json, io) {
   }
   return 0;
 }
-function check(results, budget, json, io) {
+function check(results, unmarked, budget, json, io) {
   const failures = [];
   const warnings = [];
   let count = 0;
@@ -10486,7 +10535,7 @@ function check(results, budget, json, io) {
   }
   const skipped = results.flatMap((r) => r.skipped ?? []);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings }, null, 2));
+    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked }, null, 2));
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
@@ -10497,6 +10546,9 @@ function check(results, budget, json, io) {
     }
     let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
     if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
+    if (unmarked.length > 0) {
+      summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
+    }
     (failures.length > 0 ? io.err : io.out)(summary);
   }
   return failures.length > 0 ? 1 : 0;

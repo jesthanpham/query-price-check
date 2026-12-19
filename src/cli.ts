@@ -33,7 +33,7 @@ import { estimateQuery, type Estimate } from "./estimate.ts";
 import { FragmentIndex, type FragmentSource, type SourceDocument, type UnreadableDocument } from "./fragments.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
 import { loadSchema } from "./schema.ts";
-import { isCodeFile, isGraphqlFile, snippetsIn, type Snippet } from "./sources.ts";
+import { documentsIn, isCodeFile, isGraphqlFile, type Snippet } from "./sources.ts";
 
 export interface Output {
   out: (line: string) => void;
@@ -50,8 +50,9 @@ const USAGE = `Usage:
   qpc --version
 
 Predicts the requested cost of Shopify Admin GraphQL queries. Reads .graphql/.gql files and
-queries written inline in JS/TS files (template strings starting with #graphql, or tagged
-gql/graphql). Mutations and subscriptions are skipped; only queries are priced. Folders are
+queries written inline in JS/TS files: template strings starting with #graphql, tagged
+gql/graphql or after a /* GraphQL */ comment, and strings passed to graphql(...). Other strings
+that look like queries get a warning and are not priced. Mutations and subscriptions are skipped; only queries are priced. Folders are
 searched recursively, skipping node_modules, build, dist and dot-folders.
 'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
@@ -173,14 +174,21 @@ export function runCli(argv: string[], io: Output): number {
   const notes: string[] = [];
   const docs: SourceDocument[] = [];
   const unreadable: UnreadableDocument[] = [];
+  const unmarked: string[] = [];
   const snippets: (Snippet & { file: string })[] = typed.map((t) => ({ ...t, file: t.label }));
   for (const file of files) {
     try {
-      for (const s of snippetsIn(file, readFileSync(file, "utf8"))) snippets.push({ ...s, file });
+      const found = documentsIn(file, readFileSync(file, "utf8"));
+      for (const s of found.snippets) snippets.push({ ...s, file });
+      unmarked.push(...found.unmarked);
     } catch (e) {
       const err = e as NodeJS.ErrnoException;
       errors.push(`${file}: ${err.code === "ENOENT" ? "file not found" : err.message}`);
     }
+  }
+  // Said before anything else can return: a query that wasn't checked must not go unnoticed.
+  for (const where of unmarked) {
+    io.err(`WARN ${where}: looks like a GraphQL query, not checked. If it's for the Admin API, start its template string with #graphql.`);
   }
   for (const snippet of snippets) {
     try {
@@ -267,7 +275,7 @@ export function runCli(argv: string[], io: Output): number {
   }
 
   const code =
-    command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, budget, parsed.values.json, io);
+    command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, budget, parsed.values.json, io);
   for (const n of notes) io.err(`note: ${n}`);
   for (const e of errors) io.err(e);
   return errors.length > 0 ? 2 : code;
@@ -382,7 +390,7 @@ function printEstimates(results: FileResult[], json: boolean, io: Output): numbe
   return 0;
 }
 
-function check(results: FileResult[], budget: number, json: boolean, io: Output): number {
+function check(results: FileResult[], unmarked: string[], budget: number, json: boolean, io: Output): number {
   const failures: { query: string; total: number; reason: string; warnings: string[] }[] = [];
   // Passing queries print only what Shopify will likely reject, not every guess we made.
   const warnings: { query: string; warnings: string[] }[] = [];
@@ -412,7 +420,7 @@ function check(results: FileResult[], budget: number, json: boolean, io: Output)
 
   const skipped = results.flatMap((r) => r.skipped ?? []);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings }, null, 2));
+    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked }, null, 2));
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
@@ -424,6 +432,9 @@ function check(results: FileResult[], budget: number, json: boolean, io: Output)
     }
     let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
     if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
+    if (unmarked.length > 0) {
+      summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
+    }
     (failures.length > 0 ? io.err : io.out)(summary);
   }
   return failures.length > 0 ? 1 : 0;
