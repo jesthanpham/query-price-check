@@ -14,12 +14,12 @@ goes over a budget you set. It reads `.graphql` files and queries written inline
 ## Try it in 30 seconds
 
 Needs Node 24+. No clone, no API key, no network calls to Shopify. The tool is a small
-package attached to the [v0.2.2 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.2).
+package attached to the [v0.2.3 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.3).
 
 **1. Price any query.** Put your own Admin API query between the single quotes:
 
 ```bash
-QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.2/query-price-check-0.2.2.tgz
+QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.3/query-price-check-0.2.3.tgz
 
 npx --yes $QPC estimate --query '{ products(first: 50) { nodes { title variants(first: 10) { nodes { price } } } } }'
 ```
@@ -99,27 +99,18 @@ In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](#try-it-in-30-
   dot-folders. A path or glob that matches nothing is an error, so a typo can't skip files.
 - **`.graphql` and `.gql` files.**
 - **Queries inline in JS/TS** (`.ts .tsx .js .jsx .mjs .cjs .mts .cts`): template strings that
-  start with the `#graphql` marker, or are tagged `gql`/`graphql`. Results point at
-  `file:line`. `${...}` placeholders are dropped, which is right for interpolated fragments
+  start with the `#graphql` marker, are tagged `gql`/`graphql`, or follow a `/* GraphQL */`
+  comment, and any string passed straight to a `graphql(...)` call. Results point at `file:line`. `${...}` placeholders are dropped, which is right for interpolated fragments
   (the fragment's own template string is read too). A query that only makes sense with a
   `${...}` value, like `first: ${n}`, is skipped with a note.
-- **Fragments** can be defined in one file and used in another.
+- **Other strings that look like queries** get a `WARN` with their `file:line`, and `check` counts
+  them as not checked (`unchecked` in `--json`). They aren't priced, because they may be for
+  another API, and they don't change the exit code.
+- **Fragments** can be defined in one file and used in another. If files define different
+  fragments with the same name, the nearest one is used: same document, then same file. If only
+  other files define it and they differ, it's an error.
 - **Mutations and subscriptions are skipped and listed**, never priced or sent; `check` says
   how many it skipped.
-
-### Not released yet
-
-These work in a clone, but not in v0.2.2, which the `npx` commands run:
-
-- A file named directly that isn't `.graphql`/`.gql` or JS/TS is an error. v0.2.2 ignores it if
-  other files match.
-- A path that exists is used as written, so `'routes/[id].tsx'` isn't read as a glob.
-- A regex literal containing a backtick or quote no longer hides the queries after it.
-- When files define different fragments with the same name, the nearest one is used: same
-  document, then same file. If only other files define it and they differ, it's an error.
-- `check` prints a `WARN` for a passing query that Shopify will likely reject, such as
-  `first: 99999`. The exit code doesn't change.
-- `--schema` runs all of GraphQL's validation rules except the unused-fragment one.
 
 ### Estimate
 
@@ -144,7 +135,7 @@ in the same shape as Shopify's own debug output.
 ### More accurate: `--schema`
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.2/fixtures/schema.json
+curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.3/fixtures/schema.json
 qpc estimate app --schema schema.json
 ```
 
@@ -183,7 +174,7 @@ Failures print the warnings that explain such guesses.
 One step, no install:
 
 ```yaml
-- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.2/query-price-check-0.2.2.tgz check app --max 300
+- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.3/query-price-check-0.2.3.tgz check app --max 300
 ```
 
 The full workflow is in [`examples/github-actions/query-cost.yml`](examples/github-actions/query-cost.yml):
@@ -229,7 +220,7 @@ full method is in [docs/how-the-pricing-works.md](docs/how-the-pricing-works.md)
 ## Speed
 
 Measured with `npm run bench` on 2026-12-18: Apple M4 (10 cores, 16 GB), macOS 26.5.2,
-Node v24.19.0, on this repo's source, not the v0.2.2 release. The machine was busy with other
+Node v24.19.0, on the source shortly before v0.2.3. The machine was busy with other
 work (load average about 32), so treat these as rough.
 
 | | Median | p95 |
@@ -286,9 +277,9 @@ held-out scores are in the table above.
 
 - **Queries only.** Mutations and subscriptions are skipped and listed, never priced or sent.
 - **Admin API only.** Not the Storefront API or Functions.
-- **Inline queries are found by convention.** In JS/TS, only template strings marked
-  `#graphql` or tagged `gql`/`graphql` are read; queries built with string concatenation or
-  stored in plain strings are not found.
+- **Inline queries are found by convention.** In JS/TS, only the strings listed under
+  [What it reads](#what-it-reads) are priced; others that look like queries get a warning. Queries
+  built with string concatenation are never priced, and may not be noticed if no piece starts like a query.
 - **Results are per API version.** Shopify can change costs between versions; measurements
   record the version they came from.
 - **Manual costs must be measured.** Shopify sets some per-field costs (0 for money, 10 for
@@ -327,3 +318,8 @@ held-out scores are in the table above.
 See [SETUP.md](SETUP.md) for setting up a development store and a read-only app.
 The measuring code only ever talks to the store named in `.env`, refuses any store not
 listed in `ALLOWED_SHOPS`, refuses mutations, and never saves tokens or store data.
+
+## License
+
+[MIT](LICENSE). Code and queries from other projects are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

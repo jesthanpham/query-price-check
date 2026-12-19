@@ -6,12 +6,16 @@
 //
 //   const QUERY = gql`query { ... } ${PRODUCT_FRAGMENT}`;
 //
-// A template string counts as GraphQL when it is tagged `gql`/`graphql`, or when its text
-// starts with the `#graphql` marker comment. `${...}` placeholders are dropped: they almost
+// A template string counts as GraphQL when it is tagged `gql`/`graphql`, when its text starts
+// with the `#graphql` marker comment, or when `/* GraphQL */` comes right before it. So does a
+// template or quoted string passed straight to a `graphql(...)` call. Any other string that looks
+// like a query is reported as unmarked, so the CLI can warn instead of skipping it silently: it
+// may be for another API, so it isn't priced. `${...}` placeholders are dropped: they almost
 // always interpolate a fragment, and that fragment's own template string is collected too,
 // so `...Name` still resolves.
 
 import { extname } from "node:path";
+import { Kind, parse } from "graphql";
 
 export const GRAPHQL_EXTENSIONS = [".graphql", ".gql"];
 export const CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
@@ -32,21 +36,84 @@ export function isCodeFile(file: string): boolean {
   return CODE_EXTENSIONS.includes(extname(file).toLowerCase());
 }
 
-/** The GraphQL documents in one file (empty if a code file has none). */
-export function snippetsIn(file: string, text: string): Snippet[] {
-  if (isGraphqlFile(file)) return [{ label: file, text, hadPlaceholders: false }];
-  if (!isCodeFile(file)) return [];
-  return templateStrings(text)
-    .filter((t) => t.tagged || /^\s*#graphql\b/.test(t.body))
-    .map((t) => ({ label: `${file}:${t.line}`, text: t.body, hadPlaceholders: t.hadPlaceholders }));
+export interface FileDocuments {
+  snippets: Snippet[];
+  /** `file:line` of each string that looks like a query but has nothing marking it as one. */
+  unmarked: string[];
 }
 
-interface TemplateString {
-  /** 1-based line of the opening backtick. */
+/** The GraphQL documents in one file (empty if a code file has none). */
+export function documentsIn(file: string, text: string): FileDocuments {
+  if (isGraphqlFile(file)) return { snippets: [{ label: file, text, hadPlaceholders: false }], unmarked: [] };
+  const found: FileDocuments = { snippets: [], unmarked: [] };
+  if (!isCodeFile(file)) return found;
+  for (const s of stringsIn(text)) {
+    const label = `${file}:${s.line}`;
+    if (s.tagged || /^\s*#graphql\b/.test(s.body) || isMarkedByContext(text, s)) {
+      found.snippets.push({ label, text: s.body, hadPlaceholders: s.hadPlaceholders });
+    } else if (looksLikeQuery(s)) {
+      found.unmarked.push(label);
+    }
+  }
+  return found;
+}
+
+/** Just the documents that are read, without the unmarked ones. */
+export function snippetsIn(file: string, text: string): Snippet[] {
+  return documentsIn(file, text).snippets;
+}
+
+/** How a document opens: `query Name(...) {`, `fragment F on Type {`, and so on. */
+const DOCUMENT_START = /^(?:(?:query|mutation|subscription)(?:\s+\w+)?\s*(?:\(|@|\{)|fragment\s+\w+\s+on\s+\w+)/;
+/** The same for documents that can hold something to price, so not a mutation. */
+const QUERY_START = /^(?:query(?:\s+\w+)?\s*(?:\(|@|\{)|fragment\s+\w+\s+on\s+\w+)/;
+
+/** The text from its first GraphQL token: leading blank lines and `#` comments dropped. */
+function withoutLeadingComments(body: string): string {
+  return body.replace(/^(?:\s+|#[^\n]*)+/, "");
+}
+
+/** True for a string after a `/* GraphQL *\/` comment, or passed to `graphql(...)`. */
+function isMarkedByContext(source: string, s: SourceString): boolean {
+  // Part of a longer expression ("query { " + fields): its text alone isn't the whole query.
+  if (/^\s*\+/.test(source.slice(s.end, s.end + 200))) return false;
+  const text = withoutLeadingComments(s.body);
+  if (!text.startsWith("{") && !DOCUMENT_START.test(text)) return false;
+  const before = source.slice(Math.max(0, s.start - 300), s.start).trimEnd();
+  return /\/\*\s*graphql\s*\*\/$/i.test(before) || /\bgraphql\s*(?:<[^()]*>)?\s*\($/.test(before);
+}
+
+/** True for a string that is probably a GraphQL query or fragment. Mutations are never priced. */
+function looksLikeQuery(s: SourceString): boolean {
+  const text = withoutLeadingComments(s.body);
+  if (QUERY_START.test(text)) return true;
+  if (!text.startsWith("{") && !DOCUMENT_START.test(text)) return false;
+  try {
+    // `{ value }` is valid GraphQL too, so an anonymous query must select something nested.
+    return parse(text).definitions.some(
+      (d) =>
+        d.kind === Kind.FRAGMENT_DEFINITION ||
+        (d.kind === Kind.OPERATION_DEFINITION &&
+          d.operation === "query" &&
+          d.selectionSet.selections.some((f) => f.kind === Kind.FIELD && f.selectionSet !== undefined)),
+    );
+  } catch {
+    // `{ products(first: ${n}) { ... } }` doesn't parse without its value.
+    return s.hadPlaceholders && /^\{\s*\w+(?:\s*:\s*\w+)?\s*\(/.test(text) && /\b(?:first|last)\s*:/.test(text);
+  }
+}
+
+interface SourceString {
+  /** Where the string starts (its opening quote) and ends (after its closing one). */
+  start: number;
+  end: number;
+  /** True for '...' and "...", false for a template. */
+  quoted: boolean;
+  /** 1-based line of the opening quote or backtick. */
   line: number;
   /** True for a tagged template: gql`...` or graphql`...`. */
   tagged: boolean;
-  /** The text between the backticks, unescaped, with `${...}` removed. */
+  /** The text between the quotes, unescaped, with `${...}` removed. */
   body: string;
   hadPlaceholders: boolean;
 }
@@ -58,13 +125,23 @@ const BEFORE_EXPRESSION = new Set(
 /** Keywords whose `(...)` is followed by a statement, so a slash after it starts a regex. */
 const STATEMENT_HEADS = new Set(["if", "while", "for", "with"]);
 
+/** Every template string in a JS/TS source. */
+export function templateStrings(source: string): SourceString[] {
+  return stringsIn(source).filter((s) => !s.quoted);
+}
+
+/** The text of a quoted string: `\n` becomes a newline, `\t` and the like a space. */
+function unescapeQuoted(text: string): string {
+  return text.replace(/\\(\r\n|[^])/g, (_all, c: string) => (c === "n" ? "\n" : /^[rt\r\n]/.test(c) ? " " : c));
+}
+
 /**
- * Every template string in a JS/TS source. A small scanner, not a full parser: it skips
- * comments, ordinary strings and regex literals so a backtick inside them is not mistaken for
- * a template, and it handles nested templates inside `${...}`.
+ * Every template and quoted string in a JS/TS source. A small scanner, not a full parser: it
+ * skips comments and regex literals so a quote or backtick inside them is not mistaken for a
+ * string, and it handles nested templates inside `${...}`.
  */
-export function templateStrings(source: string): TemplateString[] {
-  const found: TemplateString[] = [];
+function stringsIn(source: string): SourceString[] {
+  const found: SourceString[] = [];
   const n = source.length;
 
   // Where each line starts, so finding a template's line is a binary search instead of a scan
@@ -95,7 +172,7 @@ export function templateStrings(source: string): TemplateString[] {
         body += source[k + 1] ?? "";
         k += 2;
       } else if (c === "`") {
-        found.push({ line: lineAt(start), tagged, body, hadPlaceholders });
+        found.push({ start, end: k + 1, quoted: false, line: lineAt(start), tagged, body, hadPlaceholders });
         return k + 1;
       } else if (c === "$" && source[k + 1] === "{") {
         hadPlaceholders = true;
@@ -123,7 +200,11 @@ export function templateStrings(source: string): TemplateString[] {
     if (start < unclosedUntil[quote]!) return start + 1;
     let k = start + 1;
     while (k < n && source[k] !== quote && source[k] !== "\n") k = source[k] === "\\" ? afterEscape(k) : k + 1;
-    if (source[k] === quote) return k + 1;
+    if (source[k] === quote) {
+      const body = unescapeQuoted(source.slice(start + 1, k));
+      found.push({ start, end: k + 1, quoted: true, line: lineAt(start), tagged: false, body, hadPlaceholders: false });
+      return k + 1;
+    }
     unclosedUntil[quote] = k;
     return start + 1;
   };
