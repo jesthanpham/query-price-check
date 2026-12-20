@@ -6,16 +6,16 @@ then measure, fit and score. Steps 1–6 set up the store; 7–10 are the measur
 ## 1. Get a Shopify developer account
 
 Sign up for a free Shopify Partner / Dev Dashboard account at
-<https://www.shopify.com/partners>. You'll work in the **Dev Dashboard**.
+<https://www.shopify.com/partners>. You'll work in the Dev Dashboard.
 
 ## 2. Create a development store, from the Dev Dashboard
 
-Dev Dashboard → **Stores** → **Create store** → store type **Dev** → pick a name and a plan
-→ **Create store**.
+Dev Dashboard → Stores → Create store → store type Dev → pick a name and a plan
+→ Create store.
 
-- The name becomes `your-name.myshopify.com` and **can't be changed**, so pick something
+- The name becomes `your-name.myshopify.com` and can't be changed, so pick something
   plain like `yourname-qpc-practice`.
-- **Create it from the Dev Dashboard, not from the Shopify admin.** The login flow this tool
+- Create it from the Dev Dashboard, not from the Shopify admin. The login flow this tool
   uses (the "client credentials grant") only works when the app and the store belong to the
   same organization, and Shopify's docs say a store made from the Shopify admin isn't in
   your organization.
@@ -23,23 +23,23 @@ Dev Dashboard → **Stores** → **Create store** → store type **Dev** → pic
 
 ## 3. Create the app and give it read-only scopes
 
-Dev Dashboard → **Apps** → **Create app** → **Start from Dev Dashboard** → name it (for
-example `query-price-check`) → **Create**.
+Dev Dashboard → Apps → Create app → Start from Dev Dashboard → name it (for
+example `query-price-check`) → Create.
 
-Then open the app's **Versions** page and create a version:
+Then open the app's Versions page and create a version:
 
-- **Scopes:** only these read scopes:
+- Scopes: only these read scopes:
   `read_products, read_orders, read_customers, read_inventory, read_locations`.
   Don't add any `write_` scope. The tool refuses to send mutations anyway, but read-only
   scopes mean even a bug couldn't change the store.
-- **App URL:** the app has no web UI, so any placeholder such as `https://example.com` works.
-- Click **Release**. An app needs at least one released version before you can install it.
+- App URL: the app has no web UI, so any placeholder such as `https://example.com` works.
+- Click Release. An app needs at least one released version before you can install it.
 
 Docs: <https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard>
 
 ## 4. Install the app on your dev store
 
-In the app, click **Install app**, pick the dev store from step 2, then click **Install**.
+In the app, click Install app, pick the dev store from step 2, then click Install.
 
 ## 5. Fill in `.env`
 
@@ -52,8 +52,8 @@ Then edit `.env`:
 | Setting | Value |
 |---|---|
 | `SHOP_DOMAIN` | `your-name.myshopify.com` (no `https://`) |
-| `SHOP_CLIENT_ID` | the app's **Settings** page → Client ID |
-| `SHOP_CLIENT_SECRET` | the app's **Settings** page → Client secret |
+| `SHOP_CLIENT_ID` | the app's Settings page → Client ID |
+| `SHOP_CLIENT_SECRET` | the app's Settings page → Client secret |
 | `API_VERSION` | `2026-10` (the latest stable version on 2026-11-27; see <https://shopify.dev/docs/api/usage/versioning>) |
 | `ALLOWED_SHOPS` | the same domain as `SHOP_DOMAIN` |
 
@@ -84,12 +84,12 @@ This downloads the Admin API schema to `fixtures/schema.json` and lists any corp
 that uses a field that doesn't exist. (When this was run on 2026-11-27, all 352 corpus
 queries were valid.)
 
-**If some queries are invalid, fix them BEFORE measuring anything:**
+If some queries are invalid, fix them before measuring anything:
 
 1. Fix the field names in `scripts/generate.ts` (catalogue) or `corpus/handwritten/`.
 2. Run `npm run generate -- --force`, then `npm run split -- --force` (both refuse to overwrite a fixed corpus without `--force`).
 3. Commit with a message like "Fix corpus fields against schema; re-split before any
-   measuring". This is honest because nothing has been measured or tuned yet. Mention it
+   measuring". That is fine because nothing has been measured or tuned yet. Mention it
    in `RESULTS.md`.
 4. Repeat `npm run measure -- --schema-only` until it reports 0 invalid.
 
@@ -109,7 +109,7 @@ stops, run it again. Queries Shopify rejects are logged in `fixtures/measured/_d
 Commit the fixtures afterwards. They hold only query text and costs, never store data or
 tokens. (Check with `git diff --cached` before committing.)
 
-**First thing to check:** open one fixture and confirm `fields` isn't empty. If it is
+First thing to check: open one fixture and confirm `fields` isn't empty. If it is
 empty, Shopify ignored the `Shopify-GraphQL-Cost-Debug: 1` header (see `src/shopify.ts`).
 The totals are still useful, but field-by-field fitting won't work.
 
@@ -134,7 +134,7 @@ page-size multiplier), then the manual-cost tables. The only rules still marked
 `[HYPOTHESIS]` are `MAX_PAGE_SIZE` and using the larger of `first`/`last` when both are given.
 Stop when the training score stops improving. Don't add one rule per query.
 
-## 10. Score the holdout set ONCE
+## 10. Score the holdout set once
 
 ```bash
 npm run accuracy
