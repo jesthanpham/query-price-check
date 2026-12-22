@@ -83,8 +83,8 @@ markets, ...), or use an ID format the filler doesn't produce. Once the cursor i
 pairs of files hold the same query (a `GetX` and a `GetNextX`), so the 82 measured files are
 61 distinct queries (a recount of `corpus-external/queries/` against `fixtures/measured/`).
 
-Scored once with no rule changes: 82/82 schema-aware, 79/82 schema-free. Both schema-free
-misses are money fields that only a type can identify: `PriceListPrice.compareAtPrice`
+Scored once with no rule changes: 82/82 schema-aware, 79/82 schema-free. The three schema-free
+misses (two distinct queries) are money fields that only a type can identify: `PriceListPrice.compareAtPrice`
 (a `MoneyV2` here, a scalar on variants) and `CashRoundingAdjustment.refundSet` (a known name
 clash). The "money is free" type rule got both right.
 
