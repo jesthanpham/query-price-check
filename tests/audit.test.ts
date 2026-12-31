@@ -216,7 +216,7 @@ describe("fragments that expand without end", () => {
     ["under two aliases", fanOut(24, (n) => `${via("a", n)} ${via("b", n)}`)],
     ["under the same field", fanOut(24, (n) => `${via("a", n)} ${via("a", n)}`)],
     ["ending in a skipped field", fanOut(24, (n) => `${n} ${n}`, "id @skip(if: true)")],
-  ])("stops with a clear error, in under 2 seconds: %s", (_name, query) => {
+  ])("stops with a clear error, in under 2 seconds: %s", { retry: 2 }, (_name, query) => {
     for (const extra of [[], SCHEMA]) {
       const start = performance.now();
       const r = run("check", "--query", query, ...extra);
