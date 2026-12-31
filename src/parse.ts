@@ -14,6 +14,7 @@ import {
   type OperationDefinitionNode,
   type SelectionSetNode,
 } from "graphql";
+import { checkNesting, MAX_NESTING_DEPTH, NestingError } from "./nesting.ts";
 
 /**
  * How many selections (fields and fragment uses) one query may expand to. A fragment is
@@ -86,6 +87,7 @@ export function parseQuery(
   variables: Record<string, unknown> = {},
   options: ParseOptions = {},
 ): ParsedOperation[] {
+  checkNesting(source); // before the recursive parser sees it
   const document = parse(source);
 
   // This file's own fragments win over shared ones with the same name.
@@ -103,7 +105,7 @@ export function parseQuery(
     const defaults = options.useDefaults === false ? {} : defaultVariables(op);
     const vars = { ...defaults, ...variables };
     const walker = new Walker(fragments, vars);
-    return { name: op.name?.value, fields: walker.walk(op.selectionSet, []) };
+    return { name: op.name?.value, fields: walker.walk(op.selectionSet, [], [], 1) };
   });
 }
 
@@ -125,9 +127,13 @@ class Walker {
     private readonly variables: Record<string, unknown>,
   ) {}
 
-  /** Walks a `{ ... }` block and returns its fields, with fragments flattened in. */
-  walk(selectionSet: SelectionSetNode, parentPath: string[], seen: string[] = []): FieldNode[] {
-    const collected = this.collect(selectionSet, parentPath, undefined, seen);
+  /**
+   * Walks a `{ ... }` block and returns its fields, with fragments flattened in. `depth` is how
+   * many selection sets are open, counting each field, inline fragment and fragment spread
+   * on the way down; past MAX_NESTING_DEPTH it throws before recursing further.
+   */
+  walk(selectionSet: SelectionSetNode, parentPath: string[], seen: string[], depth: number): FieldNode[] {
+    const collected = this.collect(selectionSet, parentPath, undefined, seen, depth);
     return normalizeTypeConditions(mergeSameKey(collected));
   }
 
@@ -136,7 +142,9 @@ class Walker {
     parentPath: string[],
     onType: string | undefined,
     seen: string[],
+    depth: number,
   ): FieldNode[] {
+    if (depth > MAX_NESTING_DEPTH) throw new NestingError();
     const out: FieldNode[] = [];
     for (const sel of selectionSet.selections) {
       if (++this.expanded > MAX_EXPANDED_SELECTIONS) {
@@ -156,7 +164,7 @@ class Walker {
           path,
           args: this.args(sel.arguments),
           hasSelectionSet: sel.selectionSet !== undefined,
-          children: sel.selectionSet ? this.walk(sel.selectionSet, path, seen) : [],
+          children: sel.selectionSet ? this.walk(sel.selectionSet, path, seen, depth + 1) : [],
         };
         if (onType !== undefined) {
           field.onType = onType;
@@ -166,7 +174,7 @@ class Walker {
       } else if (sel.kind === Kind.INLINE_FRAGMENT) {
         // `... on Product { ... }` (or `... { ... }` with no type) adds its fields in place.
         const type = sel.typeCondition?.name.value ?? onType;
-        out.push(...this.collect(sel.selectionSet, parentPath, type, seen));
+        out.push(...this.collect(sel.selectionSet, parentPath, type, seen, depth + 1));
       } else {
         // `...ProductFields` - look the fragment up and add its fields in place.
         const name = sel.name.value;
@@ -174,10 +182,13 @@ class Walker {
         if (!fragment) throw new Error(`Unknown fragment "${name}". If it is defined in another file, pass that file or its folder too.`);
         if (seen.includes(name)) throw new Error(`Fragment "${name}" includes itself.`);
         out.push(
-          ...this.collect(fragment.selectionSet, parentPath, fragment.typeCondition.name.value, [
-            ...seen,
-            name,
-          ]),
+          ...this.collect(
+            fragment.selectionSet,
+            parentPath,
+            fragment.typeCondition.name.value,
+            [...seen, name],
+            depth + 1,
+          ),
         );
       }
     }

@@ -183,7 +183,16 @@ describe("check warns when Shopify will likely reject a passing query", () => {
       skipped: [],
       unchecked: [],
       uncheckedQueries: [],
-      warnings: [{ query: "--query (Big)", warnings: [expect.stringContaining("outside 0-250")] }],
+      warnings: [
+        {
+          query: "--query (Big)",
+          warnings: [expect.stringContaining("outside 0-250")],
+          file: "--query",
+          line: 1,
+          operation: "Big",
+        },
+      ],
+      errors: [],
     });
   });
 });

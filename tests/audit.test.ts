@@ -46,7 +46,7 @@ describe("a ${...} dropped from inside a query", () => {
     const json = JSON.parse(r.out);
     expect(json.checked).toBe(1);
     expect(json.uncheckedQueries).toEqual([
-      { query: expect.stringMatching(/a\.ts:2 \(A\)$/), reason: expect.stringContaining("${...}") },
+      { query: expect.stringMatching(/a\.ts:2 \(A\)$/), reason: expect.stringContaining("${...}"), file: expect.stringMatching(/a\.ts$/), line: 2, operation: "A" },
     ]);
     expect(json.unchecked).toEqual([expect.stringMatching(/a\.ts:3$/)]);
   });
@@ -141,8 +141,17 @@ describe("a query that can't be read without its ${...}", () => {
     expect(json.checked).toBe(1);
     expect(json.unchecked).toEqual([]);
     expect(json.uncheckedQueries).toEqual([
-      { query: expect.stringMatching(/a\.ts:2$/), reason: expect.stringContaining("Syntax Error") },
+      { query: expect.stringMatching(/a\.ts:2$/), reason: expect.stringContaining("Syntax Error"), file: expect.stringMatching(/a\.ts$/), line: 2, operation: null },
     ]);
+  });
+
+  it("--format github makes it an error on the query's line, and prints nothing on stderr", () => {
+    const r = runOn("check", `${OK}${DROPPED}\n${UNREADABLE}`, "--format", "github");
+    expect(r.code).toBe(2);
+    expect(r.err).toBe("");
+    expect(r.out).toMatch(/^::error file=.*a\.ts,line=2,title=Query not checked::A: .*11 points/m);
+    expect(r.out).toMatch(/^::error file=.*a\.ts,line=3,title=Query not checked::query: can't read it/m);
+    expect(r.out).toContain("2 queries not checked (see the errors).");
   });
 
   it("is reported the same way when it is the only query", () => {
@@ -163,7 +172,7 @@ describe("a query that can't be read without its ${...}", () => {
     const r = runOn("check", source, "--json");
     expect(r.code).toBe(2);
     expect(JSON.parse(r.out).uncheckedQueries).toEqual([
-      { query: expect.stringMatching(/a\.ts:2$/), reason: expect.stringMatching(/Fragment "F" .*can't be read/) },
+      { query: expect.stringMatching(/a\.ts:2$/), reason: expect.stringMatching(/Fragment "F" .*can't be read/), file: expect.stringMatching(/a\.ts$/), line: 2, operation: null },
     ]);
     expect(runOn("estimate", source).code).toBe(2);
   });
@@ -239,8 +248,15 @@ describe("fields that were never measured", () => {
       expect(r.code).toBe(0);
       expect(r.err).toMatch(/^WARN --query: n: .*blogsCount.*never measured/);
       const json = JSON.parse(run("check", "--json", "--query", "{ blogsCount { count } }", ...extra).out);
-      expect(json.warnings).toEqual([{ query: "--query", warnings: [expect.stringContaining("never measured")] }]);
+      expect(json.warnings).toMatchObject([{ query: "--query", warnings: [expect.stringContaining("never measured")] }]);
     }
+  });
+
+  it("--format github doesn't say Shopify will reject it", () => {
+    const r = run("check", "--format", "github", "--query", "{ blogsCount { count } }");
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^::warning file=--query,line=1,title=Price is a guess::.*never measured/m);
+    expect(r.out).not.toContain("likely reject");
   });
 
   it("estimate and failing queries show it once", () => {

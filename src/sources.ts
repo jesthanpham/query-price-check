@@ -18,6 +18,7 @@
 
 import { extname } from "node:path";
 import { Kind, parse, type DefinitionNode, type DocumentNode, type Token } from "graphql";
+import { MAX_NESTING_DEPTH, nestingDepth } from "./nesting.ts";
 
 export const GRAPHQL_EXTENSIONS = [".graphql", ".gql"];
 export const CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
@@ -30,6 +31,8 @@ export interface Snippet {
   hadPlaceholders: boolean;
   /** Where in `text` each of them was. Left out when there can't be any (a .graphql file). */
   placeholders?: number[];
+  /** For an inline query, the line its string starts on; the text's first line is this line. */
+  line?: number;
 }
 
 export function isGraphqlFile(file: string): boolean {
@@ -54,7 +57,7 @@ export function documentsIn(file: string, text: string): FileDocuments {
   for (const s of stringsIn(text)) {
     const label = `${file}:${s.line}`;
     if (s.tagged || /^\s*#graphql\b/.test(s.body) || isMarkedByContext(text, s)) {
-      found.snippets.push({ label, text: s.body, hadPlaceholders: s.hadPlaceholders, placeholders: s.placeholders });
+      found.snippets.push({ label, text: s.body, hadPlaceholders: s.hadPlaceholders, placeholders: s.placeholders, line: s.line });
     } else if (looksLikeQuery(s)) {
       found.unmarked.push(label);
     }
@@ -124,6 +127,8 @@ function looksLikeQuery(s: SourceString): boolean {
   const text = withoutLeadingComments(s.body);
   if (QUERY_START.test(text)) return true;
   if (!text.startsWith("{") && !DOCUMENT_START.test(text)) return false;
+  // Too deep to parse safely: say it is a query, so the CLI reports the nesting error.
+  if (nestingDepth(text) > MAX_NESTING_DEPTH) return true;
   try {
     // `{ value }` is valid GraphQL too, so an anonymous query must select something nested.
     return parse(text).definitions.some(
