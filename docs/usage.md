@@ -55,7 +55,7 @@ as Shopify's own debug output.
 ## More accurate: `--schema`
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.2.3/fixtures/schema.json
+curl -fsSLO https://raw.githubusercontent.com/jesthanpham/query-price-check/v0.3.0/fixtures/schema.json
 qpc estimate app --schema schema.json
 ```
 
@@ -157,7 +157,7 @@ Without the action, one step with `npx` does the same job. The URL pins a releas
 working whatever happens to `main`:
 
 ```yaml
-- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.2.3/query-price-check-0.2.3.tgz check app --max 300
+- run: npx --yes https://github.com/jesthanpham/query-price-check/releases/download/v0.3.0/query-price-check-0.3.0.tgz check app --max 300
 ```
 
 The full workflows are in [`examples/github-actions/`](../examples/github-actions/):

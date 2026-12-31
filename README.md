@@ -15,12 +15,12 @@ whose cost had already been measured. On fields never measured before, it was ex
 ## Try it
 
 Needs Node 24+. No clone, no API key, no network calls to Shopify. The tool is a small package attached to the
-[v0.2.3 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.2.3).
+[v0.3.0 release](https://github.com/jesthanpham/query-price-check/releases/tag/v0.3.0).
 
 Price a query by putting your own Admin API query between the single quotes:
 
 ```bash
-QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.2.3/query-price-check-0.2.3.tgz
+QPC=https://github.com/jesthanpham/query-price-check/releases/download/v0.3.0/query-price-check-0.3.0.tgz
 
 npx --yes $QPC estimate --query '{ products(first: 50) { nodes { title variants(first: 10) { nodes { price } } } } }'
 ```
