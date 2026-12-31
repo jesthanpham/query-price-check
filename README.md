@@ -7,7 +7,9 @@ written inline in JS/TS (`#graphql` or `gql` template strings, as in Shopify's a
 Accuracy on Admin API 2026-10: on 82 production query files from Microsoft's open-source Shopify connector (61 distinct
 queries), `qpc` predicted Shopify's exact cost for 82/82 with `--schema` and 79/82 without it. Across six held-out sets
 (fresh, adversarial, external, last, args and scopes: 361 queries, each committed before measuring and scored once) it
-was exact on 353/361 (98%) with `--schema` and 342/361 (95%) without. See [Accuracy](#accuracy) and
+was exact on 353/361 (98%) with `--schema` and 342/361 (95%) without. Most of those queries use fields
+whose cost had already been measured. On fields never measured before, it was exact on 81/88 (92%) with `--schema` and
+76/88 (86%) without. See [Accuracy](#accuracy) and
 [RESULTS.md](RESULTS.md).
 
 ## Try it
@@ -175,6 +177,10 @@ more of them, a field sweep (`npm run sweep`) measured the own cost of 1,509 fie
 field's cost is known. Later sweeps, with 14 more read scopes, took the total to 5,563 fields on 866 types. Fields the
 app can't read (they need other scopes) are unmeasured and can still surprise it.
 
+The external set started as 115 query files. The other 33 couldn't be measured, because they need scopes this app
+doesn't have (payments, returns, publications, markets, ...) or use an ID format the import script doesn't produce. So
+82/82 says nothing about those 33.
+
 The external set counts files. 21 of its 82 are the next-page version of another file and become the same query once
 the cursor is removed. Counting each query once, it scored 61/61 with `--schema` and 59/61 without.
 
@@ -198,6 +204,8 @@ didn't break prices already known. The held-out scores are in the table above.
 - Manual costs must be measured. Shopify sets some per-field costs (0 for money, 10 for `productComponentsCount`, ...).
   A field like that which was never measured is priced by the defaults. Without `--schema` this mostly over-estimates
   (an unmeasured money field costs 1 instead of 0). One-off costs like the 10 can be under-estimated in either mode.
+  `qpc` warns about the 102 fields its sweep tried and couldn't read (like `blogsCount`; without `--schema`, only those
+  at the top of a query), but not about fields the sweep never reached.
 - Without `--schema`, interface fragments are guessed. Fragments on an interface and on a type that implements it are
   priced as alternatives (too low) with a warning.
 - `last` without `before` is untested, because Shopify 2026-10 rejects it.
@@ -210,7 +218,7 @@ didn't break prices already known. The held-out scores are in the table above.
 
 - `src/parse.ts`, `classify.ts`, `rules.ts`, `estimate.ts`: the offline estimator. `schema.ts` adds the optional
   `--schema` lookups, `fragments.ts` decides which file's fragment a query uses, `sources.ts` finds queries in
-  `.graphql`/`.gql` files and inline in JS/TS, `nesting.ts` enforces the 100-level nesting limit, and `github.ts`
+  `.graphql`/`.gql` files and inline in JS/TS, `nesting.ts` enforces the 100-level nesting limit, `unmeasured.ts` lists fields whose cost couldn't be measured, and `github.ts`
   writes `--format github` output.
 - `src/cli.ts`: `qpc estimate` and `qpc check`.
 - `action.yml`: the composite GitHub Action. `bin/qpc.mjs` is the single-file build of the CLI and the only code in the

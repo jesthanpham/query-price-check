@@ -41,7 +41,7 @@ describe("check --json", () => {
     const r = run("check", file, "--json", "--max", "100");
     expect(r.code).toBe(1);
     const json = JSON.parse(r.out);
-    expect(Object.keys(json)).toEqual(["budget", "checked", "failures", "skipped", "warnings", "unchecked", "errors"]);
+    expect(Object.keys(json)).toEqual(["budget", "checked", "failures", "skipped", "warnings", "unchecked", "uncheckedQueries", "errors"]);
     expect(json.failures).toHaveLength(1);
     expect(json.failures[0]).toEqual({
       query: `${file} (Big)`,

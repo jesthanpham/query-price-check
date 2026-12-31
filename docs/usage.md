@@ -15,9 +15,15 @@ In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](../README.md#t
 - Queries inline in JS/TS (`.ts .tsx .js .jsx .mjs .cjs .mts .cts`): template strings that
   start with the `#graphql` marker, are tagged `gql`/`graphql`, or follow a `/* GraphQL */`
   comment, and any string passed straight to a `graphql(...)` call. Results point at
-  `file:line`. `${...}` placeholders are dropped, which is right for interpolated fragments
-  (the fragment's own template string is read too). A query that only makes sense with a
-  `${...}` value, like `first: ${n}`, is skipped with a note.
+  `file:line`.
+- `${...}` in an inline query: its value can't be seen. Outside all braces and parentheses it's
+  fine, because that's where fragment definitions go, and the fragment's own template string is
+  read too. Inside a quoted string (`id: "gid://shopify/Product/${id}"`) it's fine too, since
+  that text doesn't change the cost. Anywhere else (`nodes { id ${FIELDS} }`, `first: ${n}`),
+  including inside a fragment the query uses, the query is incomplete. `check` lists it as
+  `UNCHECKED` with its `file:line` and the reason, and exits 2. `estimate` prices what it can
+  read and warns that the price may be too low, or skips the query with a note if the rest
+  doesn't parse. Use a GraphQL variable (`first: $n`) instead, and it can be checked.
 - Other strings that look like queries get a `WARN` with their `file:line`, and `check` counts
   them as not checked (`unchecked` in `--json`). They aren't priced, because they may be for
   another API, and they don't change the exit code.
@@ -77,14 +83,17 @@ FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points,
 ```
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
-1,000-point limit, `2` usage or input error (a path or glob that matches nothing, files with
+1,000-point limit, `2` a query couldn't be checked because of a `${...}` (see
+[What it reads](#what-it-reads)), or a usage or input error (a path or glob that matches nothing, files with
 no queries at all, a syntax error, a query nested more than 100 levels deep (counting
-fragments), or anything the `--schema` check says Shopify would reject). `--max` defaults to
-1,000.
+fragments), fragments that expand to more than 50,000 fields, or anything the `--schema` check
+says Shopify would reject). `2` wins if both apply. `--max` defaults to 1,000.
 
 `check` is deliberately pessimistic about variables: it ignores declared defaults, so a
 variable page size counts as 250 and `@include`/`@skip` on a variable counts as included.
-Failures print the warnings that explain such guesses.
+Failures print the warnings that explain such guesses. Passing queries print a `WARN`, without
+changing the exit code, for what Shopify will likely reject and for fields whose cost was never
+measured, since those may cost more than predicted.
 
 ## JSON and GitHub annotations
 
@@ -97,6 +106,10 @@ so `"checked": 0, "failures": []` with exit code 2 always has its reason there. 
 isn't known; for a query inside a JS/TS file it is the line in that file, which is approximate
 if a `${...}` placeholder before the query spans several lines.
 
+`uncheckedQueries` lists queries that couldn't be checked because of a `${...}`, as
+`{ query, reason, file, line, operation }`. `unchecked` is only for strings that look like
+queries, which don't fail the check.
+
 `--format github` prints [workflow commands](https://docs.github.com/en/actions/reference/workflow-commands-for-github-actions)
 instead, which GitHub shows as annotations on the pull request:
 
@@ -104,8 +117,8 @@ instead, which GitHub shows as annotations on the pull request:
 ::error file=app/queries/orders.graphql,line=2,title=Query over budget::RecentOrders: 56 points, over budget of 50
 ```
 
-Each failure is an `::error`, each query Shopify will likely reject (but that is within budget)
-and each possible query that isn't marked is a `::warning`, and each error above is an
+Each failure and each query that couldn't be checked is an `::error`, each query Shopify will likely reject (but that is within budget),
+each query using a field whose cost was never measured, and each possible query that isn't marked is a `::warning`, and each error above is an
 `::error`. The summary line follows on standard output, and the `FAIL`/`WARN` lines on
 standard error are not printed, since the annotations carry them. `file` is the path as you
 passed it, so run `qpc` from the repository root. Exit codes don't change. `--format github`

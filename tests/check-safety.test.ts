@@ -134,7 +134,12 @@ describe("--schema rejects invalid GraphQL", () => {
 
   it("a variable may be used only in a ${...} qpc can't see", () => {
     const dir = tempDir({ "a.ts": "const Q = gql`query Q($id: ID!) { shop { name } ${PRODUCT_BY_ID} }`;" });
-    expect(run("check", dir, ...SCHEMA).code).toBe(0);
+    // Not an "unused variable" error; `check` still fails it, as a query it can't fully see.
+    expect(run("estimate", dir, ...SCHEMA).code).toBe(0);
+    const r = run("check", dir, ...SCHEMA);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("UNCHECKED");
+    expect(r.err).not.toContain("never used");
   });
 
   it("every measured query that Shopify accepted still validates", () => {
@@ -177,6 +182,7 @@ describe("check warns when Shopify will likely reject a passing query", () => {
       failures: [],
       skipped: [],
       unchecked: [],
+      uncheckedQueries: [],
       warnings: [
         {
           query: "--query (Big)",
