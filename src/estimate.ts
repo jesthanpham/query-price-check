@@ -8,6 +8,7 @@ import type { GraphQLSchema } from "graphql";
 import { isAbstractType } from "graphql";
 import { parseQuery, type FieldNode, type ParseOptions } from "./parse.ts";
 import { returnTypeName } from "./schema.ts";
+import { UNMEASURED_FIELDS } from "./unmeasured.ts";
 import {
   MANUAL_COSTS,
   combineChildCosts,
@@ -45,6 +46,8 @@ export interface Estimate {
   warnings: string[];
   /** The warnings above that say Shopify will likely reject the query, not just that we guessed. */
   likelyRejected: string[];
+  /** The warnings above about fields whose cost on Shopify was never measured. */
+  unmeasured: string[];
 }
 
 export interface EstimateOptions {
@@ -69,8 +72,8 @@ export function estimateQuery(source: string, options: EstimateOptions = {}): Es
     const rootType = options.schema?.getQueryType()?.name;
     // The root query object itself is free; only the fields under it cost anything.
     const total = pricer.combine(op.fields, "root", rootType);
-    const { fields, warnings, likelyRejected } = pricer;
-    return { operationName: op.name, total, fields, warnings, likelyRejected };
+    const { fields, warnings, likelyRejected, unmeasured } = pricer;
+    return { operationName: op.name, total, fields, warnings, likelyRejected, unmeasured };
   });
 }
 
@@ -78,6 +81,7 @@ class Pricer {
   readonly fields: FieldCost[] = [];
   readonly warnings: string[] = [];
   readonly likelyRejected: string[] = [];
+  readonly unmeasured: string[] = [];
 
   constructor(
     private readonly manualCosts: Readonly<Record<string, number>>,
@@ -103,6 +107,15 @@ class Pricer {
     return this.schema.getPossibleTypes(type).map((t) => t.name);
   }
 
+  /** Without a schema a field's type is only known at the top level, so only that is matched. */
+  private warnIfUnmeasured(field: FieldNode, parentKind: FieldKind | "root", ownerType?: string): void {
+    const type = this.schema ? ownerType : parentKind === "root" ? "QueryRoot" : undefined;
+    if (!type || !UNMEASURED_FIELDS.has(`${type}.${field.name}`)) return;
+    const warning = `${field.path.join(".")}: Shopify's cost for ${type}.${field.name} was never measured; this price is a guess and may be too low.`;
+    this.warnings.push(warning);
+    this.unmeasured.push(warning);
+  }
+
   /**
    * Returns the total cost of `field` and records its breakdown. `parentType` is the type
    * name of the object this field belongs to; it's only known when a schema was given.
@@ -113,6 +126,8 @@ class Pricer {
     const returnType =
       this.schema && ownerType ? returnTypeName(this.schema, ownerType, field.name) : undefined;
     const types = ownerType && returnType ? { parentType: ownerType, returnType } : undefined;
+
+    this.warnIfUnmeasured(field, parentKind, ownerType);
 
     const kind = classify(field, returnType);
     const own = definedCost(field, kind, parentKind, this.manualCosts, types);

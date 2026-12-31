@@ -6,7 +6,8 @@
 // Reads .graphql/.gql files and queries written inline in JS/TS (`#graphql` or gql`...`).
 // Mutations and subscriptions are skipped and listed: only queries are priced.
 //
-// Exit codes: 0 = fine, 1 = a query is over budget (check only), 2 = usage or input error.
+// Exit codes: 0 = fine, 1 = a query is over budget (check only), 2 = usage or input error, or a
+// query that couldn't be fully read because of a `${...}` (check only).
 // `runCli` takes the arguments and output functions as parameters so tests can call it
 // directly, without spawning a shell.
 
@@ -30,10 +31,10 @@ import {
 } from "graphql";
 import pkg from "../package.json" with { type: "json" };
 import { estimateQuery, type Estimate } from "./estimate.ts";
-import { FragmentIndex, type FragmentSource, type SourceDocument, type UnreadableDocument } from "./fragments.ts";
+import { FragmentIndex, UnreadableFragmentError, type FragmentSource, type SourceDocument, type UnreadableDocument } from "./fragments.ts";
 import { MAX_QUERY_COST } from "./rules.ts";
 import { loadSchema } from "./schema.ts";
-import { documentsIn, isCodeFile, isGraphqlFile, type Snippet } from "./sources.ts";
+import { documentsIn, incompleteDefinitions, isCodeFile, isGraphqlFile, mayHoldQuery, type Snippet } from "./sources.ts";
 
 export interface Output {
   out: (line: string) => void;
@@ -54,7 +55,11 @@ queries written inline in JS/TS files: template strings starting with #graphql, 
 gql/graphql or after a /* GraphQL */ comment, and strings passed to graphql(...). Other strings
 that look like queries get a warning and are not priced. Mutations and subscriptions are skipped; only queries are priced. Folders are
 searched recursively, skipping node_modules, build, dist and dot-folders.
-'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
+A \${...} is fine outside all braces and parentheses, where it adds a fragment, and inside a
+quoted string, which doesn't change the cost. Anywhere else its value is unknown: 'estimate' warns that the price is incomplete, 'check' reports the query as
+UNCHECKED and fails.
+'check' exits with code 0 if every query is within --max (default ${MAX_QUERY_COST}), 1 if one costs more,
+and 2 if one couldn't be checked or the input has an error.
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
 --schema uses an Admin API introspection JSON for type-aware pricing, and reports what
@@ -67,6 +72,13 @@ const TOP_N = 5;
 interface Skipped {
   query: string;
   operation: string;
+}
+
+/** A query `check` couldn't check, because part of it is behind a `${...}`. */
+interface Unchecked {
+  /** `file:line`, plus the operation name if it could be read. */
+  query: string;
+  reason: string;
 }
 
 interface FileResult {
@@ -175,6 +187,7 @@ export function runCli(argv: string[], io: Output): number {
   const docs: SourceDocument[] = [];
   const unreadable: UnreadableDocument[] = [];
   const unmarked: string[] = [];
+  const unchecked: Unchecked[] = [];
   const snippets: (Snippet & { file: string })[] = typed.map((t) => ({ ...t, file: t.label }));
   for (const file of files) {
     try {
@@ -193,13 +206,16 @@ export function runCli(argv: string[], io: Output): number {
   for (const snippet of snippets) {
     try {
       const { label, file, hadPlaceholders } = snippet;
-      docs.push({ label, file, hadPlaceholders, document: parse(snippet.text) });
+      const document = parse(snippet.text);
+      docs.push({ label, file, hadPlaceholders, document, incomplete: incompleteDefinitions(document, snippet.placeholders) });
     } catch (e) {
       const message = (e as Error).message;
       // ${...} can stand for anything (a page size, a field list); without it the text may
       // not parse. That's a limit of reading source code, not an error in the user's query.
       if (snippet.hadPlaceholders) {
-        notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+        const reason = `can't read it without its \${...} values (${message})`;
+        if (command === "check" && mayHoldQuery(snippet.text)) unchecked.push({ query: snippet.label, reason });
+        else notes.push(`${snippet.label}: skipped, ${reason}`);
         unreadable.push(snippet);
       } else errors.push(`${snippet.label}: ${message}`);
     }
@@ -230,7 +246,9 @@ export function runCli(argv: string[], io: Output): number {
     try {
       used = fragments.usedBy(doc);
     } catch (e) {
-      errors.push(`${where}: ${(e as Error).message}`);
+      const reason = (e as Error).message;
+      if (command === "check" && e instanceof UnreadableFragmentError) unchecked.push({ query: where, reason });
+      else errors.push(`${where}: ${reason}`);
       continue;
     }
     for (const f of used) usedFragments.add(f);
@@ -251,7 +269,18 @@ export function runCli(argv: string[], io: Output): number {
         sharedFragments: new Map(used.map((f) => [f.name, f.node!])),
         useVariableDefaults: command === "estimate",
       });
-      results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
+      // One estimate per query, in the same order.
+      const complete = estimates.filter((est, i) => {
+        const gap = missingPart(fragments, doc, queries[i]!);
+        if (!gap) return true;
+        if (command === "check") {
+          unchecked.push({ query: label(where, est), reason: `${gap}, so its cost is unknown (${points(est.total)} without it)` });
+          return false;
+        }
+        est.warnings.unshift(`incomplete: ${gap}, so this price may be too low.`);
+        return true;
+      });
+      results.push(skipped.length > 0 ? { file: where, estimates: complete, skipped } : { file: where, estimates: complete });
     } catch (e) {
       errors.push(`${where}: ${(e as Error).message}`);
     }
@@ -265,7 +294,7 @@ export function runCli(argv: string[], io: Output): number {
     }
   }
 
-  if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
+  if (queryCount === 0 && errors.length === 0 && unchecked.length === 0 && !results.some((r) => r.skipped)) {
     io.err(
       files.length > 0
         ? `No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.`
@@ -275,10 +304,17 @@ export function runCli(argv: string[], io: Output): number {
   }
 
   const code =
-    command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, budget, parsed.values.json, io);
+    command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, unchecked, budget, parsed.values.json, io);
   for (const n of notes) io.err(`note: ${n}`);
   for (const e of errors) io.err(e);
   return errors.length > 0 ? 2 : code;
+}
+
+/** Says which `${...}` left a query incomplete: one inside it, or inside a fragment it uses. */
+function missingPart(fragments: FragmentIndex, doc: SourceDocument, query: OperationDefinitionNode): string | undefined {
+  if (doc.incomplete.has(query)) return "a ${...} inside it was dropped";
+  const fragment = fragments.usedBy(doc, query).find((f) => f.source!.incomplete.has(f.node!));
+  return fragment && `a \${...} inside fragment "${fragment.name}" (${fragment.where}) was dropped`;
 }
 
 /** Every standard GraphQL check, except that shared fragments may go unused. */
@@ -390,9 +426,17 @@ function printEstimates(results: FileResult[], json: boolean, io: Output): numbe
   return 0;
 }
 
-function check(results: FileResult[], unmarked: string[], budget: number, json: boolean, io: Output): number {
+function check(
+  results: FileResult[],
+  unmarked: string[],
+  unchecked: Unchecked[],
+  budget: number,
+  json: boolean,
+  io: Output,
+): number {
   const failures: { query: string; total: number; reason: string; warnings: string[] }[] = [];
-  // Passing queries print only what Shopify will likely reject, not every guess we made.
+  // Passing queries print only what Shopify will likely reject and fields whose cost was never
+  // measured (the price may be too low), not every guess we made.
   const warnings: { query: string; warnings: string[] }[] = [];
   let count = 0;
   for (const { file, estimates } of results) {
@@ -412,15 +456,19 @@ function check(results: FileResult[], unmarked: string[], budget: number, json: 
           reason: `over budget of ${budget}`,
           warnings: est.warnings,
         });
-      } else if (est.likelyRejected.length > 0) {
-        warnings.push({ query: label(file, est), warnings: est.likelyRejected });
+      } else if (est.likelyRejected.length + est.unmeasured.length > 0) {
+        warnings.push({ query: label(file, est), warnings: [...est.likelyRejected, ...est.unmeasured] });
       }
     }
   }
 
   const skipped = results.flatMap((r) => r.skipped ?? []);
+  for (const u of unchecked) io.err(`UNCHECKED ${u.query}: ${u.reason}`);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked }, null, 2));
+    // `unchecked` holds strings that only look like queries; `uncheckedQueries` fail the check.
+    io.out(
+      JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked, uncheckedQueries: unchecked }, null, 2),
+    );
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
@@ -432,11 +480,15 @@ function check(results: FileResult[], unmarked: string[], budget: number, json: 
     }
     let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
     if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
+    if (unchecked.length > 0) {
+      summary += ` ${unchecked.length} quer${unchecked.length === 1 ? "y" : "ies"} not checked (see UNCHECKED).`;
+    }
     if (unmarked.length > 0) {
       summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
     }
-    (failures.length > 0 ? io.err : io.out)(summary);
+    (failures.length + unchecked.length > 0 ? io.err : io.out)(summary);
   }
+  if (unchecked.length > 0) return 2;
   return failures.length > 0 ? 1 : 0;
 }
 

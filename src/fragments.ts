@@ -6,7 +6,7 @@
 // file. If the nearest place holds two different definitions, we refuse to guess: picking the
 // cheap one would let an expensive query pass `qpc check`.
 
-import { Kind, print, visit, type ASTNode, type DocumentNode, type FragmentDefinitionNode } from "graphql";
+import { Kind, print, visit, type ASTNode, type DefinitionNode, type DocumentNode, type FragmentDefinitionNode } from "graphql";
 
 /** One parsed GraphQL document and where it came from. */
 export interface SourceDocument {
@@ -16,6 +16,8 @@ export interface SourceDocument {
   document: DocumentNode;
   /** True if `${...}` placeholders were removed from its text. */
   hadPlaceholders: boolean;
+  /** The definitions some of those were inside of, so part of their text is missing. */
+  incomplete: Set<DefinitionNode>;
 }
 
 /** A document that couldn't be parsed without its `${...}` values. */
@@ -37,6 +39,9 @@ export interface FragmentSource {
   text?: string;
 }
 
+/** A query uses a fragment whose document couldn't be parsed without its `${...}` values. */
+export class UnreadableFragmentError extends Error {}
+
 export class FragmentIndex {
   readonly all: FragmentSource[] = [];
   private readonly byName = new Map<string, FragmentSource[]>();
@@ -56,10 +61,11 @@ export class FragmentIndex {
   }
 
   /**
-   * The fragments a document's queries use, directly or through other fragments. A fragment
-   * defined nowhere is left out. Throws if a name is ambiguous or its definition is unreadable.
+   * The fragments a document's queries use, directly or through other fragments; or only those
+   * `operation`, one of its queries, uses. A fragment defined nowhere is left out. Throws if a
+   * name is ambiguous or its definition is unreadable.
    */
-  usedBy(query: SourceDocument): FragmentSource[] {
+  usedBy(query: SourceDocument, operation?: DefinitionNode): FragmentSource[] {
     const chosen = new Map<string, FragmentSource>();
     const visited = new Set<FragmentSource>();
     const follow = (node: ASTNode, from: SourceDocument): void => {
@@ -67,7 +73,7 @@ export class FragmentIndex {
         // Follow identical copies too: their own spreads may lead to different fragments.
         for (const candidate of this.nearest(name, from, query)) {
           if (!candidate.node || !candidate.source) {
-            throw new Error(`Fragment "${name}" (${candidate.where}) can't be read without its \${...} values.`);
+            throw new UnreadableFragmentError(`Fragment "${name}" (${candidate.where}) can't be read without its \${...} values.`);
           }
           const first = chosen.get(name) ?? candidate;
           chosen.set(name, first);
@@ -83,7 +89,7 @@ export class FragmentIndex {
         }
       }
     };
-    for (const def of query.document.definitions) {
+    for (const def of operation ? [operation] : query.document.definitions) {
       if (def.kind === Kind.OPERATION_DEFINITION && def.operation === "query") follow(def, query);
     }
     return [...visited];

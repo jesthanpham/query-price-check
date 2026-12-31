@@ -9,7 +9,8 @@ goes over a budget you set. It reads `.graphql` files and queries written inline
 > open-source Shopify connector (61 distinct queries), `qpc` predicted Shopify's exact cost for
 > **82/82** with `--schema` and **79/82** without it. Across six held-out sets (fresh, adversarial, external,
 > last, args and scopes: 361 queries, each committed before measuring and scored once) it was exact on **353/361 (98%)** with `--schema` and
-> **342/361 (95%)** without. See [Accuracy](#accuracy) and [RESULTS.md](RESULTS.md).
+> **342/361 (95%)** without. Most of those queries use fields whose cost had already been measured. On
+> fields never measured before, it was exact on **81/88 (92%)** with `--schema` and **76/88 (86%)** without. See [Accuracy](#accuracy) and [RESULTS.md](RESULTS.md).
 
 ## Try it in 30 seconds
 
@@ -100,9 +101,15 @@ In these examples `qpc` stands for `npx --yes $QPC` (see [Try it](#try-it-in-30-
 - **`.graphql` and `.gql` files.**
 - **Queries inline in JS/TS** (`.ts .tsx .js .jsx .mjs .cjs .mts .cts`): template strings that
   start with the `#graphql` marker, are tagged `gql`/`graphql`, or follow a `/* GraphQL */`
-  comment, and any string passed straight to a `graphql(...)` call. Results point at `file:line`. `${...}` placeholders are dropped, which is right for interpolated fragments
-  (the fragment's own template string is read too). A query that only makes sense with a
-  `${...}` value, like `first: ${n}`, is skipped with a note.
+  comment, and any string passed straight to a `graphql(...)` call. Results point at `file:line`.
+- **`${...}` in an inline query**: its value can't be seen. Outside all braces and parentheses it's
+  fine: that's where fragment definitions go, and the fragment's own template string is read too.
+  Inside a quoted string (`id: "gid://shopify/Product/${id}"`) it's fine too, since that text doesn't change the cost.
+  Anywhere else (`nodes { id ${FIELDS} }`, `first: ${n}`), including inside a
+  fragment the query uses, the query is incomplete. `check` lists it as `UNCHECKED` with its
+  `file:line` and the reason (`uncheckedQueries` in `--json`) and exits 2. `estimate` prices what it
+  can read and warns that the price may be too low, or skips the query with a note if the rest
+  doesn't parse. Use a GraphQL variable (`first: $n`) instead, and it can be checked.
 - **Other strings that look like queries** get a `WARN` with their `file:line`, and `check` counts
   them as not checked (`unchecked` in `--json`). They aren't priced, because they may be for
   another API, and they don't change the exit code.
@@ -162,12 +169,16 @@ FAIL examples/queries/too-expensive.graphql (EverythingEverywhere): 1729 points,
 ```
 
 Exit codes: `0` all within budget, `1` something is over budget or over Shopify's hard
-1,000-point limit, `2` usage or input error (a path or glob that matches nothing, files with
-no queries at all, a syntax error, or anything the `--schema` check says Shopify would reject). `--max` defaults to 1,000.
+1,000-point limit, `2` a query couldn't be checked because of a `${...}`
+(see [What it reads](#what-it-reads)), or a usage or input error (a path or glob that matches nothing, files with
+no queries at all, a syntax error, fragments that expand to more than 50,000 fields, or anything the
+`--schema` check says Shopify would reject). `2` wins if both apply. `--max` defaults to 1,000.
 
 `check` is deliberately pessimistic about variables: it ignores declared defaults, so a
 variable page size counts as 250 and `@include`/`@skip` on a variable counts as included.
-Failures print the warnings that explain such guesses.
+Failures print the warnings that explain such guesses. Passing queries print a `WARN` (without
+changing the exit code) for what Shopify will likely reject, and for fields whose cost was never
+measured, since those may cost more than predicted.
 
 ### In GitHub Actions
 
@@ -258,6 +269,10 @@ rules are exact once each field's cost is known. Later sweeps, with 14 more read
 the total to 5,563 fields on 866 types. Fields the app can't read (they need other scopes) are
 unmeasured and can still surprise it.
 
+The external set started as 115 query files. The other 33 couldn't be measured: they need scopes this
+app doesn't have (payments, returns, publications, markets, ...) or use an ID format the import script
+doesn't produce. So 82/82 says nothing about those 33.
+
 The external set counts files. 21 of its 82 are the next-page version of another file and become
 the same query once the cursor is removed. Counting each query once, it scored 61/61 with
 `--schema` and 59/61 without.
@@ -284,7 +299,8 @@ held-out scores are in the table above.
   record the version they came from.
 - **Manual costs must be measured.** Shopify sets some per-field costs (0 for money, 10 for
   `productComponentsCount`, ...). A field like that which was never measured is priced by
-  the defaults. Without `--schema` this mostly over-estimates (an unmeasured money field
+  the defaults. `qpc` warns about the 102 fields its sweep tried and couldn't read (like `blogsCount`; without
+  `--schema`, only those at the top of a query), but not about fields the sweep never reached. Without `--schema` this mostly over-estimates (an unmeasured money field
   costs 1 instead of 0); one-off costs like the 10 can be under-estimated in either mode.
 - **Without `--schema`, interface fragments are guessed.** Fragments on an interface and on a
   type that implements it are priced as alternatives (too low) with a warning.
@@ -301,6 +317,7 @@ held-out scores are in the table above.
 | `src/parse.ts`, `classify.ts`, `rules.ts`, `estimate.ts` | The offline estimator |
 | `src/schema.ts` | Optional schema lookups for `--schema` |
 | `src/cli.ts` | `qpc estimate` / `qpc check` |
+| `src/unmeasured.ts` | Fields whose cost couldn't be measured, which get a warning |
 | `src/fragments.ts` | Decides which file's fragment a query uses |
 | `src/sources.ts` | Finds queries in `.graphql`/`.gql` files and inline in JS/TS |
 | `bin/qpc.mjs` | Single-file build of the CLI, the only code in the release package (`npm run build`) |

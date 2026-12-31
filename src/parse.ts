@@ -15,6 +15,14 @@ import {
   type SelectionSetNode,
 } from "graphql";
 
+/**
+ * How many selections (fields and fragment uses) one query may expand to. A fragment is
+ * expanded at every use, so fragments that each use the next one twice double at every level:
+ * 24 of them, 1.5 KB of text, come to 16 million. The largest of the 737 measured queries expands
+ * to 280, so a real query is nowhere near this, and reaching it takes well under a second.
+ */
+export const MAX_EXPANDED_SELECTIONS = 50_000;
+
 export interface FieldNode {
   /** The schema field name, e.g. `products`. */
   name: string;
@@ -109,6 +117,9 @@ function defaultVariables(op: OperationDefinitionNode): Record<string, unknown> 
 }
 
 class Walker {
+  /** Selections expanded so far, including skipped ones: those take time too. */
+  private expanded = 0;
+
   constructor(
     private readonly fragments: Map<string, FragmentDefinitionNode>,
     private readonly variables: Record<string, unknown>,
@@ -128,6 +139,12 @@ class Walker {
   ): FieldNode[] {
     const out: FieldNode[] = [];
     for (const sel of selectionSet.selections) {
+      if (++this.expanded > MAX_EXPANDED_SELECTIONS) {
+        throw new Error(
+          `The query expands to more than ${MAX_EXPANDED_SELECTIONS.toLocaleString("en-US")} fields once its fragments are filled in, so it can't be priced. ` +
+            "Look for fragments that use each other several times.",
+        );
+      }
       if (!this.included(sel.directives)) continue;
 
       if (sel.kind === Kind.FIELD) {

@@ -261,7 +261,6 @@ be quoted as accuracy. The held-out fresh numbers are the ones in the headline t
 - **Costs measured were mostly small**: up to 65 points on holdout 1, 173 on fresh, and 747
   on fresh2 (11 fresh2 queries cost more than 173). Nothing over the 1,000 limit was measured;
   the over-limit example in `examples/` is a prediction.
-- **`last` is untested**, since Shopify requires `before` with it.
 - **Variables, `@skip`/`@include` and interface fragments** were checked only by the four
   probes, not by the corpus.
 - **One API version** (2026-10) and one store.
@@ -281,4 +280,6 @@ be quoted as accuracy. The held-out fresh numbers are the ones in the headline t
 - After holdout 1 was scored, a text-only check counted shared vocabulary (reported above).
   No rule was changed because of holdout 1.
 - `npm run accuracy` refuses to score a set twice without `--rescore`, and records a hash of
-  all estimator files. `fixtures/holdout-score.json` has exactly one entry per set.
+  all estimator files. `fixtures/holdout-score.json` has one entry per set, except
+  adversarial, which has two. Its second entry is the re-score after the root-count costs were added
+  (see "After the score" above), so it is not a held-out result.

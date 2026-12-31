@@ -9432,6 +9432,7 @@ function classify(field, returnType) {
 }
 
 // src/parse.ts
+var MAX_EXPANDED_SELECTIONS = 5e4;
 function fragmentsIn(source) {
   const fragments = /* @__PURE__ */ new Map();
   for (const def of parse(source).definitions) {
@@ -9471,6 +9472,8 @@ var Walker = class {
   }
   fragments;
   variables;
+  /** Selections expanded so far, including skipped ones: those take time too. */
+  expanded = 0;
   /** Walks a `{ ... }` block and returns its fields, with fragments flattened in. */
   walk(selectionSet, parentPath, seen = []) {
     const collected = this.collect(selectionSet, parentPath, void 0, seen);
@@ -9479,6 +9482,11 @@ var Walker = class {
   collect(selectionSet, parentPath, onType, seen) {
     const out = [];
     for (const sel of selectionSet.selections) {
+      if (++this.expanded > MAX_EXPANDED_SELECTIONS) {
+        throw new Error(
+          `The query expands to more than ${MAX_EXPANDED_SELECTIONS.toLocaleString("en-US")} fields once its fragments are filled in, so it can't be priced. Look for fragments that use each other several times.`
+        );
+      }
       if (!this.included(sel.directives)) continue;
       if (sel.kind === kinds_exports.FIELD) {
         const responseKey = sel.alias?.value ?? sel.name.value;
@@ -9581,6 +9589,37 @@ function returnTypeName(schema, parentType, fieldName) {
   const field = type.getFields()[fieldName];
   return field ? getNamedType(field.type).name : void 0;
 }
+
+// src/unmeasured.ts
+var ON_QUERY_ROOT = `
+    analyticsTargets appInstallations article articleAuthors articleTags articles blog blogs
+    blogsCount cartTransforms cashDrawer cashDrawers cashManagementLocationSummary
+    cashManagementReasonCodes cashManagementShopSummary cashTrackingSession cashTrackingSessions
+    checkoutAndAccountsConfiguration checkoutAndAccountsConfigurations checkoutBranding comment
+    comments currentStaffMember customerAccountPage customerAccountPages customerMergeJobStatus
+    customerMergePreview deliveryCustomization deliveryCustomizations
+    deliveryPromiseParticipants deliveryPromiseProvider dispute disputeEvidence disputes
+    financeAppAccessPolicy financeKycInformation fulfillmentConstraintRules giftCard
+    giftCardConfiguration giftCards giftCardsCount inventoryPurchaseOrder
+    inventoryPurchaseOrders inventoryShipment inventoryShipments inventoryTransfer
+    inventoryTransfers marketingActivities marketingActivity marketingEvent marketingEvents menu
+    menus metafieldDefinition mobilePlatformApplication mobilePlatformApplications
+    orderEditSession page pages pagesCount paymentCustomization paymentCustomizations
+    pointOfSaleDevicePaymentSession pointOfSaleDevicePaymentSessions privacySettings productFeed
+    productFeeds productResourceFeedback returnPolicyProfile returnPolicyProfiles rollout
+    rollouts scriptTag scriptTags serverPixel shopLocales shopifyPaymentsAccount shopifyqlQuery
+    staffMember staffMembers storeCreditAccount subscriptionBillingAttempt
+    subscriptionBillingAttempts subscriptionBillingCycle subscriptionBillingCycleBulkResults
+    subscriptionContract subscriptionContractCalculation subscriptionContracts subscriptionDraft
+    theme themes urlRedirect urlRedirectImport urlRedirectSavedSearches urlRedirects
+    urlRedirectsCount validation validations webPixel
+`;
+var UNMEASURED_FIELDS = /* @__PURE__ */ new Set([
+  ...ON_QUERY_ROOT.trim().split(/\s+/).map((name) => `QueryRoot.${name}`),
+  "AppInstallation.revenueAttributionRecords",
+  "BusinessEntity.shopifyPaymentsAccount",
+  "DiscountAutomaticBxgy.rollouts"
+]);
 
 // src/rules.ts
 var SCALAR_COST = 0;
@@ -9885,8 +9924,8 @@ function estimateQuery(source, options = {}) {
     const pricer = new Pricer(options.manualCosts ?? MANUAL_COSTS, options.schema);
     const rootType = options.schema?.getQueryType()?.name;
     const total = pricer.combine(op.fields, "root", rootType);
-    const { fields, warnings, likelyRejected } = pricer;
-    return { operationName: op.name, total, fields, warnings, likelyRejected };
+    const { fields, warnings, likelyRejected, unmeasured } = pricer;
+    return { operationName: op.name, total, fields, warnings, likelyRejected, unmeasured };
   });
 }
 var Pricer = class {
@@ -9899,6 +9938,7 @@ var Pricer = class {
   fields = [];
   warnings = [];
   likelyRejected = [];
+  unmeasured = [];
   /** Prices sibling fields, taking type conditions (interfaces/unions) into account. */
   combine(fields, parentKind, parentType, path = "query") {
     const conditions = new Set(fields.map((f) => f.onType).filter((t) => t !== void 0));
@@ -9915,6 +9955,14 @@ var Pricer = class {
     if (!this.schema || !type || !isAbstractType(type)) return [typeCondition];
     return this.schema.getPossibleTypes(type).map((t) => t.name);
   }
+  /** Without a schema a field's type is only known at the top level, so only that is matched. */
+  warnIfUnmeasured(field, parentKind, ownerType) {
+    const type = this.schema ? ownerType : parentKind === "root" ? "QueryRoot" : void 0;
+    if (!type || !UNMEASURED_FIELDS.has(`${type}.${field.name}`)) return;
+    const warning = `${field.path.join(".")}: Shopify's cost for ${type}.${field.name} was never measured; this price is a guess and may be too low.`;
+    this.warnings.push(warning);
+    this.unmeasured.push(warning);
+  }
   /**
    * Returns the total cost of `field` and records its breakdown. `parentType` is the type
    * name of the object this field belongs to; it's only known when a schema was given.
@@ -9923,6 +9971,7 @@ var Pricer = class {
     const ownerType = field.typeCondition ?? parentType;
     const returnType = this.schema && ownerType ? returnTypeName(this.schema, ownerType, field.name) : void 0;
     const types = ownerType && returnType ? { parentType: ownerType, returnType } : void 0;
+    this.warnIfUnmeasured(field, parentKind, ownerType);
     const kind = classify(field, returnType);
     const own = definedCost(field, kind, parentKind, this.manualCosts, types);
     let children = 0;
@@ -9954,6 +10003,8 @@ var Pricer = class {
 };
 
 // src/fragments.ts
+var UnreadableFragmentError = class extends Error {
+};
 var FragmentIndex = class {
   all = [];
   byName = /* @__PURE__ */ new Map();
@@ -9970,17 +10021,18 @@ var FragmentIndex = class {
     }
   }
   /**
-   * The fragments a document's queries use, directly or through other fragments. A fragment
-   * defined nowhere is left out. Throws if a name is ambiguous or its definition is unreadable.
+   * The fragments a document's queries use, directly or through other fragments; or only those
+   * `operation`, one of its queries, uses. A fragment defined nowhere is left out. Throws if a
+   * name is ambiguous or its definition is unreadable.
    */
-  usedBy(query) {
+  usedBy(query, operation) {
     const chosen = /* @__PURE__ */ new Map();
     const visited = /* @__PURE__ */ new Set();
     const follow = (node, from) => {
       for (const name of spreadsIn(node)) {
         for (const candidate of this.nearest(name, from, query)) {
           if (!candidate.node || !candidate.source) {
-            throw new Error(`Fragment "${name}" (${candidate.where}) can't be read without its \${...} values.`);
+            throw new UnreadableFragmentError(`Fragment "${name}" (${candidate.where}) can't be read without its \${...} values.`);
           }
           const first = chosen.get(name) ?? candidate;
           chosen.set(name, first);
@@ -9995,7 +10047,7 @@ var FragmentIndex = class {
         }
       }
     };
-    for (const def of query.document.definitions) {
+    for (const def of operation ? [operation] : query.document.definitions) {
       if (def.kind === kinds_exports.OPERATION_DEFINITION && def.operation === "query") follow(def, query);
     }
     return [...visited];
@@ -10048,12 +10100,31 @@ function documentsIn(file, text) {
   for (const s of stringsIn(text)) {
     const label2 = `${file}:${s.line}`;
     if (s.tagged || /^\s*#graphql\b/.test(s.body) || isMarkedByContext(text, s)) {
-      found.snippets.push({ label: label2, text: s.body, hadPlaceholders: s.hadPlaceholders });
+      found.snippets.push({ label: label2, text: s.body, hadPlaceholders: s.hadPlaceholders, placeholders: s.placeholders });
     } else if (looksLikeQuery(s)) {
       found.unmarked.push(label2);
     }
   }
   return found;
+}
+function incompleteDefinitions(document, placeholders = []) {
+  const incomplete = /* @__PURE__ */ new Set();
+  for (const at of placeholders) {
+    const definition = document.definitions.find((d) => d.loc && d.loc.start < at && at < d.loc.end);
+    let depth = 0;
+    let inString = false;
+    for (let t = definition?.loc?.startToken; t && t.start < at; t = t.next) {
+      if ((t.kind === "String" || t.kind === "BlockString") && at < t.end) inString = true;
+      if (t.kind === "{" || t.kind === "(") depth++;
+      else if (t.kind === "}" || t.kind === ")") depth--;
+    }
+    if (definition && depth > 0 && !inString) incomplete.add(definition);
+  }
+  return incomplete;
+}
+function mayHoldQuery(text) {
+  if (!/^(?:mutation|subscription|fragment)\b/.test(withoutLeadingComments(text))) return true;
+  return /\}(?:[\s,]|#[^\n]*(?=\n|$))*(?:query\b|\{)/.test(text);
 }
 var DOCUMENT_START = /^(?:(?:query|mutation|subscription)(?:\s+\w+)?\s*(?:\(|@|\{)|fragment\s+\w+\s+on\s+\w+)/;
 var QUERY_START = /^(?:query(?:\s+\w+)?\s*(?:\(|@|\{)|fragment\s+\w+\s+on\s+\w+)/;
@@ -10105,7 +10176,7 @@ function stringsIn(source) {
     const before = source.slice(Math.max(0, start - 20), start);
     const tagged = /\b(gql|graphql)\s*$/.test(before);
     let body = "";
-    let hadPlaceholders = false;
+    const placeholders = [];
     let k = start + 1;
     while (k < n) {
       const c = source[k];
@@ -10113,10 +10184,10 @@ function stringsIn(source) {
         body += source[k + 1] ?? "";
         k += 2;
       } else if (c === "`") {
-        found.push({ start, end: k + 1, quoted: false, line: lineAt(start), tagged, body, hadPlaceholders });
+        found.push({ start, end: k + 1, quoted: false, line: lineAt(start), tagged, body, hadPlaceholders: placeholders.length > 0, placeholders });
         return k + 1;
       } else if (c === "$" && source[k + 1] === "{") {
-        hadPlaceholders = true;
+        placeholders.push(body.length);
         k = skipExpression(k + 2);
       } else {
         body += c;
@@ -10135,7 +10206,7 @@ function stringsIn(source) {
     while (k < n && source[k] !== quote && source[k] !== "\n") k = source[k] === "\\" ? afterEscape(k) : k + 1;
     if (source[k] === quote) {
       const body = unescapeQuoted(source.slice(start + 1, k));
-      found.push({ start, end: k + 1, quoted: true, line: lineAt(start), tagged: false, body, hadPlaceholders: false });
+      found.push({ start, end: k + 1, quoted: true, line: lineAt(start), tagged: false, body, hadPlaceholders: false, placeholders: [] });
       return k + 1;
     }
     unclosedUntil[quote] = k;
@@ -10252,7 +10323,11 @@ queries written inline in JS/TS files: template strings starting with #graphql, 
 gql/graphql or after a /* GraphQL */ comment, and strings passed to graphql(...). Other strings
 that look like queries get a warning and are not priced. Mutations and subscriptions are skipped; only queries are priced. Folders are
 searched recursively, skipping node_modules, build, dist and dot-folders.
-'check' exits with code 1 if any query costs more than --max (default ${MAX_QUERY_COST}).
+A \${...} is fine outside all braces and parentheses, where it adds a fragment, and inside a
+quoted string, which doesn't change the cost. Anywhere else its value is unknown: 'estimate' warns that the price is incomplete, 'check' reports the query as
+UNCHECKED and fails.
+'check' exits with code 0 if every query is within --max (default ${MAX_QUERY_COST}), 1 if one costs more,
+and 2 if one couldn't be checked or the input has an error.
 'check' prices variables at their worst case: declared defaults are ignored, so an unknown
 page size counts as 250 and @include/@skip on a variable counts as included.
 --schema uses an Admin API introspection JSON for type-aware pricing, and reports what
@@ -10349,6 +10424,7 @@ ${USAGE}`);
   const docs = [];
   const unreadable = [];
   const unmarked = [];
+  const unchecked = [];
   const snippets = typed.map((t) => ({ ...t, file: t.label }));
   for (const file of files) {
     try {
@@ -10366,11 +10442,14 @@ ${USAGE}`);
   for (const snippet of snippets) {
     try {
       const { label: label2, file, hadPlaceholders } = snippet;
-      docs.push({ label: label2, file, hadPlaceholders, document: parse(snippet.text) });
+      const document = parse(snippet.text);
+      docs.push({ label: label2, file, hadPlaceholders, document, incomplete: incompleteDefinitions(document, snippet.placeholders) });
     } catch (e) {
       const message = e.message;
       if (snippet.hadPlaceholders) {
-        notes.push(`${snippet.label}: skipped, can't read it without its \${...} values (${message})`);
+        const reason = `can't read it without its \${...} values (${message})`;
+        if (command === "check" && mayHoldQuery(snippet.text)) unchecked.push({ query: snippet.label, reason });
+        else notes.push(`${snippet.label}: skipped, ${reason}`);
         unreadable.push(snippet);
       } else errors.push(`${snippet.label}: ${message}`);
     }
@@ -10396,7 +10475,9 @@ ${USAGE}`);
     try {
       used = fragments.usedBy(doc);
     } catch (e) {
-      errors.push(`${where}: ${e.message}`);
+      const reason = e.message;
+      if (command === "check" && e instanceof UnreadableFragmentError) unchecked.push({ query: where, reason });
+      else errors.push(`${where}: ${reason}`);
       continue;
     }
     for (const f of used) usedFragments.add(f);
@@ -10414,7 +10495,17 @@ ${USAGE}`);
         sharedFragments: new Map(used.map((f) => [f.name, f.node])),
         useVariableDefaults: command === "estimate"
       });
-      results.push(skipped.length > 0 ? { file: where, estimates, skipped } : { file: where, estimates });
+      const complete = estimates.filter((est, i) => {
+        const gap = missingPart(fragments, doc, queries[i]);
+        if (!gap) return true;
+        if (command === "check") {
+          unchecked.push({ query: label(where, est), reason: `${gap}, so its cost is unknown (${points(est.total)} without it)` });
+          return false;
+        }
+        est.warnings.unshift(`incomplete: ${gap}, so this price may be too low.`);
+        return true;
+      });
+      results.push(skipped.length > 0 ? { file: where, estimates: complete, skipped } : { file: where, estimates: complete });
     } catch (e) {
       errors.push(`${where}: ${e.message}`);
     }
@@ -10425,16 +10516,21 @@ ${USAGE}`);
       for (const p of unusedFragmentProblems(schema, f.node)) errors.push(`${f.where}: ${p}`);
     }
   }
-  if (queryCount === 0 && errors.length === 0 && !results.some((r) => r.skipped)) {
+  if (queryCount === 0 && errors.length === 0 && unchecked.length === 0 && !results.some((r) => r.skipped)) {
     io.err(
       files.length > 0 ? `No GraphQL queries found in ${files.length} file${files.length === 1 ? "" : "s"}.` : "No GraphQL query found in the input."
     );
     return 2;
   }
-  const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, budget, parsed.values.json, io);
+  const code = command === "estimate" ? printEstimates(results, parsed.values.json, io) : check(results, unmarked, unchecked, budget, parsed.values.json, io);
   for (const n of notes) io.err(`note: ${n}`);
   for (const e of errors) io.err(e);
   return errors.length > 0 ? 2 : code;
+}
+function missingPart(fragments, doc, query) {
+  if (doc.incomplete.has(query)) return "a ${...} inside it was dropped";
+  const fragment = fragments.usedBy(doc, query).find((f) => f.source.incomplete.has(f.node));
+  return fragment && `a \${...} inside fragment "${fragment.name}" (${fragment.where}) was dropped`;
 }
 var SCHEMA_RULES = specifiedRules.filter((r) => r !== NoUnusedFragmentsRule);
 function schemaProblems(schema, doc, queries, used) {
@@ -10507,7 +10603,7 @@ function printEstimates(results, json, io) {
   }
   return 0;
 }
-function check(results, unmarked, budget, json, io) {
+function check(results, unmarked, unchecked, budget, json, io) {
   const failures = [];
   const warnings = [];
   let count = 0;
@@ -10528,14 +10624,17 @@ function check(results, unmarked, budget, json, io) {
           reason: `over budget of ${budget}`,
           warnings: est.warnings
         });
-      } else if (est.likelyRejected.length > 0) {
-        warnings.push({ query: label(file, est), warnings: est.likelyRejected });
+      } else if (est.likelyRejected.length + est.unmeasured.length > 0) {
+        warnings.push({ query: label(file, est), warnings: [...est.likelyRejected, ...est.unmeasured] });
       }
     }
   }
   const skipped = results.flatMap((r) => r.skipped ?? []);
+  for (const u of unchecked) io.err(`UNCHECKED ${u.query}: ${u.reason}`);
   if (json) {
-    io.out(JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked }, null, 2));
+    io.out(
+      JSON.stringify({ budget, checked: count, failures, skipped, warnings, unchecked: unmarked, uncheckedQueries: unchecked }, null, 2)
+    );
   } else {
     for (const f of failures) {
       io.err(`FAIL ${f.query}: ${points(f.total)}, ${f.reason}`);
@@ -10546,11 +10645,15 @@ function check(results, unmarked, budget, json, io) {
     }
     let summary = `${count} quer${count === 1 ? "y" : "ies"} checked, ${failures.length} over budget (max ${budget}).`;
     if (skipped.length > 0) summary += ` Skipped ${describeSkipped(skipped)} (only queries are priced).`;
+    if (unchecked.length > 0) {
+      summary += ` ${unchecked.length} quer${unchecked.length === 1 ? "y" : "ies"} not checked (see UNCHECKED).`;
+    }
     if (unmarked.length > 0) {
       summary += ` ${unmarked.length} possible quer${unmarked.length === 1 ? "y" : "ies"} not checked (see WARN).`;
     }
-    (failures.length > 0 ? io.err : io.out)(summary);
+    (failures.length + unchecked.length > 0 ? io.err : io.out)(summary);
   }
+  if (unchecked.length > 0) return 2;
   return failures.length > 0 ? 1 : 0;
 }
 function points(n) {

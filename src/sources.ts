@@ -10,12 +10,14 @@
 // with the `#graphql` marker comment, or when `/* GraphQL */` comes right before it. So does a
 // template or quoted string passed straight to a `graphql(...)` call. Any other string that looks
 // like a query is reported as unmarked, so the CLI can warn instead of skipping it silently: it
-// may be for another API, so it isn't priced. `${...}` placeholders are dropped: they almost
-// always interpolate a fragment, and that fragment's own template string is collected too,
-// so `...Name` still resolves.
+// may be for another API, so it isn't priced. `${...}` placeholders are dropped, and where each
+// one was is recorded. Outside all braces and parentheses it can only add whole definitions,
+// almost always a fragment, and that fragment's own template string is collected too, so
+// `...Name` still resolves. Inside a quoted string it can't change the cost. Anywhere else, the
+// query it was in is incomplete.
 
 import { extname } from "node:path";
-import { Kind, parse } from "graphql";
+import { Kind, parse, type DefinitionNode, type DocumentNode, type Token } from "graphql";
 
 export const GRAPHQL_EXTENSIONS = [".graphql", ".gql"];
 export const CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
@@ -26,6 +28,8 @@ export interface Snippet {
   text: string;
   /** True if `${...}` placeholders were removed from the template string. */
   hadPlaceholders: boolean;
+  /** Where in `text` each of them was. Left out when there can't be any (a .graphql file). */
+  placeholders?: number[];
 }
 
 export function isGraphqlFile(file: string): boolean {
@@ -50,7 +54,7 @@ export function documentsIn(file: string, text: string): FileDocuments {
   for (const s of stringsIn(text)) {
     const label = `${file}:${s.line}`;
     if (s.tagged || /^\s*#graphql\b/.test(s.body) || isMarkedByContext(text, s)) {
-      found.snippets.push({ label, text: s.body, hadPlaceholders: s.hadPlaceholders });
+      found.snippets.push({ label, text: s.body, hadPlaceholders: s.hadPlaceholders, placeholders: s.placeholders });
     } else if (looksLikeQuery(s)) {
       found.unmarked.push(label);
     }
@@ -61,6 +65,38 @@ export function documentsIn(file: string, text: string): FileDocuments {
 /** Just the documents that are read, without the unmarked ones. */
 export function snippetsIn(file: string, text: string): Snippet[] {
   return documentsIn(file, text).snippets;
+}
+
+/**
+ * The definitions in a document that lost part of their text to a dropped `${...}`: one that was
+ * inside braces or parentheses, where it can stand for fields, arguments or a page size.
+ * Goes by the parser's own tokens, so a brace in a string or a comment doesn't count. One inside a
+ * quoted string (`id: "gid://shopify/Product/${id}"`) is fine: it only changes that string's text,
+ * and no string changes the cost.
+ */
+export function incompleteDefinitions(document: DocumentNode, placeholders: readonly number[] = []): Set<DefinitionNode> {
+  const incomplete = new Set<DefinitionNode>();
+  for (const at of placeholders) {
+    const definition = document.definitions.find((d) => d.loc && d.loc.start < at && at < d.loc.end);
+    let depth = 0;
+    let inString = false;
+    for (let t: Token | null | undefined = definition?.loc?.startToken; t && t.start < at; t = t.next) {
+      if ((t.kind === "String" || t.kind === "BlockString") && at < t.end) inString = true;
+      if (t.kind === "{" || t.kind === "(") depth++;
+      else if (t.kind === "}" || t.kind === ")") depth--;
+    }
+    if (definition && depth > 0 && !inString) incomplete.add(definition);
+  }
+  return incomplete;
+}
+
+/**
+ * Whether text that doesn't parse may hold a query. Only a mutation, subscription or fragment
+ * with no query after it doesn't: those are never priced on their own.
+ */
+export function mayHoldQuery(text: string): boolean {
+  if (!/^(?:mutation|subscription|fragment)\b/.test(withoutLeadingComments(text))) return true;
+  return /\}(?:[\s,]|#[^\n]*(?=\n|$))*(?:query\b|\{)/.test(text);
 }
 
 /** How a document opens: `query Name(...) {`, `fragment F on Type {`, and so on. */
@@ -116,6 +152,8 @@ interface SourceString {
   /** The text between the quotes, unescaped, with `${...}` removed. */
   body: string;
   hadPlaceholders: boolean;
+  /** Where in `body` each removed `${...}` was. */
+  placeholders: number[];
 }
 
 /** Keywords that an expression follows, so a slash after one starts a regex, not a division. */
@@ -164,7 +202,7 @@ function stringsIn(source: string): SourceString[] {
     const before = source.slice(Math.max(0, start - 20), start);
     const tagged = /\b(gql|graphql)\s*$/.test(before);
     let body = "";
-    let hadPlaceholders = false;
+    const placeholders: number[] = [];
     let k = start + 1;
     while (k < n) {
       const c = source[k];
@@ -172,10 +210,10 @@ function stringsIn(source: string): SourceString[] {
         body += source[k + 1] ?? "";
         k += 2;
       } else if (c === "`") {
-        found.push({ start, end: k + 1, quoted: false, line: lineAt(start), tagged, body, hadPlaceholders });
+        found.push({ start, end: k + 1, quoted: false, line: lineAt(start), tagged, body, hadPlaceholders: placeholders.length > 0, placeholders });
         return k + 1;
       } else if (c === "$" && source[k + 1] === "{") {
-        hadPlaceholders = true;
+        placeholders.push(body.length);
         k = skipExpression(k + 2);
       } else {
         body += c;
@@ -202,7 +240,7 @@ function stringsIn(source: string): SourceString[] {
     while (k < n && source[k] !== quote && source[k] !== "\n") k = source[k] === "\\" ? afterEscape(k) : k + 1;
     if (source[k] === quote) {
       const body = unescapeQuoted(source.slice(start + 1, k));
-      found.push({ start, end: k + 1, quoted: true, line: lineAt(start), tagged: false, body, hadPlaceholders: false });
+      found.push({ start, end: k + 1, quoted: true, line: lineAt(start), tagged: false, body, hadPlaceholders: false, placeholders: [] });
       return k + 1;
     }
     unclosedUntil[quote] = k;
