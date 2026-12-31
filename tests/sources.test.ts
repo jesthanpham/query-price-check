@@ -26,7 +26,8 @@ describe("templateStrings", () => {
     expect(templateStrings(source).map((t) => t.line)).toEqual([3]);
   });
 
-  it("stays fast on a large file with many templates", () => {
+  // Timed tests retry: one busy moment on the machine passes, a real slowdown fails every try.
+  it("stays fast on a large file with many templates", { retry: 2 }, () => {
     const chunk = "const x = 1;\n".repeat(20) + "const Q = gql`query { shop { name } }`;\n";
     const source = chunk.repeat(2000);
     const start = performance.now();
@@ -115,6 +116,7 @@ describe("regex literals, division and JSX", () => {
 
   it.each([["/[", "("], ["\\'", ""], ["(/a", ""], ["a / b; ", ""], ["if (", ""], ["} /", ""]])(
     "stays linear on one long line of %j",
+    { retry: 2 },
     (chunk, prefix) => {
       const start = performance.now();
       templateStrings(prefix + chunk.repeat(200_000));
